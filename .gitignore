@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Data (large CSVs and generated DuckDB files — keep scripts deterministic instead)
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+data/*.csv
+data/*.db
+!data/.gitkeep
+
+# Runtime Artifacts & Traces
+outputs/
+*.jsonl
+!evals/results/.gitkeep
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

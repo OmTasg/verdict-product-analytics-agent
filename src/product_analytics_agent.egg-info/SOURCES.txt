@@ -1,0 +1,7 @@
+pyproject.toml
+src/analytics_agent/__init__.py
+src/product_analytics_agent.egg-info/PKG-INFO
+src/product_analytics_agent.egg-info/SOURCES.txt
+src/product_analytics_agent.egg-info/dependency_links.txt
+src/product_analytics_agent.egg-info/requires.txt
+src/product_analytics_agent.egg-info/top_level.txt

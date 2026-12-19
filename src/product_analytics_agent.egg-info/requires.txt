@@ -1,0 +1,14 @@
+duckdb>=1.1.0
+pandas>=2.2.0
+scipy>=1.14.0
+matplotlib>=3.9.0
+pyyaml>=6.0.2
+pydantic>=2.9.0
+python-dotenv>=1.0.1
+langgraph>=0.2.50
+langchain-google-genai>=2.0.5
+streamlit>=1.40.0
+
+[dev]
+pytest>=8.3.0
+ruff>=0.8.0
