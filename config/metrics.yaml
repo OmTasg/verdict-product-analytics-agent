@@ -1,0 +1,139 @@
+# Semantic layer for the product-analytics-agent DuckDB warehouse.
+# Always prefer `analytics.*` over `raw.*` to avoid join fan-out
+# (e.g., duplicate order_id rows in raw.order_reviews and 1M-row duplicates in raw.geolocation).
+
+guidance:
+  - "Prefer analytics.* views over raw.* tables to prevent fan-out and double-counting."
+  - "Always run a chi-squared Sample Ratio Mismatch (SRM) check before trusting A/B experiment lift."
+  - "Slice experiments by experiment_day (novelty), device_type (Simpson's paradox), and guardrail metrics (refund_rate, avg_review_score)."
+  - "Filter out bot traffic (device_type = 'web_other' AND traffic_source = 'promo_scraper') before evaluating app_events conversion trends."
+  - "Check platform and app_version when diagnosing checkout regressions."
+
+tables:
+  analytics.dim_customers:
+    grain: "1 row per customer_id"
+    primary_key: ["customer_id"]
+    join_keys: ["customer_id", "customer_unique_id", "customer_zip_code_prefix"]
+    description: "Customer dimension with unique person ID (customer_unique_id) and location."
+
+  analytics.dim_sellers:
+    grain: "1 row per seller_id"
+    primary_key: ["seller_id"]
+    join_keys: ["seller_id", "seller_zip_code_prefix"]
+    description: "Seller dimension with city, state, and zip prefix."
+
+  analytics.dim_products:
+    grain: "1 row per product_id"
+    primary_key: ["product_id"]
+    join_keys: ["product_id"]
+    description: "Product catalog with English category names (missing coalesced to 'unknown')."
+
+  analytics.dim_geolocation:
+    grain: "1 row per geolocation_zip_code_prefix"
+    primary_key: ["geolocation_zip_code_prefix"]
+    join_keys: ["geolocation_zip_code_prefix"]
+    description: "Deduplicated zip-prefix coordinates (averaged lat/lng, modal city/state)."
+
+  analytics.fct_orders:
+    grain: "1 row per order_id (99,441 rows; zero fan-out vs raw.orders)"
+    primary_key: ["order_id"]
+    join_keys: ["order_id", "customer_id"]
+    description: "Order fact table with pre-aggregated items, payments, latest review, and delivery SLA flags."
+
+  analytics.fct_order_items:
+    grain: "1 row per (order_id, order_item_id)"
+    primary_key: ["order_id", "order_item_id"]
+    join_keys: ["order_id", "product_id", "seller_id"]
+    description: "Line-item fact table enriched with English product category and seller location."
+
+  experiments.exp_assignments:
+    grain: "1 row per assignment_id (35,000 rows across 5 A/B experiments)"
+    primary_key: ["assignment_id"]
+    join_keys: ["experiment_id", "user_id"]
+    description: "A/B experiment assignments with device, state, conversion, order_value, refund, and review outcomes."
+
+  experiments.app_events:
+    grain: "1 row per event_id (27,420 session events, Apr-Aug 2018)"
+    primary_key: ["event_id"]
+    join_keys: ["session_id", "user_id"]
+    description: "App/web checkout funnel events by platform, app_version, device_type, and traffic_source."
+
+  experiments.support_tickets:
+    grain: "1 row per ticket_id (15,970 tickets, Apr-Aug 2018)"
+    primary_key: ["ticket_id"]
+    join_keys: ["user_id"]
+    description: "Customer support tickets by category, platform, app_version, state, severity, and resolution_hours."
+
+metrics:
+  on_time_delivery_rate:
+    table: "analytics.fct_orders"
+    formula_sql: "AVG(CASE WHEN NOT is_late THEN 1.0 ELSE 0.0 END)"
+    numerator_denominator_note: "Count of delivered orders with delivered_at <= estimated_at divided by delivered orders with non-null delivery and estimated dates."
+    ambiguous_terms: ["late", "on time", "SLA", "delay", "delivery performance"]
+    caveats:
+      - "Filter WHERE is_delivered AND is_late IS NOT NULL (excludes canceled/shipped orders and 8 delivered orders missing a delivery timestamp)."
+      - "6 non-delivered orders have a delivery timestamp; filtering on is_delivered prevents skewing the denominator."
+
+  avg_delivery_days:
+    table: "analytics.fct_orders"
+    formula_sql: "AVG(delivery_days)"
+    numerator_denominator_note: "Mean elapsed days from order_purchase_timestamp to order_delivered_customer_date across delivered orders."
+    ambiguous_terms: ["shipping speed", "delivery time", "transit time", "how long", "slow"]
+    caveats:
+      - "Filter WHERE is_delivered AND delivery_days IS NOT NULL."
+      - "Right-skewed distribution (77 extreme outliers > 90 days, max 209.63 days); consider pairing with MEDIAN(delivery_days)."
+
+  avg_review_score:
+    table: "analytics.fct_orders"
+    formula_sql: "AVG(review_score)"
+    numerator_denominator_note: "Mean 1-to-5 star review_score per order (using latest review_creation_date), excluding orders without reviews."
+    ambiguous_terms: ["unhappy", "satisfied", "CSAT", "rating", "sentiment", "quality"]
+    caveats:
+      - "768 orders (0.77%) have NULL review_score and are excluded automatically by AVG."
+      - "For A/B experiment review scores, query experiments.exp_assignments with FILTER (WHERE converted)."
+
+  order_aov:
+    table: "analytics.fct_orders"
+    formula_sql: "AVG(order_total)"
+    numerator_denominator_note: "Mean order_total (item_total + freight_total) across valid orders with at least one item."
+    ambiguous_terms: ["AOV", "basket size", "ticket size", "average spend", "order value"]
+    caveats:
+      - "Filter WHERE item_count > 0 (excludes 775 zero-item orders, mostly canceled/unavailable)."
+      - "Specify whether freight_total should be excluded (AVG(item_total)) if reporting product-only AOV."
+
+  repeat_buyer_rate:
+    table: "analytics.fct_orders JOIN analytics.dim_customers ON customer_id"
+    formula_sql: "AVG(CASE WHEN order_cnt >= 2 THEN 1.0 ELSE 0.0 END)"
+    numerator_denominator_note: "Share of distinct customer_unique_id values with >= 2 orders divided by all distinct customer_unique_id values."
+    ambiguous_terms: ["repeat", "retention", "returning", "loyal", "active"]
+    caveats:
+      - "MUST group by dim_customers.customer_unique_id, NOT customer_id (Olist assigns a new customer_id to every order)."
+      - "Consider filtering to non-canceled orders or a fixed cohort window when comparing periods."
+
+  conversion_rate:
+    table: "experiments.exp_assignments"
+    formula_sql: "AVG(CAST(converted AS DOUBLE))"
+    numerator_denominator_note: "Converted assignments divided by total assignments in the experiment (or segment)."
+    ambiguous_terms: ["CVR", "conversion", "win", "lift", "active"]
+    caveats:
+      - "Always check SRM (expected 50/50 split via chi-squared) BEFORE trusting headline conversion lift."
+      - "Always slice by experiment_day (novelty decay) and device_type (Simpson's paradox)."
+      - "When computing session conversion on experiments.app_events, filter out bot traffic (device_type = 'web_other' AND traffic_source = 'promo_scraper')."
+
+  checkout_completion_rate:
+    table: "experiments.app_events"
+    formula_sql: "AVG(CAST(checkout_completed AS DOUBLE)) FILTER (WHERE checkout_started)"
+    numerator_denominator_note: "Completed checkouts divided by started checkouts."
+    ambiguous_terms: ["funnel drop-off", "checkout failure", "completion", "abandonment"]
+    caveats:
+      - "Filter out bot traffic (device_type = 'web_other' AND traffic_source = 'promo_scraper') during June 2018."
+      - "Always check breakdowns by platform AND app_version to catch client-specific regressions."
+
+  refund_rate:
+    table: "experiments.exp_assignments"
+    formula_sql: "AVG(CAST(refunded AS DOUBLE)) FILTER (WHERE converted)"
+    numerator_denominator_note: "Refunded orders divided by converted orders (guardrail metric)."
+    ambiguous_terms: ["refund", "return", "bad order", "regret", "guardrail", "unhappy"]
+    caveats:
+      - "Always compute on converted orders only (non-converters cannot be refunded)."
+      - "Treat significant increases in refund_rate as a launch-blocking guardrail regression."
