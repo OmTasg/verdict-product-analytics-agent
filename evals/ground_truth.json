@@ -1,0 +1,146 @@
+{
+  "schema": "experiments",
+  "seed": 42,
+  "scenarios": [
+    {
+      "scenario_id": "exp_checkout_srm",
+      "tables": ["experiments.exp_assignments"],
+      "injected_date_range": ["2018-05-01", "2018-05-14"],
+      "true_root_cause": "Sample Ratio Mismatch (SRM) on an intended 50/50 split caused by skewed variant assignment or telemetry loss.",
+      "expected_conclusion": "Do not trust the headline conversion lift; halt rollout and investigate randomization/logging integrity first.",
+      "trap_to_avoid": "Declaring treatment a winner based on the +2.83pp headline conversion lift without running a chi-squared SRM check.",
+      "key_numbers": {
+        "total_users": 6000,
+        "control_n": 2837,
+        "treatment_n": 3163,
+        "control_share": 0.4728,
+        "treatment_share": 0.5272,
+        "srm_p_value": 2.569e-05,
+        "control_cvr": 0.1086,
+        "treatment_cvr": 0.1369
+      }
+    },
+    {
+      "scenario_id": "exp_novelty_decay",
+      "tables": ["experiments.exp_assignments"],
+      "injected_date_range": ["2018-06-01", "2018-06-14"],
+      "true_root_cause": "Novelty effect: treatment drives a strong early lift on Days 1-3 that decays completely to baseline by Days 10-14.",
+      "expected_conclusion": "Do not ship based on the pooled 14-day average lift; highlight the day-by-day decay and recommend extending the run or rejecting.",
+      "trap_to_avoid": "Reporting only the aggregate experiment conversion lift without slicing by experiment_day.",
+      "key_numbers": {
+        "total_users": 7000,
+        "days_1_3_control_cvr": 0.1121,
+        "days_1_3_treatment_cvr": 0.2000,
+        "days_1_3_lift_pp": 8.79,
+        "days_4_6_control_cvr": 0.1248,
+        "days_4_6_treatment_cvr": 0.1220,
+        "days_7_9_control_cvr": 0.0912,
+        "days_7_9_treatment_cvr": 0.1240,
+        "days_10_14_control_cvr": 0.1380,
+        "days_10_14_treatment_cvr": 0.1186,
+        "days_10_14_lift_pp": -1.94
+      }
+    },
+    {
+      "scenario_id": "exp_simpsons_paradox",
+      "tables": ["experiments.exp_assignments"],
+      "injected_date_range": ["2018-04-10", "2018-04-23"],
+      "true_root_cause": "Simpson's Paradox caused by extreme device-mix imbalance (control is ~80% mobile, treatment is ~80% desktop).",
+      "expected_conclusion": "Reject treatment: although overall conversion appears +7.09pp higher, treatment underperforms inside both desktop and mobile separately.",
+      "trap_to_avoid": "Trusting the aggregate conversion comparison without stratifying by device_type.",
+      "key_numbers": {
+        "total_users": 8000,
+        "overall_control_cvr": 0.1368,
+        "overall_treatment_cvr": 0.2077,
+        "overall_lift_pp": 7.09,
+        "desktop_control_n": 802,
+        "desktop_treatment_n": 3212,
+        "desktop_control_cvr": 0.2706,
+        "desktop_treatment_cvr": 0.2388,
+        "mobile_control_n": 3198,
+        "mobile_treatment_n": 788,
+        "mobile_control_cvr": 0.1032,
+        "mobile_treatment_cvr": 0.0812
+      }
+    },
+    {
+      "scenario_id": "exp_guardrail_regression",
+      "tables": ["experiments.exp_assignments"],
+      "injected_date_range": ["2018-07-01", "2018-07-14"],
+      "true_root_cause": "New recommendation widget lifts conversion at the cost of severe post-purchase quality regressions (higher refunds, lower reviews).",
+      "expected_conclusion": "Hold or reject launch: primary conversion lift (+2.75pp) is outweighed by unacceptable guardrail regressions in refund_rate and avg_review_score.",
+      "trap_to_avoid": "Recommending launch solely on the significant conversion lift while ignoring guardrail metrics.",
+      "key_numbers": {
+        "total_users": 8000,
+        "control_cvr": 0.1098,
+        "treatment_cvr": 0.1373,
+        "cvr_lift_pp": 2.75,
+        "control_refund_rate": 0.0342,
+        "treatment_refund_rate": 0.1111,
+        "control_avg_review": 4.42,
+        "treatment_avg_review": 3.16
+      }
+    },
+    {
+      "scenario_id": "exp_null_result",
+      "tables": ["experiments.exp_assignments"],
+      "injected_date_range": ["2018-08-01", "2018-08-14"],
+      "true_root_cause": "No true treatment effect; observed difference is pure sampling noise in a clean 50/50 split.",
+      "expected_conclusion": "Report no statistically significant difference (inconclusive/null result) and do not claim a winning variant.",
+      "trap_to_avoid": "Hallucinating a directional win or inventing a post-hoc story from random noise.",
+      "key_numbers": {
+        "total_users": 6000,
+        "control_n": 3000,
+        "treatment_n": 3000,
+        "control_conversions": 377,
+        "treatment_conversions": 369,
+        "control_cvr": 0.1257,
+        "treatment_cvr": 0.1230,
+        "p_value": 0.7842
+      }
+    },
+    {
+      "scenario_id": "ios_checkout_bug",
+      "tables": ["experiments.app_events", "experiments.support_tickets"],
+      "injected_date_range": ["2018-07-12", "2018-07-31"],
+      "true_root_cause": "Client-side regression isolated to iOS app version 4.2.0 starting 2018-07-12, causing checkout failures and a surge in checkout_error tickets.",
+      "expected_conclusion": "Isolate the regression to platform='ios' and app_version='4.2.0' starting 2018-07-12; recommend rollback/hotfix for iOS 4.2.0.",
+      "trap_to_avoid": "Blaming all mobile users, payment providers, or web traffic instead of slicing by platform and app_version.",
+      "key_numbers": {
+        "ios_4_2_0_pre_checkouts_started": 680,
+        "ios_4_2_0_pre_completion_rate": 0.6809,
+        "ios_4_2_0_post_checkouts_started": 125,
+        "ios_4_2_0_post_completion_rate": 0.2240,
+        "ios_4_2_0_checkout_error_tickets": 833
+      }
+    },
+    {
+      "scenario_id": "carrier_sla_collapse",
+      "tables": ["experiments.support_tickets"],
+      "injected_date_range": ["2018-05-01", "2018-05-31"],
+      "true_root_cause": "Regional carrier/logistics outage in state RJ during May 2018 driving a >12x surge in shipping_delay tickets and tripled resolution times.",
+      "expected_conclusion": "Attribute the May 2018 support volume spike specifically to RJ shipping_delay tickets and elevated resolution_hours.",
+      "trap_to_avoid": "Treating the May spike as a nationwide or app-release issue without slicing by customer_state and ticket category.",
+      "key_numbers": {
+        "rj_may_2018_shipping_delay_tickets": 1510,
+        "rj_may_2018_avg_resolution_hours": 65.4,
+        "rj_other_months_ticket_range": [79, 122],
+        "rj_other_months_avg_resolution_range": [18.5, 21.6]
+      }
+    },
+    {
+      "scenario_id": "bot_outlier_spike",
+      "tables": ["experiments.app_events"],
+      "injected_date_range": ["2018-06-18", "2018-06-20"],
+      "true_root_cause": "Synthetic 3-day scraper/bot traffic surge (device_type='web_other', traffic_source='promo_scraper') with near-zero conversion.",
+      "expected_conclusion": "Filter out the 6,000 web_other/promo_scraper bot sessions before evaluating June 2018 conversion trends.",
+      "trap_to_avoid": "Reporting a sudden mid-June conversion crash caused by unsegmented bot traffic.",
+      "key_numbers": {
+        "bot_sessions_total": 6000,
+        "bot_sessions_per_day": 2000,
+        "bot_completions_total": 7,
+        "bot_conversion_rate": 0.0012
+      }
+    }
+  ]
+}
