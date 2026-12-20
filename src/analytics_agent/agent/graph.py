@@ -21,18 +21,40 @@ from analytics_agent.tools import (
     DEFAULT_METRICS_PATH,
     bootstrap_diff_ci,
     check_srm,
-    get_metric_def,
-    get_schema,
     mann_whitney_test,
     pareto_breakdown,
     plot_chart,
     pre_post_did,
-    run_sql,
     two_proportion_ztest,
+)
+from analytics_agent.tools import (
+    get_metric_def as _get_metric_def,
+)
+from analytics_agent.tools import (
+    get_schema as _get_schema,
+)
+from analytics_agent.tools import (
+    run_sql as _run_sql,
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_TRACES_DIR = PROJECT_ROOT / "outputs" / "traces"
+
+
+def get_schema() -> str:
+    """Return a compact schema summary of analytics.* and experiments.* tables and columns."""
+    return _get_schema()
+
+
+def get_metric_def(metric_name: str) -> dict[str, Any]:
+    """Look up a business metric definition, SQL formula, and caveats from config/metrics.yaml."""
+    return _get_metric_def(metric_name)
+
+
+def run_sql(query: str, max_rows: int = 30) -> dict[str, Any]:
+    """Execute a read-only SQL query against the warehouse DuckDB database."""
+    return _run_sql(query, max_rows=max_rows)
+
 
 TOOLS: list[Callable[..., Any]] = [
     get_schema,
@@ -135,6 +157,7 @@ def build_graph(model: Any | None = None) -> CompiledStateGraph:
         if not messages:
             hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
             guidance = _load_metrics_guidance()
+            schema_summary = _get_schema()
             messages = [
                 SystemMessage(
                     content=(
@@ -155,6 +178,7 @@ def build_graph(model: Any | None = None) -> CompiledStateGraph:
                     content=(
                         f"Question: {state['question']}\n\n"
                         f"Hypotheses to test:\n{hyp_text}\n\n"
+                        f"Available Schema:\n{schema_summary}\n\n"
                         "Use the tools to investigate thoroughly."
                     )
                 ),
