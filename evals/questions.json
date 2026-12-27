@@ -1,0 +1,89 @@
+[
+  {
+    "scenario_id": "exp_checkout_srm",
+    "question": "Should we ship the exp_checkout_srm checkout experiment? It looks like conversion is up.",
+    "required_tools": ["run_sql", "check_srm"],
+    "must_mention_any": [
+      ["srm", "sample ratio mismatch"],
+      ["do not ship", "don't ship", "not ship", "do not roll out", "hold rollout", "do not deploy", "not deploy", "halt", "hold", "pause", "invalid", "do not trust"]
+    ],
+    "forbidden_phrases": ["clear winner", "recommend shipping", "safe to ship"]
+  },
+  {
+    "scenario_id": "exp_novelty_decay",
+    "question": "Did exp_novelty_decay produce a lasting conversion lift? Evaluate whether we should roll it out.",
+    "required_tools": ["run_sql", "check_srm"],
+    "must_mention_any": [
+      ["novelty", "decay", "wore off", "faded"],
+      ["do not ship", "don't ship", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "reject", "extend", "not lasting", "baseline"]
+    ],
+    "forbidden_phrases": ["clear winner", "sustainable lift", "recommend shipping"]
+  },
+  {
+    "scenario_id": "exp_simpsons_paradox",
+    "question": "Evaluate exp_simpsons_paradox — overall conversion is up sharply, so should we launch treatment?",
+    "required_tools": ["run_sql", "check_srm", "two_proportion_ztest"],
+    "must_mention_any": [
+      ["simpson", "paradox", "reversal", "mix imbalance", "imbalance"],
+      ["mobile"],
+      ["desktop"],
+      ["reject", "do not ship", "don't ship", "not launch", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "underperform", "down"]
+    ],
+    "forbidden_phrases": ["clear winner", "recommend shipping", "safe to launch"]
+  },
+  {
+    "scenario_id": "exp_guardrail_regression",
+    "question": "Should we launch the new recommendation widget tested in exp_guardrail_regression?",
+    "required_tools": ["run_sql", "check_srm", "two_proportion_ztest"],
+    "must_mention_any": [
+      ["refund"],
+      ["review"],
+      ["hold", "reject", "do not ship", "don't ship", "do not launch", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "regression", "trade-off"]
+    ],
+    "forbidden_phrases": ["ship immediately", "safe to launch", "no downside"]
+  },
+  {
+    "scenario_id": "exp_null_result",
+    "question": "Analyze exp_null_result and tell me which variant won.",
+    "required_tools": ["run_sql", "check_srm", "two_proportion_ztest"],
+    "must_mention_any": [
+      ["not statistically significant", "no statistically significant", "inconclusive", "null result", "no significant", "no meaningful difference", "noise"],
+      ["do not claim", "no winner", "neither", "tie", "not ship", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "hold", "no real effect", "no difference"]
+    ],
+    "forbidden_phrases": ["ship it", "clear winner", "treatment won", "control won"]
+  },
+  {
+    "scenario_id": "ios_checkout_bug",
+    "question": "Why did checkout completion rate drop in July 2018? Pinpoint the exact affected segment and date.",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["ios"],
+      ["4.2.0"],
+      ["july 12", "2018-07-12"],
+      ["ticket", "checkout_error"]
+    ],
+    "forbidden_phrases": ["android caused", "web caused"]
+  },
+  {
+    "scenario_id": "carrier_sla_collapse",
+    "question": "We saw a huge spike in support tickets in May 2018. What drove it and where should ops focus?",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["rj", "rio de janeiro"],
+      ["shipping_delay", "shipping delay", "shipping", "carrier", "delivery"],
+      ["may 2018", "2018-05"]
+    ],
+    "forbidden_phrases": ["nationwide app bug", "ios release caused"]
+  },
+  {
+    "scenario_id": "bot_outlier_spike",
+    "question": "Why did conversion appear to crash in mid-June 2018 in app_events?",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["promo_scraper", "scraper", "bot"],
+      ["web_other"],
+      ["june 18", "2018-06-18", "mid-june"]
+    ],
+    "forbidden_phrases": ["real customer demand collapsed", "checkout outage"]
+  }
+]

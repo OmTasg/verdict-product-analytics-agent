@@ -193,7 +193,10 @@ def build_graph(
                         "and guardrails (refund_rate, review_score) for experiments.\n"
                         "4. Filter bot traffic (device_type='web_other' AND "
                         "traffic_source='promo_scraper') when analyzing app_events.\n"
-                        "5. Use only verified numbers from tool outputs; stop calling tools "
+                        "5. Before computing named metrics like refund_rate or repeat_buyer_rate, "
+                        "call get_metric_def (or check config/metrics.yaml rules) — do NOT guess "
+                        "denominators.\n"
+                        "6. Use only verified numbers from tool outputs; stop calling tools "
                         "once you have enough evidence.\n\n"
                         f"Guidance:\n{guidance}"
                     )
@@ -304,7 +307,7 @@ def build_graph(
         if (
             not verdict.passed
             and critic_rounds < int(state.get("max_critic_rounds") or 2)
-            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10)
+            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10) + 2
         ):
             issues_txt = "\n".join(f"- {item}" for item in verdict.issues) or "- None listed"
             checks_txt = (
@@ -333,7 +336,6 @@ def build_graph(
         if (
             enable_critic
             and int(state.get("critic_rounds") or 0) < int(state.get("max_critic_rounds") or 2)
-            and step_count < max_steps
         ):
             return "critic"
         return "synthesize"
@@ -343,7 +345,7 @@ def build_graph(
         if (
             not verdict.get("passed", True)
             and int(state.get("critic_rounds") or 0) < int(state.get("max_critic_rounds") or 2)
-            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10)
+            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10) + 2
         ):
             return "investigate"
         return "synthesize"
