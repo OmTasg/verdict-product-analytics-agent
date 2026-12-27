@@ -8,18 +8,47 @@ from typing import Any
 from langchain_core.messages import AIMessage
 
 from analytics_agent.agent import build_graph, run_investigation
+from analytics_agent.agent.graph import CriticVerdict
+
+
+class _PassCritic:
+    def __init__(self, parent: FakeChatModel | None = None, *, fail_first: bool = False) -> None:
+        self.parent = parent
+        self.fail_first = fail_first
+
+    def invoke(self, messages: list[Any]) -> CriticVerdict:
+        if self.parent is not None:
+            self.parent.critic_calls += 1
+            if self.fail_first and self.parent.critic_calls == 1:
+                return CriticVerdict(
+                    passed=False,
+                    issues=["Missing two_proportion_ztest check."],
+                    required_next_checks=["Run two_proportion_ztest on control vs treatment."],
+                )
+        return CriticVerdict(passed=True, issues=[], required_next_checks=[])
 
 
 class FakeChatModel:
     """Minimal fake chat model matching LangChain's bind_tools/invoke interface."""
 
-    def __init__(self, *, loop_forever: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        loop_forever: bool = False,
+        critic_fail_first: bool = False,
+    ) -> None:
         self.loop_forever = loop_forever
+        self.critic_fail_first = critic_fail_first
         self.investigate_calls = 0
+        self.critic_calls = 0
 
     def bind_tools(self, tools: list[Any]) -> FakeChatModel:
         self.bound_tools = tools
         return self
+
+    def with_structured_output(self, schema: type[Any]) -> _PassCritic:
+        assert schema is CriticVerdict
+        return _PassCritic(self, fail_first=self.critic_fail_first)
 
     def invoke(self, messages: list[Any]) -> AIMessage:
         system_text = str(messages[0].content) if messages else ""
@@ -100,3 +129,36 @@ def test_max_steps_stops_infinite_tool_loop() -> None:
     assert fake.investigate_calls == 2
     assert "## TL;DR" in result["final_memo"]
     assert result["trace_path"] is None
+
+
+def test_critic_fails_once_then_passes() -> None:
+    fake = FakeChatModel(critic_fail_first=True)
+    result = run_investigation(
+        "Should we ship exp_checkout_srm?",
+        max_steps=5,
+        enable_critic=True,
+        max_critic_rounds=2,
+        save_trace=False,
+        model=fake,
+    )
+
+    assert result["critic_rounds"] == 2
+    assert fake.critic_calls == 2
+    assert result["critic_verdict"]["passed"] is True
+    assert "## TL;DR" in result["final_memo"]
+
+
+def test_enable_critic_false_skips_critic() -> None:
+    fake = FakeChatModel(critic_fail_first=True)
+    result = run_investigation(
+        "Should we ship exp_checkout_srm?",
+        max_steps=5,
+        enable_critic=False,
+        save_trace=False,
+        model=fake,
+    )
+
+    assert result["critic_rounds"] == 0
+    assert fake.critic_calls == 0
+    assert result["enable_critic"] is False
+    assert "## TL;DR" in result["final_memo"]

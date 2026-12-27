@@ -9,7 +9,7 @@ from langgraph.graph.message import add_messages
 
 
 class InvestigationState(TypedDict):
-    """Shared state passed across hypothesize -> investigate -> synthesize nodes."""
+    """Shared state passed across hypothesize -> investigate -> critic -> synthesize nodes."""
 
     question: str
     hypotheses: list[str]
@@ -18,4 +18,8 @@ class InvestigationState(TypedDict):
     chart_paths: list[str]
     step_count: int
     max_steps: int
+    critic_verdict: dict[str, Any]
+    critic_rounds: int
+    max_critic_rounds: int
+    grounding_report: dict[str, Any]
     final_memo: str

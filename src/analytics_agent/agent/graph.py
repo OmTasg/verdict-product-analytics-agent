@@ -1,4 +1,4 @@
-"""LangGraph v0.1 Product Analytics Agent (hypothesize -> investigate -> synthesize)."""
+"""LangGraph v0.2 Product Analytics Agent with Adversarial Critic & Grounding Check."""
 
 from __future__ import annotations
 
@@ -14,7 +14,9 @@ import yaml
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
+from pydantic import BaseModel, Field
 
+from analytics_agent.agent.grounding import check_memo_grounding
 from analytics_agent.agent.state import InvestigationState
 from analytics_agent.llm import get_chat_model, invoke_with_retry
 from analytics_agent.tools import (
@@ -39,6 +41,20 @@ from analytics_agent.tools import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_TRACES_DIR = PROJECT_ROOT / "outputs" / "traces"
+
+
+class CriticVerdict(BaseModel):
+    """Structured verdict emitted by the adversarial statistical critic node."""
+
+    passed: bool = Field(description="True only if evidence meets all rigor checks.")
+    issues: list[str] = Field(
+        default_factory=list,
+        description="Specific methodological or statistical gaps found.",
+    )
+    required_next_checks: list[str] = Field(
+        default_factory=list,
+        description="Concrete SQL or stats tool calls required before synthesis.",
+    )
 
 
 def get_schema() -> str:
@@ -121,16 +137,24 @@ def _compact_output(output: Any, max_chars: int = 2000) -> Any:
     return {"truncated_preview": serialized[:max_chars] + "..."}
 
 
-def build_graph(model: Any | None = None) -> CompiledStateGraph:
-    """Compile the 3-node LangGraph investigation workflow.
+def build_graph(
+    model: Any | None = None,
+    *,
+    enable_critic: bool = True,
+) -> CompiledStateGraph:
+    """Compile the LangGraph investigation workflow.
 
-    Accepts an optional injected chat model (for zero-API-token unit tests).
+    Accepts an optional injected chat model (for zero-API-token unit tests)
+    and `enable_critic` for Critic ON vs. OFF ablations.
     """
     chat_model = model if model is not None else get_chat_model()
     bound_model = chat_model.bind_tools(TOOLS)
+    critic_model = (
+        chat_model.with_structured_output(CriticVerdict) if enable_critic else None
+    )
 
     def hypothesize_node(state: InvestigationState) -> dict[str, Any]:
-        schema_summary = get_schema()
+        schema_summary = _get_schema()
         guidance = _load_metrics_guidance()
         prompt = [
             SystemMessage(
@@ -243,16 +267,90 @@ def build_graph(model: Any | None = None) -> CompiledStateGraph:
             "step_count": step_count,
         }
 
-    def should_continue(state: InvestigationState) -> str:
+    def critic_node(state: InvestigationState) -> dict[str, Any]:
+        assert critic_model is not None
+        evidence_json = json.dumps(state.get("tool_log") or [], indent=2, default=str)
+        prompt = [
+            SystemMessage(
+                content=(
+                    "You are an adversarial statistical reviewer auditing a junior analyst's "
+                    "investigation log before an executive memo is written. Be strict and check:\n"
+                    "1) Rate/denominator accuracy vs config/metrics.yaml (e.g., FILTER (WHERE "
+                    "converted) for refund_rate and review_score on experiments).\n"
+                    "2) Real tool calls used (check_srm, two_proportion_ztest) rather than "
+                    "guessed or mental math.\n"
+                    "3) All claims are grounded in tool_log evidence.\n"
+                    "4) Confounders checked (device_type for Simpson's paradox, experiment_day "
+                    "for novelty, guardrails, platform/app_version, and promo_scraper bots).\n"
+                    "5) No claiming a win when p >= 0.05.\n"
+                    "Set passed=True only when no critical checks are missing."
+                )
+            ),
+            HumanMessage(
+                content=(
+                    f"Question: {state['question']}\n\n"
+                    f"Tool Log Evidence:\n{evidence_json}"
+                )
+            ),
+        ]
+        verdict: CriticVerdict = invoke_with_retry(lambda: critic_model.invoke(prompt))
+        verdict_dict = verdict.model_dump()
+        critic_rounds = int(state.get("critic_rounds") or 0) + 1
+        updates: dict[str, Any] = {
+            "critic_verdict": verdict_dict,
+            "critic_rounds": critic_rounds,
+        }
+
+        if (
+            not verdict.passed
+            and critic_rounds < int(state.get("max_critic_rounds") or 2)
+            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10)
+        ):
+            issues_txt = "\n".join(f"- {item}" for item in verdict.issues) or "- None listed"
+            checks_txt = (
+                "\n".join(f"- {item}" for item in verdict.required_next_checks)
+                or "- Re-check key segments and statistical tests."
+            )
+            updates["messages"] = [
+                HumanMessage(
+                    content=(
+                        "Adversarial Critic flagged gaps in your investigation. "
+                        "Run the required checks before concluding:\n"
+                        f"Issues:\n{issues_txt}\n\n"
+                        f"Required next checks:\n{checks_txt}"
+                    )
+                )
+            ]
+        return updates
+
+    def after_investigate(state: InvestigationState) -> str:
         messages = state.get("messages") or []
         last_msg = messages[-1] if messages else None
-        made_tool_call = isinstance(last_msg, ToolMessage)
-        if made_tool_call and state.get("step_count", 0) < state.get("max_steps", 10):
+        step_count = int(state.get("step_count") or 0)
+        max_steps = int(state.get("max_steps") or 10)
+        if isinstance(last_msg, ToolMessage) and step_count < max_steps:
+            return "investigate"
+        if (
+            enable_critic
+            and int(state.get("critic_rounds") or 0) < int(state.get("max_critic_rounds") or 2)
+            and step_count < max_steps
+        ):
+            return "critic"
+        return "synthesize"
+
+    def after_critic(state: InvestigationState) -> str:
+        verdict = state.get("critic_verdict") or {}
+        if (
+            not verdict.get("passed", True)
+            and int(state.get("critic_rounds") or 0) < int(state.get("max_critic_rounds") or 2)
+            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10)
+        ):
             return "investigate"
         return "synthesize"
 
     def synthesize_node(state: InvestigationState) -> dict[str, Any]:
-        evidence_json = json.dumps(state.get("tool_log") or [], indent=2, default=str)
+        tool_log = state.get("tool_log") or []
+        evidence_json = json.dumps(tool_log, indent=2, default=str)
         hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
         charts_text = "\n".join(f"- {p}" for p in state.get("chart_paths", [])) or "None"
         prompt = [
@@ -279,20 +377,34 @@ def build_graph(model: Any | None = None) -> CompiledStateGraph:
             ),
         ]
         response = invoke_with_retry(lambda: chat_model.invoke(prompt))
-        return {"final_memo": _message_text(response)}
+        memo = _message_text(response)
+        grounding_report = check_memo_grounding(memo, tool_log)
+        return {
+            "final_memo": memo,
+            "grounding_report": grounding_report,
+        }
 
     workflow = StateGraph(InvestigationState)
     workflow.add_node("hypothesize", hypothesize_node)
     workflow.add_node("investigate", investigate_node)
+    if enable_critic:
+        workflow.add_node("critic", critic_node)
     workflow.add_node("synthesize", synthesize_node)
 
     workflow.add_edge(START, "hypothesize")
     workflow.add_edge("hypothesize", "investigate")
-    workflow.add_conditional_edges(
-        "investigate",
-        should_continue,
-        {"investigate": "investigate", "synthesize": "synthesize"},
-    )
+
+    inv_routes = {"investigate": "investigate", "synthesize": "synthesize"}
+    if enable_critic:
+        inv_routes["critic"] = "critic"
+    workflow.add_conditional_edges("investigate", after_investigate, inv_routes)
+
+    if enable_critic:
+        workflow.add_conditional_edges(
+            "critic",
+            after_critic,
+            {"investigate": "investigate", "synthesize": "synthesize"},
+        )
     workflow.add_edge("synthesize", END)
     return workflow.compile()
 
@@ -302,11 +414,13 @@ def run_investigation(
     max_steps: int = 10,
     save_trace: bool = True,
     *,
+    enable_critic: bool = True,
+    max_critic_rounds: int = 2,
     model: Any | None = None,
     traces_dir: Path = DEFAULT_TRACES_DIR,
 ) -> dict[str, Any]:
     """Run an end-to-end investigation and optionally save a JSON trace."""
-    graph = build_graph(model=model)
+    graph = build_graph(model=model, enable_critic=enable_critic)
     initial_state: InvestigationState = {
         "question": question,
         "hypotheses": [],
@@ -315,6 +429,10 @@ def run_investigation(
         "chart_paths": [],
         "step_count": 0,
         "max_steps": max_steps,
+        "critic_verdict": {},
+        "critic_rounds": 0,
+        "max_critic_rounds": max_critic_rounds,
+        "grounding_report": {},
         "final_memo": "",
     }
     final_state = graph.invoke(initial_state)
@@ -327,6 +445,10 @@ def run_investigation(
         "chart_paths": final_state.get("chart_paths", []),
         "step_count": final_state.get("step_count", 0),
         "max_steps": max_steps,
+        "enable_critic": enable_critic,
+        "critic_rounds": final_state.get("critic_rounds", 0),
+        "critic_verdict": final_state.get("critic_verdict", {}),
+        "grounding_report": final_state.get("grounding_report", {}),
         "final_memo": final_state.get("final_memo", ""),
         "trace_path": None,
     }

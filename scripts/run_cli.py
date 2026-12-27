@@ -20,14 +20,26 @@ def main() -> None:
         default=10,
         help="Maximum investigation tool-call steps (default: 10).",
     )
+    parser.add_argument(
+        "--no-critic",
+        action="store_true",
+        help="Disable the adversarial statistical critic node.",
+    )
     args = parser.parse_args()
 
-    result = run_investigation(args.question, max_steps=args.max_steps, save_trace=True)
+    result = run_investigation(
+        args.question,
+        max_steps=args.max_steps,
+        enable_critic=not args.no_critic,
+        save_trace=True,
+    )
     print("\n=== Hypotheses ===")
     for h in result["hypotheses"]:
         print(f"- {h}")
 
+    grounding_rate = result.get("grounding_report", {}).get("grounding_rate", 1.0)
     print(f"\nSteps executed: {result['step_count']} / {result['max_steps']}")
+    print(f"Critic rounds: {result['critic_rounds']} | Grounding rate: {grounding_rate:.1%}")
     print(f"Trace saved to: {result['trace_path']}")
     if result["chart_paths"]:
         print("Charts:")
