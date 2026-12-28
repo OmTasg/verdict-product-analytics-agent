@@ -25,14 +25,31 @@ def main() -> None:
         action="store_true",
         help="Disable the adversarial statistical critic node.",
     )
+    parser.add_argument(
+        "--interactive",
+        action="store_true",
+        help="Pause and ask a clarifying question when the prompt is genuinely ambiguous.",
+    )
     args = parser.parse_args()
 
     result = run_investigation(
         args.question,
         max_steps=args.max_steps,
         enable_critic=not args.no_critic,
+        auto_clarify=not args.interactive,
         save_trace=True,
     )
+    if args.interactive and result.get("needs_clarification"):
+        print(f"\nClarifying question: {result['clarifying_question']}")
+        answer = input("Your clarification: ").strip()
+        clarified_question = f"{args.question}\nUser clarification: {answer}"
+        result = run_investigation(
+            clarified_question,
+            max_steps=args.max_steps,
+            enable_critic=not args.no_critic,
+            auto_clarify=True,
+            save_trace=True,
+        )
     print("\n=== Hypotheses ===")
     for h in result["hypotheses"]:
         print(f"- {h}")

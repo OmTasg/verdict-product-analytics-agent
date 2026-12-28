@@ -8,7 +8,27 @@ from typing import Any
 from langchain_core.messages import AIMessage
 
 from analytics_agent.agent import build_graph, run_investigation
-from analytics_agent.agent.graph import CriticVerdict
+from analytics_agent.agent.graph import ClarifyResult, CriticVerdict
+
+
+class _FakeClarify:
+    def __init__(
+        self,
+        *,
+        needs_clarification: bool = False,
+        clarifying_question: str = "",
+        assumptions: list[str] | None = None,
+    ) -> None:
+        self.needs_clarification = needs_clarification
+        self.clarifying_question = clarifying_question
+        self.assumptions = assumptions or []
+
+    def invoke(self, messages: list[Any]) -> ClarifyResult:
+        return ClarifyResult(
+            needs_clarification=self.needs_clarification,
+            clarifying_question=self.clarifying_question,
+            assumptions=self.assumptions,
+        )
 
 
 class _PassCritic:
@@ -36,9 +56,15 @@ class FakeChatModel:
         *,
         loop_forever: bool = False,
         critic_fail_first: bool = False,
+        needs_clarification: bool = False,
+        clarifying_question: str = "",
+        assumptions: list[str] | None = None,
     ) -> None:
         self.loop_forever = loop_forever
         self.critic_fail_first = critic_fail_first
+        self.needs_clarification = needs_clarification
+        self.clarifying_question = clarifying_question
+        self.assumptions = assumptions or []
         self.investigate_calls = 0
         self.critic_calls = 0
 
@@ -46,7 +72,13 @@ class FakeChatModel:
         self.bound_tools = tools
         return self
 
-    def with_structured_output(self, schema: type[Any]) -> _PassCritic:
+    def with_structured_output(self, schema: type[Any]) -> Any:
+        if schema is ClarifyResult:
+            return _FakeClarify(
+                needs_clarification=self.needs_clarification,
+                clarifying_question=self.clarifying_question,
+                assumptions=self.assumptions,
+            )
         assert schema is CriticVerdict
         return _PassCritic(self, fail_first=self.critic_fail_first)
 
@@ -161,4 +193,43 @@ def test_enable_critic_false_skips_critic() -> None:
     assert result["critic_rounds"] == 0
     assert fake.critic_calls == 0
     assert result["enable_critic"] is False
+    assert "## TL;DR" in result["final_memo"]
+
+
+def test_auto_clarify_false_returns_question_without_sql() -> None:
+    fake = FakeChatModel(
+        needs_clarification=True,
+        clarifying_question="Do you mean review score drop or shipping delays?",
+        assumptions=["Interpreting 'unhappy' could mean reviews or refunds."],
+    )
+    result = run_investigation(
+        "Why are customers unhappy lately?",
+        auto_clarify=False,
+        save_trace=False,
+        model=fake,
+    )
+
+    assert result["needs_clarification"] is True
+    assert "review score drop" in result["clarifying_question"]
+    assert result["tool_log"] == []
+    assert result["step_count"] == 0
+    assert fake.investigate_calls == 0
+
+
+def test_auto_clarify_true_proceeds_with_assumptions() -> None:
+    fake = FakeChatModel(
+        needs_clarification=True,
+        clarifying_question="Should this include freight?",
+        assumptions=["Using order_total (item_total + freight_total) for AOV."],
+    )
+    result = run_investigation(
+        "What is our average order value?",
+        auto_clarify=True,
+        save_trace=False,
+        model=fake,
+    )
+
+    assert result["needs_clarification"] is True
+    assert result["assumptions"] == ["Using order_total (item_total + freight_total) for AOV."]
+    assert result["step_count"] == 1
     assert "## TL;DR" in result["final_memo"]

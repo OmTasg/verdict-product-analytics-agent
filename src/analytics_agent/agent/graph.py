@@ -43,6 +43,26 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_TRACES_DIR = PROJECT_ROOT / "outputs" / "traces"
 
 
+class ClarifyResult(BaseModel):
+    """Structured output emitted by the smart-hybrid clarify node."""
+
+    needs_clarification: bool = Field(
+        default=False,
+        description=(
+            "True only when the question is genuinely open-ended with multiple "
+            "conflicting interpretations."
+        ),
+    )
+    clarifying_question: str = Field(
+        default="",
+        description="One concise clarifying question when needs_clarification is True.",
+    )
+    assumptions: list[str] = Field(
+        default_factory=list,
+        description="Explicit metric and scope assumptions used when proceeding.",
+    )
+
+
 class CriticVerdict(BaseModel):
     """Structured verdict emitted by the adversarial statistical critic node."""
 
@@ -100,6 +120,21 @@ def _load_metrics_guidance(metrics_path: Path = DEFAULT_METRICS_PATH) -> str:
     return "\n".join(lines)
 
 
+def _load_ambiguous_terms(metrics_path: Path = DEFAULT_METRICS_PATH) -> str:
+    """Load ambiguous metric terms and defaults from config/metrics.yaml."""
+    if not metrics_path.exists():
+        return ""
+    data = yaml.safe_load(metrics_path.read_text(encoding="utf-8")) or {}
+    metrics: dict[str, Any] = data.get("metrics") or {}
+    lines: list[str] = []
+    for name, info in sorted(metrics.items()):
+        terms = ", ".join(info.get("ambiguous_terms") or [])
+        note = info.get("numerator_denominator_note", "")
+        if terms:
+            lines.append(f"- {name} (terms: {terms}): {note}")
+    return "\n".join(lines)
+
+
 def _message_text(message: BaseMessage) -> str:
     """Extract plain text from a LangChain message regardless of content shape."""
     content = message.content
@@ -141,32 +176,73 @@ def build_graph(
     model: Any | None = None,
     *,
     enable_critic: bool = True,
+    auto_clarify: bool = True,
 ) -> CompiledStateGraph:
     """Compile the LangGraph investigation workflow.
 
-    Accepts an optional injected chat model (for zero-API-token unit tests)
-    and `enable_critic` for Critic ON vs. OFF ablations.
+    Accepts an optional injected chat model (for zero-API-token unit tests),
+    `enable_critic` for Critic ON vs. OFF ablations, and `auto_clarify` to
+    proceed using assumptions (True) or return a clarifying question (False).
     """
     chat_model = model if model is not None else get_chat_model()
     bound_model = chat_model.bind_tools(TOOLS)
+    clarify_model = chat_model.with_structured_output(ClarifyResult)
     critic_model = (
         chat_model.with_structured_output(CriticVerdict) if enable_critic else None
     )
 
-    def hypothesize_node(state: InvestigationState) -> dict[str, Any]:
-        schema_summary = _get_schema()
-        guidance = _load_metrics_guidance()
+    def clarify_node(state: InvestigationState) -> dict[str, Any]:
+        ambiguous_guide = _load_ambiguous_terms()
         prompt = [
             SystemMessage(
                 content=(
-                    "You are a senior product analytics investigator. "
-                    "Given the database schema, guidance, and user question, list 2 to 4 concise, "
-                    "testable hypotheses—one per line, no preamble."
+                    "You are a senior product analyst checking whether a user question is clear "
+                    "enough to investigate immediately.\n"
+                    "Rules:\n"
+                    "1. For minor ambiguity with a clear default in metrics.yaml (e.g., 'late', "
+                    "'AOV', 'repeat'), set needs_clarification=False and list the explicit "
+                    "assumption(s).\n"
+                    "2. ONLY set needs_clarification=True when the question is genuinely "
+                    "open-ended with multiple conflicting interpretations (e.g., 'why are "
+                    "customers unhappy lately?'), and provide 1 concise clarifying question.\n"
+                    "3. Always list any scope/metric assumptions you are making."
                 )
             ),
             HumanMessage(
                 content=(
                     f"Question: {state['question']}\n\n"
+                    f"Metrics & Ambiguous Terms:\n{ambiguous_guide}"
+                )
+            ),
+        ]
+        result: ClarifyResult = invoke_with_retry(lambda: clarify_model.invoke(prompt))
+        return {
+            "needs_clarification": bool(result.needs_clarification),
+            "clarifying_question": result.clarifying_question.strip(),
+            "assumptions": list(result.assumptions or []),
+        }
+
+    def after_clarify(state: InvestigationState) -> str:
+        if not auto_clarify and state.get("needs_clarification"):
+            return END
+        return "hypothesize"
+
+    def hypothesize_node(state: InvestigationState) -> dict[str, Any]:
+        schema_summary = _get_schema()
+        guidance = _load_metrics_guidance()
+        assumptions_text = "\n".join(f"- {a}" for a in state.get("assumptions") or []) or "None"
+        prompt = [
+            SystemMessage(
+                content=(
+                    "You are a senior product analytics investigator. "
+                    "Given the database schema, guidance, assumptions, and user question, "
+                    "list 2 to 4 concise, testable hypotheses—one per line, no preamble."
+                )
+            ),
+            HumanMessage(
+                content=(
+                    f"Question: {state['question']}\n\n"
+                    f"Assumptions:\n{assumptions_text}\n\n"
                     f"Semantic Guidance:\n{guidance}\n\n"
                     f"Available Schema:\n{schema_summary}"
                 )
@@ -180,6 +256,7 @@ def build_graph(
         messages: list[BaseMessage] = list(state.get("messages") or [])
         if not messages:
             hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
+            assumptions_text = "\n".join(f"- {a}" for a in state.get("assumptions") or []) or "None"
             guidance = _load_metrics_guidance()
             schema_summary = _get_schema()
             messages = [
@@ -215,6 +292,7 @@ def build_graph(
                 HumanMessage(
                     content=(
                         f"Question: {state['question']}\n\n"
+                        f"Explicit Assumptions:\n{assumptions_text}\n\n"
                         f"Hypotheses to test:\n{hyp_text}\n\n"
                         f"Available Schema:\n{schema_summary}\n\n"
                         "Use the tools to investigate thoroughly."
@@ -366,6 +444,7 @@ def build_graph(
     def synthesize_node(state: InvestigationState) -> dict[str, Any]:
         tool_log = state.get("tool_log") or []
         evidence_json = json.dumps(tool_log, indent=2, default=str)
+        assumptions_text = "\n".join(f"- {a}" for a in state.get("assumptions") or []) or "None"
         hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
         charts_text = "\n".join(f"- {p}" for p in state.get("chart_paths", [])) or "None"
         prompt = [
@@ -374,6 +453,7 @@ def build_graph(
                     "You are a senior product analytics lead writing an executive memo.\n"
                     "STRICT GROUNDING RULE: Cite ONLY numbers, SQL, and facts that appear "
                     "verbatim in the tool_log evidence below. Do NOT invent numbers.\n"
+                    "Include any explicit Assumptions under `## Caveats`.\n"
                     "Structure your Markdown memo with these exact sections:\n"
                     "## TL;DR\n"
                     "## Key Findings\n"
@@ -385,6 +465,7 @@ def build_graph(
             HumanMessage(
                 content=(
                     f"Question: {state['question']}\n\n"
+                    f"Assumptions (include under Caveats):\n{assumptions_text}\n\n"
                     f"Hypotheses:\n{hyp_text}\n\n"
                     f"Charts Generated:\n{charts_text}\n\n"
                     f"Tool Log Evidence (source of truth):\n{evidence_json}"
@@ -400,13 +481,19 @@ def build_graph(
         }
 
     workflow = StateGraph(InvestigationState)
+    workflow.add_node("clarify", clarify_node)
     workflow.add_node("hypothesize", hypothesize_node)
     workflow.add_node("investigate", investigate_node)
     if enable_critic:
         workflow.add_node("critic", critic_node)
     workflow.add_node("synthesize", synthesize_node)
 
-    workflow.add_edge(START, "hypothesize")
+    workflow.add_edge(START, "clarify")
+    workflow.add_conditional_edges(
+        "clarify",
+        after_clarify,
+        {"hypothesize": "hypothesize", END: END},
+    )
     workflow.add_edge("hypothesize", "investigate")
 
     inv_routes = {"investigate": "investigate", "synthesize": "synthesize"}
@@ -430,14 +517,18 @@ def run_investigation(
     save_trace: bool = True,
     *,
     enable_critic: bool = True,
+    auto_clarify: bool = True,
     max_critic_rounds: int = 2,
     model: Any | None = None,
     traces_dir: Path = DEFAULT_TRACES_DIR,
 ) -> dict[str, Any]:
     """Run an end-to-end investigation and optionally save a JSON trace."""
-    graph = build_graph(model=model, enable_critic=enable_critic)
+    graph = build_graph(model=model, enable_critic=enable_critic, auto_clarify=auto_clarify)
     initial_state: InvestigationState = {
         "question": question,
+        "assumptions": [],
+        "clarifying_question": "",
+        "needs_clarification": False,
         "hypotheses": [],
         "messages": [],
         "tool_log": [],
@@ -455,12 +546,16 @@ def run_investigation(
     result: dict[str, Any] = {
         "timestamp": datetime.now(UTC).isoformat(),
         "question": question,
+        "assumptions": final_state.get("assumptions", []),
+        "needs_clarification": bool(final_state.get("needs_clarification", False)),
+        "clarifying_question": final_state.get("clarifying_question", ""),
         "hypotheses": final_state.get("hypotheses", []),
         "tool_log": final_state.get("tool_log", []),
         "chart_paths": final_state.get("chart_paths", []),
         "step_count": final_state.get("step_count", 0),
         "max_steps": max_steps,
         "enable_critic": enable_critic,
+        "auto_clarify": auto_clarify,
         "critic_rounds": final_state.get("critic_rounds", 0),
         "critic_verdict": final_state.get("critic_verdict", {}),
         "grounding_report": final_state.get("grounding_report", {}),

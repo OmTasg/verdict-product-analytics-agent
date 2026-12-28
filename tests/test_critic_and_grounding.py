@@ -7,7 +7,7 @@ from typing import Any
 from langchain_core.messages import AIMessage
 
 from analytics_agent.agent import run_investigation
-from analytics_agent.agent.graph import CriticVerdict
+from analytics_agent.agent.graph import ClarifyResult, CriticVerdict
 from analytics_agent.agent.grounding import check_memo_grounding
 
 
@@ -50,7 +50,9 @@ class CriticFakeModel:
         self.bound_tools = tools
         return self
 
-    def with_structured_output(self, schema: type[Any]) -> _FakeCriticRunnable:
+    def with_structured_output(self, schema: type[Any]) -> Any:
+        if schema is ClarifyResult:
+            return _FakeClarifyRunnable()
         assert schema is CriticVerdict
         return _FakeCriticRunnable(self)
 
@@ -100,6 +102,11 @@ class CriticFakeModel:
                 ],
             )
         return AIMessage(content="Ready for review.")
+
+
+class _FakeClarifyRunnable:
+    def invoke(self, messages: list[Any]) -> ClarifyResult:
+        return ClarifyResult(needs_clarification=False, assumptions=[])
 
 
 class _FakeCriticRunnable:

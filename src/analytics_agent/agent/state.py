@@ -9,9 +9,12 @@ from langgraph.graph.message import add_messages
 
 
 class InvestigationState(TypedDict):
-    """Shared state passed across hypothesize -> investigate -> critic -> synthesize nodes."""
+    """Shared state passed across clarify -> hypothesize -> investigate -> critic -> synthesize."""
 
     question: str
+    assumptions: list[str]
+    clarifying_question: str
+    needs_clarification: bool
     hypotheses: list[str]
     messages: Annotated[list[BaseMessage], add_messages]
     tool_log: list[dict[str, Any]]
