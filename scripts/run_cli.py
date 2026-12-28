@@ -30,11 +30,18 @@ def main() -> None:
         action="store_true",
         help="Pause and ask a clarifying question when the prompt is genuinely ambiguous.",
     )
+    parser.add_argument(
+        "--thread",
+        type=str,
+        default=None,
+        help="Optional session thread ID for multi-turn memory.",
+    )
     args = parser.parse_args()
 
     result = run_investigation(
         args.question,
         max_steps=args.max_steps,
+        thread_id=args.thread,
         enable_critic=not args.no_critic,
         auto_clarify=not args.interactive,
         save_trace=True,
@@ -46,6 +53,7 @@ def main() -> None:
         result = run_investigation(
             clarified_question,
             max_steps=args.max_steps,
+            thread_id=args.thread,
             enable_critic=not args.no_critic,
             auto_clarify=True,
             save_trace=True,

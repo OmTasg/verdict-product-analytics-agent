@@ -17,6 +17,11 @@ from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel, Field
 
 from analytics_agent.agent.grounding import check_memo_grounding
+from analytics_agent.agent.session_store import (
+    DEFAULT_SESSIONS_DB,
+    load_thread_context,
+    save_turn,
+)
 from analytics_agent.agent.state import InvestigationState
 from analytics_agent.llm import get_chat_model, invoke_with_retry
 from analytics_agent.tools import (
@@ -172,6 +177,11 @@ def _compact_output(output: Any, max_chars: int = 2000) -> Any:
     return {"truncated_preview": serialized[:max_chars] + "..."}
 
 
+def _prior_context_block(state: InvestigationState) -> str:
+    ctx = (state.get("prior_context") or "").strip()
+    return f"Prior Conversation Context:\n{ctx}\n\n" if ctx else ""
+
+
 def build_graph(
     model: Any | None = None,
     *,
@@ -210,6 +220,7 @@ def build_graph(
             ),
             HumanMessage(
                 content=(
+                    f"{_prior_context_block(state)}"
                     f"Question: {state['question']}\n\n"
                     f"Metrics & Ambiguous Terms:\n{ambiguous_guide}"
                 )
@@ -241,6 +252,7 @@ def build_graph(
             ),
             HumanMessage(
                 content=(
+                    f"{_prior_context_block(state)}"
                     f"Question: {state['question']}\n\n"
                     f"Assumptions:\n{assumptions_text}\n\n"
                     f"Semantic Guidance:\n{guidance}\n\n"
@@ -291,6 +303,7 @@ def build_graph(
                 ),
                 HumanMessage(
                     content=(
+                        f"{_prior_context_block(state)}"
                         f"Question: {state['question']}\n\n"
                         f"Explicit Assumptions:\n{assumptions_text}\n\n"
                         f"Hypotheses to test:\n{hyp_text}\n\n"
@@ -464,6 +477,7 @@ def build_graph(
             ),
             HumanMessage(
                 content=(
+                    f"{_prior_context_block(state)}"
                     f"Question: {state['question']}\n\n"
                     f"Assumptions (include under Caveats):\n{assumptions_text}\n\n"
                     f"Hypotheses:\n{hyp_text}\n\n"
@@ -516,16 +530,23 @@ def run_investigation(
     max_steps: int = 10,
     save_trace: bool = True,
     *,
+    thread_id: str | None = None,
     enable_critic: bool = True,
     auto_clarify: bool = True,
     max_critic_rounds: int = 2,
     model: Any | None = None,
     traces_dir: Path = DEFAULT_TRACES_DIR,
+    sessions_db_path: Path = DEFAULT_SESSIONS_DB,
 ) -> dict[str, Any]:
     """Run an end-to-end investigation and optionally save a JSON trace."""
+    prior_context = (
+        load_thread_context(thread_id, db_path=sessions_db_path) if thread_id else ""
+    )
     graph = build_graph(model=model, enable_critic=enable_critic, auto_clarify=auto_clarify)
     initial_state: InvestigationState = {
         "question": question,
+        "thread_id": thread_id,
+        "prior_context": prior_context,
         "assumptions": [],
         "clarifying_question": "",
         "needs_clarification": False,
@@ -543,11 +564,23 @@ def run_investigation(
     }
     final_state = graph.invoke(initial_state)
 
+    needs_clarification = bool(final_state.get("needs_clarification", False))
+    stopped_for_clarification = (not auto_clarify) and needs_clarification
+    if thread_id and not stopped_for_clarification:
+        save_turn(
+            thread_id=thread_id,
+            question=question,
+            final_memo=final_state.get("final_memo", ""),
+            tool_log=final_state.get("tool_log", []),
+            db_path=sessions_db_path,
+        )
+
     result: dict[str, Any] = {
         "timestamp": datetime.now(UTC).isoformat(),
+        "thread_id": thread_id,
         "question": question,
         "assumptions": final_state.get("assumptions", []),
-        "needs_clarification": bool(final_state.get("needs_clarification", False)),
+        "needs_clarification": needs_clarification,
         "clarifying_question": final_state.get("clarifying_question", ""),
         "hypotheses": final_state.get("hypotheses", []),
         "tool_log": final_state.get("tool_log", []),

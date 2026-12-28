@@ -12,6 +12,8 @@ class InvestigationState(TypedDict):
     """Shared state passed across clarify -> hypothesize -> investigate -> critic -> synthesize."""
 
     question: str
+    thread_id: str | None
+    prior_context: str
     assumptions: list[str]
     clarifying_question: str
     needs_clarification: bool
