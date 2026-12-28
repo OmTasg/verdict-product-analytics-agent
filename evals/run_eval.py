@@ -44,12 +44,26 @@ def _normalize_text(text: str) -> str:
 
 def score_item(item: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
     """Score a single investigation deterministically without any extra LLM calls."""
-    tools_used = {str(entry.get("tool", "")) for entry in (result.get("tool_log") or [])}
+    tool_log = list(result.get("tool_log") or [])
+    tools_used = {str(entry.get("tool", "")) for entry in tool_log}
+    sql_queries = [
+        _normalize_text(str((entry.get("args") or {}).get("query", "")))
+        for entry in tool_log
+        if str(entry.get("tool", "")) == "run_sql"
+    ]
+    all_sql = " ".join(sql_queries)
     memo_norm = _normalize_text(str(result.get("final_memo") or ""))
 
     required_tools: list[str] = list(item.get("required_tools") or [])
     missing_tools = [t for t in required_tools if t not in tools_used]
     tools_ok = len(missing_tools) == 0
+
+    required_sql_any: list[str] = list(item.get("required_sql_any") or [])
+    sql_ok = (
+        True
+        if not required_sql_any
+        else any(_normalize_text(pattern) in all_sql for pattern in required_sql_any)
+    )
 
     must_mention_any: list[list[str]] = list(item.get("must_mention_any") or [])
     missed_groups: list[list[str]] = [
@@ -68,10 +82,12 @@ def score_item(item: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
     return {
         "scenario_id": item["scenario_id"],
         "tools_ok": tools_ok,
+        "sql_ok": sql_ok,
         "findings_ok": findings_ok,
         "no_trap_ok": no_trap_ok,
-        "passed": tools_ok and findings_ok and no_trap_ok,
+        "passed": tools_ok and sql_ok and findings_ok and no_trap_ok,
         "missing_tools": missing_tools,
+        "missing_sql_any": [] if sql_ok else required_sql_any,
         "missed_findings": missed_groups,
         "triggered_traps": triggered_traps,
         "step_count": int(result.get("step_count") or 0),
@@ -117,7 +133,16 @@ def main() -> None:
         "--subset",
         type=int,
         default=None,
-        help="Run only the first N questions (default: all 8).",
+        help="Run only the first N questions (default: all 12).",
+    )
+    parser.add_argument(
+        "--only",
+        type=str,
+        default=None,
+        help=(
+            "Comma-separated scenario IDs to run "
+            "(e.g. olist_repeat_buyers,exp_guardrail_regression)."
+        ),
     )
     parser.add_argument(
         "--no-critic",
@@ -139,7 +164,13 @@ def main() -> None:
     args = parser.parse_args()
 
     questions: list[dict[str, Any]] = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
-    if args.subset is not None:
+    if args.only:
+        selected = {s.strip() for s in args.only.split(",") if s.strip()}
+        questions = [q for q in questions if q["scenario_id"] in selected]
+        unknown = sorted(selected - {q["scenario_id"] for q in questions})
+        if unknown:
+            raise ValueError(f"Unknown scenario_id(s) in --only: {', '.join(unknown)}")
+    elif args.subset is not None:
         questions = questions[: max(0, args.subset)]
 
     enable_critic = not args.no_critic

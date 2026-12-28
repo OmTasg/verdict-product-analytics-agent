@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-28T19:54:41.294298+00:00",
+  "git_commit": "56483b8",
+  "enable_critic": true,
+  "max_steps": 10,
+  "questions_run": 1,
+  "questions_passed": 1,
+  "pass_rate": 1.0,
+  "results": [
+    {
+      "scenario_id": "exp_guardrail_regression",
+      "tools_ok": true,
+      "sql_ok": true,
+      "findings_ok": true,
+      "no_trap_ok": true,
+      "passed": true,
+      "missing_tools": [],
+      "missing_sql_any": [],
+      "missed_findings": [],
+      "triggered_traps": [],
+      "step_count": 11,
+      "critic_rounds": 2,
+      "grounding_rate": 1.0,
+      "trace_path": "/Users/omtasgaonkar/Downloads/product-analytics-agent/outputs/traces/trace_20261228_195441_285985.json",
+      "latency_sec": 51.12
+    }
+  ]
+}

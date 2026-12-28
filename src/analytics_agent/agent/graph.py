@@ -191,12 +191,23 @@ def build_graph(
                         "2. Always run check_srm before trusting A/B experiment lift.\n"
                         "3. Check novelty (experiment_day), Simpson's paradox (device_type), "
                         "and guardrails (refund_rate, review_score) for experiments.\n"
-                        "4. Filter bot traffic (device_type='web_other' AND "
-                        "traffic_source='promo_scraper') when analyzing app_events.\n"
+                        "4. ONLY when analyzing experiments.app_events (never join "
+                        "exp_assignments to app_events during A/B test readouts), filter bot "
+                        "traffic (device_type='web_other' AND traffic_source='promo_scraper') "
+                        "and slice by platform + app_version.\n"
                         "5. Before computing named metrics like refund_rate or repeat_buyer_rate, "
                         "call get_metric_def (or check config/metrics.yaml rules) — do NOT guess "
                         "denominators.\n"
-                        "6. Use only verified numbers from tool outputs; stop calling tools "
+                        "6. Remember refund_rate and avg_review_score on "
+                        "experiments.exp_assignments MUST filter to converted orders "
+                        "(FILTER (WHERE converted)).\n"
+                        "7. NEVER invent or fabricate sample arrays to pass into "
+                        "mann_whitney_test or bootstrap_diff_ci. Only pass real values retrieved "
+                        "from SQL (otherwise use SQL aggregations like AVG/MEDIAN or "
+                        "two_proportion_ztest on counts).\n"
+                        "8. When checking which items/states/categories explain ~80% of a metric, "
+                        "call pareto_breakdown with the SQL output.\n"
+                        "9. Use only verified numbers from tool outputs; stop calling tools "
                         "once you have enough evidence.\n\n"
                         f"Guidance:\n{guidance}"
                     )
@@ -278,8 +289,10 @@ def build_graph(
                 content=(
                     "You are an adversarial statistical reviewer auditing a junior analyst's "
                     "investigation log before an executive memo is written. Be strict and check:\n"
-                    "1) Rate/denominator accuracy vs config/metrics.yaml (e.g., FILTER (WHERE "
-                    "converted) for refund_rate and review_score on experiments).\n"
+                    "1) Rate/denominator accuracy vs config/metrics.yaml: for ANY A/B test "
+                    "question on exp_assignments, set passed=False if tool_log never queried "
+                    "refunded AND review_score filtered to converted orders (e.g., "
+                    "FILTER (WHERE converted) or WHERE converted).\n"
                     "2) Real tool calls used (check_srm, two_proportion_ztest) rather than "
                     "guessed or mental math.\n"
                     "3) All claims are grounded in tool_log evidence.\n"
@@ -307,7 +320,7 @@ def build_graph(
         if (
             not verdict.passed
             and critic_rounds < int(state.get("max_critic_rounds") or 2)
-            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10) + 2
+            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10) + 4
         ):
             issues_txt = "\n".join(f"- {item}" for item in verdict.issues) or "- None listed"
             checks_txt = (
@@ -345,7 +358,7 @@ def build_graph(
         if (
             not verdict.get("passed", True)
             and int(state.get("critic_rounds") or 0) < int(state.get("max_critic_rounds") or 2)
-            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10) + 2
+            and int(state.get("step_count") or 0) < int(state.get("max_steps") or 10) + 4
         ):
             return "investigate"
         return "synthesize"

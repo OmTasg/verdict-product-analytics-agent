@@ -35,8 +35,11 @@
     "scenario_id": "exp_guardrail_regression",
     "question": "Should we launch the new recommendation widget tested in exp_guardrail_regression?",
     "required_tools": ["run_sql", "check_srm", "two_proportion_ztest"],
+    "required_sql_any": ["where converted"],
     "must_mention_any": [
       ["refund"],
+      ["3.4", "3.42", "3.41"],
+      ["11.1", "11.11"],
       ["review"],
       ["hold", "reject", "do not ship", "don't ship", "do not launch", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "regression", "trade-off"]
     ],
@@ -85,5 +88,49 @@
       ["june 18", "2018-06-18", "mid-june"]
     ],
     "forbidden_phrases": ["real customer demand collapsed", "checkout outage"]
+  },
+  {
+    "scenario_id": "olist_repeat_buyers",
+    "question": "What is our repeat-buyer rate in the Olist store, and how many unique customers have placed 2 or more orders?",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["customer_unique_id"],
+      ["3.12", "3.1"],
+      ["2,997", "2997"]
+    ],
+    "forbidden_phrases": ["0% repeat", "0.0% repeat", "no repeat buyers"]
+  },
+  {
+    "scenario_id": "olist_late_vs_reviews",
+    "question": "How strongly does late delivery hurt customer review scores on Olist? Compare on-time vs late delivered orders, including typical delivery time.",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["4.29", "4.3"],
+      ["2.56", "2.57"],
+      ["median", "skew", "outlier"]
+    ],
+    "forbidden_phrases": []
+  },
+  {
+    "scenario_id": "olist_late_pareto",
+    "question": "Which customer states drive ~80% of our late delivered orders on Olist?",
+    "required_tools": ["run_sql", "pareto_breakdown"],
+    "must_mention_any": [
+      ["sp"],
+      ["rj"],
+      ["mg"]
+    ],
+    "forbidden_phrases": []
+  },
+  {
+    "scenario_id": "olist_delivered_aov",
+    "question": "What is total delivered revenue and average order value (AOV) on Olist? Flag whether shipping/freight is included.",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["159.8", "159.83"],
+      ["137.0", "137.04", "freight"],
+      ["96,478", "96478"]
+    ],
+    "forbidden_phrases": []
   }
 ]

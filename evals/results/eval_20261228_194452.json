@@ -1,0 +1,110 @@
+{
+  "timestamp": "2026-12-28T19:44:52.455771+00:00",
+  "git_commit": "56483b8",
+  "enable_critic": true,
+  "max_steps": 10,
+  "questions_run": 5,
+  "questions_passed": 3,
+  "pass_rate": 0.6,
+  "results": [
+    {
+      "scenario_id": "exp_guardrail_regression",
+      "tools_ok": true,
+      "sql_ok": false,
+      "findings_ok": false,
+      "no_trap_ok": true,
+      "passed": false,
+      "missing_tools": [],
+      "missing_sql_any": [
+        "where converted"
+      ],
+      "missed_findings": [
+        [
+          "3.4",
+          "3.42",
+          "3.41"
+        ],
+        [
+          "11.1",
+          "11.11"
+        ]
+      ],
+      "triggered_traps": [],
+      "step_count": 11,
+      "critic_rounds": 2,
+      "grounding_rate": 1.0,
+      "trace_path": "/Users/omtasgaonkar/Downloads/product-analytics-agent/outputs/traces/trace_20261228_194231_583627.json",
+      "latency_sec": 53.63
+    },
+    {
+      "scenario_id": "olist_repeat_buyers",
+      "tools_ok": true,
+      "sql_ok": true,
+      "findings_ok": true,
+      "no_trap_ok": true,
+      "passed": true,
+      "missing_tools": [],
+      "missing_sql_any": [],
+      "missed_findings": [],
+      "triggered_traps": [],
+      "step_count": 4,
+      "critic_rounds": 1,
+      "grounding_rate": 1.0,
+      "trace_path": "/Users/omtasgaonkar/Downloads/product-analytics-agent/outputs/traces/trace_20261228_194306_309258.json",
+      "latency_sec": 33.22
+    },
+    {
+      "scenario_id": "olist_late_vs_reviews",
+      "tools_ok": true,
+      "sql_ok": true,
+      "findings_ok": true,
+      "no_trap_ok": true,
+      "passed": true,
+      "missing_tools": [],
+      "missing_sql_any": [],
+      "missed_findings": [],
+      "triggered_traps": [],
+      "step_count": 8,
+      "critic_rounds": 1,
+      "grounding_rate": 0.9375,
+      "trace_path": "/Users/omtasgaonkar/Downloads/product-analytics-agent/outputs/traces/trace_20261228_194356_792464.json",
+      "latency_sec": 48.98
+    },
+    {
+      "scenario_id": "olist_late_pareto",
+      "tools_ok": false,
+      "sql_ok": true,
+      "findings_ok": true,
+      "no_trap_ok": true,
+      "passed": false,
+      "missing_tools": [
+        "pareto_breakdown"
+      ],
+      "missing_sql_any": [],
+      "missed_findings": [],
+      "triggered_traps": [],
+      "step_count": 8,
+      "critic_rounds": 1,
+      "grounding_rate": 0.8475,
+      "trace_path": "/Users/omtasgaonkar/Downloads/product-analytics-agent/outputs/traces/trace_20261228_194430_272988.json",
+      "latency_sec": 31.98
+    },
+    {
+      "scenario_id": "olist_delivered_aov",
+      "tools_ok": true,
+      "sql_ok": true,
+      "findings_ok": true,
+      "no_trap_ok": true,
+      "passed": true,
+      "missing_tools": [],
+      "missing_sql_any": [],
+      "missed_findings": [],
+      "triggered_traps": [],
+      "step_count": 2,
+      "critic_rounds": 1,
+      "grounding_rate": 1.0,
+      "trace_path": "/Users/omtasgaonkar/Downloads/product-analytics-agent/outputs/traces/trace_20261228_194452_452681.json",
+      "latency_sec": 20.68
+    }
+  ]
+}
