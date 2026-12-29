@@ -8,7 +8,11 @@ from typing import Any
 from langchain_core.messages import AIMessage
 
 from analytics_agent.agent import build_graph, run_investigation
-from analytics_agent.agent.graph import ClarifyResult, CriticVerdict
+from analytics_agent.agent.graph import (
+    ClarifyResult,
+    CriticVerdict,
+    _load_compact_metrics_table,
+)
 
 
 class _FakeClarify:
@@ -233,3 +237,11 @@ def test_auto_clarify_true_proceeds_with_assumptions() -> None:
     assert result["assumptions"] == ["Using order_total (item_total + freight_total) for AOV."]
     assert result["step_count"] == 1
     assert "## TL;DR" in result["final_memo"]
+
+
+def test_compact_metrics_table_includes_refund_rate_filter() -> None:
+    table = _load_compact_metrics_table()
+    assert "refund_rate" in table
+    assert "FILTER (WHERE converted)" in table
+    assert "customer_unique_id" in table
+    assert len(table.splitlines()) == 10  # header + separator + 8 metrics

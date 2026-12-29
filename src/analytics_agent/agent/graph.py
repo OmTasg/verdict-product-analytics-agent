@@ -140,6 +140,25 @@ def _load_ambiguous_terms(metrics_path: Path = DEFAULT_METRICS_PATH) -> str:
     return "\n".join(lines)
 
 
+def _load_compact_metrics_table(metrics_path: Path = DEFAULT_METRICS_PATH) -> str:
+    """Format all defined metrics into a compact prompt table (~10 lines)."""
+    if not metrics_path.exists():
+        return ""
+    data = yaml.safe_load(metrics_path.read_text(encoding="utf-8")) or {}
+    metrics: dict[str, Any] = data.get("metrics") or {}
+    if not metrics:
+        return ""
+    lines = ["metric_name | table | formula_sql | key caveat", "--- | --- | --- | ---"]
+    for name in sorted(metrics):
+        info = metrics[name] or {}
+        table = str(info.get("table") or "")
+        formula = str(info.get("formula_sql") or "")
+        caveats = info.get("caveats") or []
+        key_caveat = str(caveats[0]) if caveats else ""
+        lines.append(f"{name} | {table} | {formula} | {key_caveat}")
+    return "\n".join(lines)
+
+
 def _message_text(message: BaseMessage) -> str:
     """Extract plain text from a LangChain message regardless of content shape."""
     content = message.content
@@ -474,6 +493,7 @@ def build_graph(
             hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
             assumptions_text = "\n".join(f"- {a}" for a in state.get("assumptions") or []) or "None"
             guidance = _load_metrics_guidance()
+            compact_metrics = _load_compact_metrics_table()
             schema_summary = _get_schema()
             messages = [
                 SystemMessage(
@@ -488,9 +508,8 @@ def build_graph(
                         "exp_assignments to app_events during A/B test readouts), filter bot "
                         "traffic (device_type='web_other' AND traffic_source='promo_scraper') "
                         "and slice by platform + app_version.\n"
-                        "5. Before computing named metrics like refund_rate or repeat_buyer_rate, "
-                        "call get_metric_def (or check config/metrics.yaml rules) — do NOT guess "
-                        "denominators.\n"
+                        "5. Canonical formulas for all 8 defined metrics are already provided "
+                        "below — do not call get_metric_def unless you need full extra details.\n"
                         "6. Remember refund_rate and avg_review_score on "
                         "experiments.exp_assignments MUST filter to converted orders "
                         "(FILTER (WHERE converted)).\n"
@@ -518,6 +537,7 @@ def build_graph(
                         f"Explicit Assumptions:\n{assumptions_text}\n\n"
                         f"Hypotheses to test:\n{hyp_text}\n\n"
                         f"Available Schema:\n{schema_summary}\n\n"
+                        f"Canonical Metrics (config/metrics.yaml):\n{compact_metrics}\n\n"
                         "Use the tools to investigate thoroughly."
                     )
                 ),
