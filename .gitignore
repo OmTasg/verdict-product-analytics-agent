@@ -26,7 +26,8 @@ outputs/
 *.jsonl
 !evals/results/.gitkeep
 
-# OS / Editor
+# OS / Editor / Local Agent Config
 .DS_Store
 .vscode/
 .idea/
+.agents/

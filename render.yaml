@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: verdict
+    runtime: python
+    buildCommand: pip install -e .
+    startCommand: uvicorn app.server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ALLOW_SERVER_KEY
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.12.7"

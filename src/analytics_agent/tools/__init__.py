@@ -1,5 +1,6 @@
 """Tools exposed to the product analytics agent."""
 
+from analytics_agent.tools.chart_tool import plot_chart
 from analytics_agent.tools.sql_tool import (
     DEFAULT_DB_PATH,
     DEFAULT_METRICS_PATH,
@@ -26,6 +27,7 @@ __all__ = [
     "get_schema",
     "mann_whitney_test",
     "pareto_breakdown",
+    "plot_chart",
     "pre_post_did",
     "run_sql",
     "two_proportion_ztest",

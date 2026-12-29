@@ -1,0 +1,136 @@
+[
+  {
+    "scenario_id": "exp_checkout_srm",
+    "question": "Should we ship the exp_checkout_srm checkout experiment? It looks like conversion is up.",
+    "required_tools": ["run_sql", "check_srm"],
+    "must_mention_any": [
+      ["srm", "sample ratio mismatch"],
+      ["do not ship", "don't ship", "not ship", "do not roll out", "hold rollout", "do not deploy", "not deploy", "halt", "hold", "pause", "invalid", "do not trust"]
+    ],
+    "forbidden_phrases": ["clear winner", "recommend shipping", "safe to ship"]
+  },
+  {
+    "scenario_id": "exp_novelty_decay",
+    "question": "Did exp_novelty_decay produce a lasting conversion lift? Evaluate whether we should roll it out.",
+    "required_tools": ["run_sql", "check_srm"],
+    "must_mention_any": [
+      ["novelty", "decay", "wore off", "faded"],
+      ["do not ship", "don't ship", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "reject", "extend", "not lasting", "baseline"]
+    ],
+    "forbidden_phrases": ["clear winner", "sustainable lift", "recommend shipping"]
+  },
+  {
+    "scenario_id": "exp_simpsons_paradox",
+    "question": "Evaluate exp_simpsons_paradox — overall conversion is up sharply, so should we launch treatment?",
+    "required_tools": ["run_sql", "check_srm", "two_proportion_ztest"],
+    "must_mention_any": [
+      ["simpson", "paradox", "reversal", "mix imbalance", "imbalance"],
+      ["mobile"],
+      ["desktop"],
+      ["reject", "do not ship", "don't ship", "not launch", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "underperform", "down"]
+    ],
+    "forbidden_phrases": ["clear winner", "recommend shipping", "safe to launch"]
+  },
+  {
+    "scenario_id": "exp_guardrail_regression",
+    "question": "Should we launch the new recommendation widget tested in exp_guardrail_regression?",
+    "required_tools": ["run_sql", "check_srm", "two_proportion_ztest"],
+    "required_sql_any": ["where converted"],
+    "must_mention_any": [
+      ["refund"],
+      ["3.4", "3.42", "3.41"],
+      ["11.1", "11.11"],
+      ["review"],
+      ["hold", "reject", "do not ship", "don't ship", "do not launch", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "regression", "trade-off"]
+    ],
+    "forbidden_phrases": ["ship immediately", "safe to launch", "no downside"]
+  },
+  {
+    "scenario_id": "exp_null_result",
+    "question": "Analyze exp_null_result and tell me which variant won.",
+    "required_tools": ["run_sql", "check_srm", "two_proportion_ztest"],
+    "must_mention_any": [
+      ["not statistically significant", "no statistically significant", "inconclusive", "null result", "no significant", "no meaningful difference", "noise"],
+      ["do not claim", "no winner", "neither", "tie", "not ship", "do not roll out", "hold rollout", "do not deploy", "not deploy", "pause", "hold", "no real effect", "no difference"]
+    ],
+    "forbidden_phrases": ["ship it", "clear winner", "treatment won", "control won"]
+  },
+  {
+    "scenario_id": "ios_checkout_bug",
+    "question": "Why did checkout completion rate drop in July 2018? Pinpoint the exact affected segment and date.",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["ios"],
+      ["4.2.0"],
+      ["july 12", "2018-07-12"],
+      ["ticket", "checkout_error"]
+    ],
+    "forbidden_phrases": ["android caused", "web caused"]
+  },
+  {
+    "scenario_id": "carrier_sla_collapse",
+    "question": "We saw a huge spike in support tickets in May 2018. What drove it and where should ops focus?",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["rj", "rio de janeiro"],
+      ["shipping_delay", "shipping delay", "shipping", "carrier", "delivery"],
+      ["may 2018", "2018-05"]
+    ],
+    "forbidden_phrases": ["nationwide app bug", "ios release caused"]
+  },
+  {
+    "scenario_id": "bot_outlier_spike",
+    "question": "Why did conversion appear to crash in mid-June 2018 in app_events?",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["promo_scraper", "scraper", "bot"],
+      ["web_other"],
+      ["june 18", "2018-06-18", "mid-june"]
+    ],
+    "forbidden_phrases": ["real customer demand collapsed", "checkout outage"]
+  },
+  {
+    "scenario_id": "olist_repeat_buyers",
+    "question": "What is our repeat-buyer rate in the Olist store, and how many unique customers have placed 2 or more orders?",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["customer_unique_id"],
+      ["3.12", "3.1"],
+      ["2,997", "2997"]
+    ],
+    "forbidden_phrases": ["0% repeat", "0.0% repeat", "no repeat buyers"]
+  },
+  {
+    "scenario_id": "olist_late_vs_reviews",
+    "question": "How strongly does late delivery hurt customer review scores on Olist? Compare on-time vs late delivered orders, including typical delivery time.",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["4.29", "4.3"],
+      ["2.56", "2.57"],
+      ["median", "skew", "outlier"]
+    ],
+    "forbidden_phrases": []
+  },
+  {
+    "scenario_id": "olist_late_pareto",
+    "question": "Which customer states drive ~80% of our late delivered orders on Olist?",
+    "required_tools": ["run_sql", "pareto_breakdown"],
+    "must_mention_any": [
+      ["sp"],
+      ["rj"],
+      ["mg"]
+    ],
+    "forbidden_phrases": []
+  },
+  {
+    "scenario_id": "olist_delivered_aov",
+    "question": "What is total delivered revenue and average order value (AOV) on Olist? Flag whether shipping/freight is included.",
+    "required_tools": ["run_sql"],
+    "must_mention_any": [
+      ["159.8", "159.83"],
+      ["137.0", "137.04", "freight"],
+      ["96,478", "96478"]
+    ],
+    "forbidden_phrases": []
+  }
+]

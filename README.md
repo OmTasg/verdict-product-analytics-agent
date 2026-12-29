@@ -1,64 +1,75 @@
-# Product Analytics Agent
+# verdict
 
-An autonomous **Product Analytics & Root-Cause Investigator** built with **LangGraph**, **DuckDB**, **SciPy/NumPy**, and **Gemini**.
+Autonomous product analytics, audited.
 
-Instead of running a single text-to-SQL query and guessing, the agent forms testable hypotheses, executes safe read-only SQL and deterministic statistical tests in a bounded loop, saves charts, and writes a grounded executive memo strictly from verified tool outputs.
+`verdict` is a LangGraph-based AI product analyst that investigates messy marketplace data using read-only DuckDB SQL, deterministic SciPy/NumPy statistical tools, an adversarial Critic node, and a pure-Python grounding checker. Unlike one-shot chatbot wrappers that guess math and skip confounders, `verdict` clarifies ambiguous questions, runs real queries and statistical tests in a loop, audits its own methodology, and streams every step into an inspectable trace.
 
-## Current Status (`v0.1-langgraph-mvp`)
+## Modes
 
-- **Data Warehouse (`data/marketplace.duckdb`):**
-  - `raw.*` — 9 Olist Brazilian E-Commerce tables ingested idempotently via `scripts/ingest_olist.py`
-  - `analytics.*` — 6 clean star-schema SQL views (`dim_customers`, `dim_sellers`, `dim_products`, `dim_geolocation`, `fct_orders`, `fct_order_items`) with zero fan-out (`99,441` rows in `fct_orders` == `raw.orders`), documented in [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md)
-  - `experiments.*` — 3 deterministic synthetic tables (`exp_assignments`, `app_events`, `support_tickets`, `seed=42`) containing **8 planted analytics & experimentation traps** documented in `evals/ground_truth.json`
-- **Semantic Layer (`config/metrics.yaml`):** Table grains, join keys, fan-out guidance, and 8 business metrics with SQL formulas, ambiguous terms, and caveats.
-- **Deterministic Tool Suite (`src/analytics_agent/tools/`):**
-  - `sql_tool.py` — `get_schema`, `get_metric_def`, and validated read-only `run_sql` (blocks DDL/DML/multi-statement SQL while allowing columns like `created_date`, caps rows at 30 with `truncated` flag)
-  - `stats_tool.py` — `check_srm`, `two_proportion_ztest`, `bootstrap_diff_ci`, `mann_whitney_test`, `pareto_breakdown`, `pre_post_did`
-  - `chart_tool.py` — `plot_chart` (`bar`, `line`, `horizontal_bar`) saving PNGs to `outputs/charts/`
-- **LangGraph Agent (`src/analytics_agent/agent/`):**
-  - 3-node state graph: `hypothesize` → `investigate` (bounded tool-calling loop with `max_steps=10`) → `synthesize` (grounded Markdown memo + JSON traces in `outputs/traces/`)
-- **Tests:** 44 passing `pytest` checks (DQ, planted anomaly math, SQL safety, stats accuracy, and zero-token mocked graph tests).
+- **Zero-Key Replay Mode (default):** Browse four curated, real investigation traces (`demo_traces/`) immediately with no API key required.
+- **Live Mode (Bring Your Own Key):** Ask new questions over the warehouse using your own Gemini API key sent per request via `X-Gemini-API-Key` and stored only in browser `sessionStorage` (cleared when the tab closes).
 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    Q["User Question"] --> H["Hypothesize (2-4 testable drivers)"]
-    H --> I["Investigate Loop (SQL, stats, charts)"]
-    I -- "tool_calls & step_count < max_steps" --> I
-    I -- "done or max_steps hit" --> S["Synthesize Grounded Memo"]
+flowchart LR
+    A["Raw Olist CSVs (9 tables)"] --> B["DuckDB Star Schema (analytics.* & experiments.*)"]
+    B --> C["Tools & Semantic Layer (config/metrics.yaml, SQL, SciPy)"]
+    C --> D["LangGraph Agent (Clarify, Hypothesize, Investigate, Critic, Synthesize)"]
+    D --> E["FastAPI UI (SSE streaming, Replay, BYOK) & Evals"]
 ```
 
-*Planned next:* Clarify node (ambiguous terms), Critic node (evidence review loop), multi-turn memory, automated eval harness against `evals/ground_truth.json`, and Streamlit UI.
+## Data Layer
 
-## Planted Scenarios (`experiments.*`)
+The warehouse (`data/marketplace.duckdb`) contains three schemas built by idempotent Python scripts:
 
-| Scenario | Type | Key Trap |
-| --- | --- | --- |
-| `exp_checkout_srm` | A/B Test | Sample Ratio Mismatch (`p = 2.57e-5`) invalidates headline lift |
-| `exp_novelty_decay` | A/B Test | +8.79pp lift on Days 1–3 decays to -1.94pp by Days 10–14 |
-| `exp_simpsons_paradox` | A/B Test | +7.09pp overall, but negative inside both `mobile` and `desktop` |
-| `exp_guardrail_regression` | A/B Test | +2.75pp CVR lift accompanied by refund spike & -1.26 star drop |
-| `exp_null_result` | A/B Test | Clean 50/50 split with no effect (`p = 0.78`) |
-| `ios_checkout_bug` | Funnel | Checkout completion collapse isolated to `ios` `4.2.0` starting 2018-07-12 |
-| `carrier_sla_collapse` | Ops | 1,510 `RJ` `shipping_delay` tickets in May 2018 (avg 65.4 hrs resolution) |
-| `bot_outlier_spike` | Traffic | 6,000 `web_other` / `promo_scraper` sessions (0.12% CVR) in June 2018 |
+1. **`raw.*`**: 9 untouched tables from the public Kaggle Brazilian E-Commerce dataset by Olist (Sep 2016 to Oct 2018, 1.45M+ raw rows, **99,441 real orders**).
+2. **`analytics.*`**: 6 clean star-schema views engineered to prevent join fan-out (`dim_customers`, `dim_sellers`, `dim_products`, `dim_geolocation`, `fct_orders` with exactly 99,441 rows, `fct_order_items` with 112,650 rows). Validated by `scripts/dq_audit.py` and documented in [docs/DATA_QUALITY.md](docs/DATA_QUALITY.md).
+3. **`experiments.*`**: 3 deterministic synthetic tables (`seed=42`) adding A/B logs, app funnel events, and support tickets with **8 planted Product DS traps** documented in [evals/ground_truth.json](evals/ground_truth.json): SRM, novelty decay, Simpson's paradox, guardrail regression, null result, iOS 4.2.0 checkout crash, RJ carrier SLA outage, and a `promo_scraper` bot spike.
+
+## Evaluation & Ablation Results
+
+Evaluations run deterministically (no LLM judge) via `evals/run_eval.py`, checking tool usage, expected findings, trap avoidance, and numeric grounding against `tool_log`.
+
+### Critic ON vs. Critic OFF Ablation (8 Planted Traps)
+
+| Config | Report | Pass Rate | Avg Steps | Avg Critic Rounds | Avg Grounding | Avg Latency |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Critic ON** | `eval_20261227_174233.json` | 7/8 (87.5%) | 9.38 | 1.38 | 96.8% | 34.9s |
+| **Critic OFF** | `eval_20261227_174850.json` | 7/8 (87.5%) | 9.12 | 0.00 | 99.7% | 34.4s |
+
+Both configurations hit a 7/8 (87.5%) ceiling on the original 8-scenario suite because strong semantic guardrails and pure-Python SciPy tools already eliminated most naive errors, while both missed the same cross-table check on `ios_checkout_bug`. Harder denominator audits (like `refund_rate` filtered to converted orders) are where the adversarial Critic catches real methodology bugs with minimal latency overhead.
+
+### 4 Real Olist Benchmarks
+
+Alongside the 8 synthetic traps, `evals/questions.json` includes 4 real-world Olist benchmark questions:
+
+- **Repeat-buyer rate:** `3.12%` (2,997 unique repeat buyers), using `customer_unique_id` instead of Olist's per-order `customer_id`.
+- **Late vs. on-time reviews:** `-1.73` star drop on late deliveries (`4.29` on-time vs. `2.56` late), calling out skewed delivery times.
+- **Late-delivery Pareto:** Uses `pareto_breakdown` to isolate the customer states (led by `SP`, `RJ`, `MG`) driving roughly 80% of late orders.
+- **Delivered AOV:** `$159.83` across 96,478 delivered orders, explicitly separating item subtotal (`$137.04`) from freight.
+
+### Key Trace-Driven Fixes
+
+Reviewing saved JSON traces surfaced three concrete failure modes that were fixed in `src/analytics_agent/agent/graph.py`:
+
+- **Eliminated `db_path` tool leakage:** Wrapped `get_schema`, `get_metric_def`, and `run_sql` so the LLM never sees internal path arguments, and injected schema context directly into step 1 of `investigate`.
+- **Fixed Critic step-budget skips and rubber-stamping:** Decoupled Critic triggering from `max_steps` with a follow-up query cushion, and tightened the Critic prompt to require converted-order checks on A/B tests.
+- **Caught wrong `refund_rate` denominator:** Dividing refunds across all 4,000 assigned users masked the true severity; filtering with `FILTER (WHERE converted)` surfaced the real rates on `exp_guardrail_regression` (`3.42%` control vs. `11.11%` treatment).
 
 ## Quickstart
 
-### 1. Setup
+### 1. Install
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env
-# Add your GEMINI_API_KEY (and optional GEMINI_MODEL) to .env
 ```
 
-### 2. Build the DuckDB Warehouse
+### 2. Build the Local Warehouse (Optional for Live Mode)
 
-Download the [Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) CSVs into `data/raw/`, then run:
+Place the Kaggle Olist CSVs in `data/raw/`, then run:
 
 ```bash
 python scripts/ingest_olist.py
@@ -67,46 +78,33 @@ python scripts/dq_audit.py
 python scripts/seed_anomalies.py
 ```
 
-### 3. Run an Investigation
+### 3. Run the Web UI
 
 ```bash
-python scripts/run_cli.py "Analyze exp_checkout_srm and tell me if we should ship."
+cp .env.example .env  # optional for local Live Mode; Replay Mode needs no key
+uvicorn app.server:app --reload --port 8000
 ```
 
-Traces are saved to `outputs/traces/` and charts to `outputs/charts/`.
+Open `http://127.0.0.1:8000` to land on **Start Here**, browse **Replay Demos**, inspect **Data Warehouse**, explore **The 8 Traps**, or switch to **Live Mode**.
 
-### 4. Tests & Linting
+### 4. Run the CLI
 
 ```bash
-pytest -v
-ruff check src/ tests/ scripts/
+python scripts/run_cli.py "Should we ship the recommendation widget in exp_guardrail_regression?"
+python scripts/run_cli.py --interactive "Why are customers unhappy lately?"
+python scripts/run_cli.py --thread demo1 "Check support tickets for that July 2018 iOS 4.2.0 drop."
+python scripts/run_cli.py --no-critic "Analyze exp_null_result."
 ```
 
-All unit tests run offline with zero API tokens.
+## Testing & CI
 
-## Project Layout
-
-```text
-config/
-  metrics.yaml          # Semantic layer: tables, grains, 8 metrics & caveats
-docs/
-  DATA_QUALITY.md       # Generated star-schema DQ audit report
-evals/
-  ground_truth.json     # 8 documented planted scenarios & measured numbers
-scripts/
-  ingest_olist.py       # Load raw Olist CSVs into DuckDB
-  build_star_schema.py  # Build analytics.* SQL views
-  dq_audit.py           # Automated DQ audit report generator
-  seed_anomalies.py     # Seed deterministic experiments.* tables
-  run_cli.py            # CLI wrapper for run_investigation()
-src/analytics_agent/
-  llm.py                # Gemini factory + retry helper
-  tools/                # sql_tool.py, stats_tool.py, chart_tool.py
-  agent/                # state.py, graph.py
-tests/
-  test_data_quality.py
-  test_anomalies.py
-  test_sql_tool.py
-  test_stats_tool.py
-  test_agent_graph.py
+```bash
+ruff check src/ app/server.py scripts/ tests/ evals/
+pytest -q
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs Ruff and the zero-token pure-Python test suite (`test_stats_tool.py`, `test_agent_graph.py`, `test_critic_and_grounding.py`, `test_session_store.py`) on pushes and pull requests to `main`.
+
+## BYOK Security Note
+
+On public deployments (including `render.yaml`), `ALLOW_SERVER_KEY` is set to `"false"` so no server-side Gemini key is exposed or billable to visitors. When a visitor enters a Gemini API key in Live Mode, it is stored solely in the browser tab's temporary `sessionStorage`, sent per request over HTTPS via `X-Gemini-API-Key`, never written to SQLite (`outputs/sessions.db`), never written to saved JSON traces, and redacted from error responses. Use a free-tier, revocable key from Google AI Studio and do not submit confidential data.
