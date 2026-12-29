@@ -3808,7 +3808,10 @@
           const totalLabel = totalRows !== null && totalRows !== undefined
             ? ` of ${Number(totalRows).toLocaleString()} total rows`
             : " rows";
-          footer.innerHTML = `<span>Showing ${rows.length.toLocaleString()}${totalLabel} · ${cols.length} columns</span><span>Scroll vertically or horizontally to inspect</span>`;
+          const rightText = data.is_sample && data.note
+            ? `<span class="text-accent">${esc(data.note)}</span>`
+            : "<span>Scroll vertically or horizontally to inspect</span>";
+          footer.innerHTML = `<span>Showing ${rows.length.toLocaleString()}${totalLabel} · ${cols.length} columns</span>${rightText}`;
         }
       }
 

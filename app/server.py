@@ -41,6 +41,10 @@ INDEX_HTML = STATIC_DIR / "index.html"
 CHARTS_DIR = PROJECT_ROOT / "outputs" / "charts"
 CHARTS_DIR.mkdir(parents=True, exist_ok=True)
 DEMO_TRACES_DIR = PROJECT_ROOT / "demo_traces"
+ANALYTICS_SAMPLES_PATH = DEMO_TRACES_DIR / "analytics_samples.json"
+SAMPLE_FALLBACK_NOTE = (
+    "Showing real 15-row sample. Clone & run scripts/ingest_olist.py locally for full 99k rows."
+)
 EVAL_RESULTS_DIR = PROJECT_ROOT / "evals" / "results"
 GROUND_TRUTH_PATH = PROJECT_ROOT / "evals" / "ground_truth.json"
 DQ_REPORT_PATH = PROJECT_ROOT / "docs" / "DATA_QUALITY.md"
@@ -466,36 +470,72 @@ def preview_table(
     table_name: str,
     limit: int = Query(default=50, ge=1, le=100),
 ) -> dict[str, Any]:
-    """Return a row preview and exact row count for an allowed analytics.*/experiments.* table."""
+    """Return a row preview from DuckDB, falling back to real 15-row samples for analytics.*."""
     allowed = _load_allowed_tables()
     if table_name not in allowed:
         raise HTTPException(
             status_code=404,
             detail=f"Table '{table_name}' is not in the allowed semantic layer.",
         )
-    if not DEFAULT_DB_PATH.exists():
+
+    if DEFAULT_DB_PATH.exists():
+        result = run_sql(
+            f"SELECT * FROM {table_name} LIMIT {limit}",
+            max_rows=limit,
+            db_path=DEFAULT_DB_PATH,
+        )
+        if result.get("ok"):
+            count_res = run_sql(
+                f"SELECT COUNT(*) AS total_rows FROM {table_name}",
+                max_rows=1,
+                db_path=DEFAULT_DB_PATH,
+            )
+            total_rows = (
+                int(count_res["rows"][0][0])
+                if count_res.get("ok") and count_res.get("rows")
+                else None
+            )
+            return {
+                "table": table_name,
+                "total_rows": total_rows,
+                "limit": limit,
+                "is_sample": False,
+                "note": None,
+                **result,
+            }
+        live_error = result.get("error") or f"Table '{table_name}' is unavailable."
+    else:
+        live_error = "data/marketplace.duckdb is not available in this deployment."
+
+    samples = _load_json(ANALYTICS_SAMPLES_PATH) or {}
+    sample = samples.get(table_name)
+    if isinstance(sample, dict) and isinstance(sample.get("rows"), list):
+        sample_rows = sample["rows"]
         return {
-            "ok": False,
             "table": table_name,
-            "columns": [],
-            "rows": [],
-            "row_count_returned": 0,
-            "total_rows": None,
-            "truncated": False,
-            "error": "data/marketplace.duckdb is not available in this deployment.",
+            "ok": True,
+            "columns": sample.get("columns", []),
+            "rows": sample_rows,
+            "row_count_returned": len(sample_rows),
+            "total_rows": sample.get("total_rows"),
+            "limit": len(sample_rows),
+            "truncated": True,
+            "is_sample": True,
+            "note": SAMPLE_FALLBACK_NOTE,
+            "error": None,
         }
-    count_res = run_sql(f"SELECT COUNT(*) AS total_rows FROM {table_name}", max_rows=1)
-    total_rows = (
-        int(count_res["rows"][0][0])
-        if count_res.get("ok") and count_res.get("rows")
-        else None
-    )
-    result = run_sql(f"SELECT * FROM {table_name} LIMIT {limit}", max_rows=limit)
+
     return {
+        "ok": False,
         "table": table_name,
-        "total_rows": total_rows,
-        "limit": limit,
-        **result,
+        "columns": [],
+        "rows": [],
+        "row_count_returned": 0,
+        "total_rows": None,
+        "truncated": False,
+        "is_sample": False,
+        "note": None,
+        "error": live_error,
     }
 
 

@@ -31,7 +31,15 @@ STATE_PROBS: np.ndarray = np.array([0.42, 0.14, 0.12, 0.08, 0.08, 0.06, 0.06, 0.
 
 
 def _load_customer_pool(con: duckdb.DuckDBPyConnection, limit: int = 20_000) -> list[str]:
-    """Fetch a deterministic sample of real Olist customer_unique_id values."""
+    """Fetch real Olist customer_unique_id values, or synthetic IDs if analytics.* is absent."""
+    exists = con.execute(
+        """
+        SELECT COUNT(*) FROM information_schema.tables
+        WHERE table_schema = 'analytics' AND table_name = 'dim_customers'
+        """
+    ).fetchone()[0]
+    if not exists:
+        return [f"cust_{i:06d}" for i in range(limit)]
     rows = con.execute(
         f"""
         SELECT DISTINCT customer_unique_id
@@ -458,6 +466,7 @@ def seed_anomalies(db_path: Path = DB_PATH) -> dict[str, int]:
     """Create or replace all seeded tables in the `experiments` schema."""
     random.seed(SEED)
     rng = np.random.default_rng(SEED)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
 
     with duckdb.connect(str(db_path)) as con:
         user_pool = _load_customer_pool(con)
