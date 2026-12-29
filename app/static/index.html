@@ -406,6 +406,16 @@
         box-shadow: 0 10px 30px rgba(79, 70, 229, 0.12), 0 0 0 3px rgba(79, 70, 229, 0.08);
       }
 
+      /* Visually mask API key inputs without triggering browser "Save password?" prompts */
+      .api-key-masked {
+        -webkit-text-security: disc;
+        text-security: disc;
+      }
+      .api-key-masked::placeholder {
+        -webkit-text-security: none;
+        text-security: none;
+      }
+
       /* Smoothly expand chat turns, tables, and composer when right Overview sidebar collapses */
       .chat-measure {
         max-width: 780px;
@@ -780,8 +790,7 @@
         background: #424b63;
       }
       html.dark select,
-      html.dark input[type="text"],
-      html.dark input[type="password"] {
+      html.dark input[type="text"] {
         color: #f3f4f6;
       }
       html.dark select option {
@@ -1026,13 +1035,17 @@
                   </div>
                   <input
                     id="byok-key-input"
-                    type="password"
+                    type="text"
                     autocomplete="off"
                     autocorrect="off"
                     autocapitalize="off"
                     spellcheck="false"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    data-bwignore
+                    data-form-type="other"
                     placeholder="AIza..."
-                    class="w-full rounded-lg bg-sidebar border border-line px-2.5 py-1.5 text-[12px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-indigo-400 transition"
+                    class="api-key-masked w-full rounded-lg bg-sidebar border border-line px-2.5 py-1.5 text-[12px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-indigo-400 transition"
                   />
                   <div class="flex items-center gap-1.5">
                     <button
@@ -2484,13 +2497,17 @@
           </div>
           <input
             id="byok-modal-input"
-            type="password"
+            type="text"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            data-form-type="other"
             placeholder="Paste your AIza... Gemini key"
-            class="w-full rounded-xl bg-sidebar border border-line px-3.5 py-2.5 text-[13px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-indigo-400 transition"
+            class="api-key-masked w-full rounded-xl bg-sidebar border border-line px-3.5 py-2.5 text-[13px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-indigo-400 transition"
           />
           <div id="byok-modal-status" class="text-[11.5px] text-muted">
             Clears automatically when you close this tab.
