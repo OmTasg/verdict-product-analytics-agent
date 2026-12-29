@@ -2,6 +2,8 @@
 
 Autonomous product analytics, audited.
 
+**Live demo:** [https://verdict-yh3b.onrender.com/](https://verdict-yh3b.onrender.com/) (Zero-Key Replay Demos by default; Bring Your Own Gemini Key for Live Mode)
+
 `verdict` is a LangGraph-based AI product analyst that investigates messy marketplace data using read-only DuckDB SQL, deterministic SciPy/NumPy statistical tools, an adversarial Critic node, and a pure-Python grounding checker. Unlike one-shot chatbot wrappers that guess math and skip confounders, `verdict` clarifies ambiguous questions, runs real queries and statistical tests in a loop, audits its own methodology, and streams every step into an inspectable trace.
 
 ## Modes
