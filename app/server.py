@@ -216,7 +216,7 @@ def _extract_llm_text(content: Any) -> str:
                 text = block.get("text")
                 if isinstance(text, str):
                     parts.append(text)
-        return " ".join(parts)
+        return "".join(parts)
     if isinstance(content, dict) and isinstance(content.get("text"), str):
         return content["text"]
     return ""
