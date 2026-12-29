@@ -35,7 +35,7 @@ from analytics_agent.agent.session_store import (
     set_thread_pinned,
 )
 from analytics_agent.llm import get_chat_model
-from analytics_agent.tools import DEFAULT_DB_PATH, DEFAULT_METRICS_PATH, run_sql
+from analytics_agent.tools import DEFAULT_DB_PATH, DEFAULT_METRICS_PATH, get_schema, run_sql
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -609,6 +609,62 @@ def get_evals() -> dict[str, Any]:
         }
 
     return {"reports": reports, "ablation": ablation}
+
+
+SCHEMA_FALLBACK_PREVIEW = "\n".join(
+    [
+        "analytics.dim_customers [VIEW]: customer_id, customer_unique_id, "
+        "customer_city, customer_state, customer_zip_code_prefix",
+        "analytics.dim_sellers [VIEW]: seller_id, seller_city, seller_state, "
+        "seller_zip_code_prefix",
+        "analytics.dim_products [VIEW]: product_id, product_category_name, "
+        "product_category_english, weight/dimensions",
+        "analytics.dim_geolocation [VIEW]: zip_code_prefix, avg_lat, avg_lng, city, state",
+        "analytics.fct_orders [VIEW]: order_id, customer_id, status, timestamps, "
+        "item_count, item_total, freight_total, order_total, payment_total, "
+        "review_score, is_delivered, delivery_days, is_late",
+        "analytics.fct_order_items [VIEW]: order_id, order_item_id, product_id, "
+        "seller_id, price, freight_value, product_category_english",
+        "experiments.exp_assignments [TABLE]: assignment_id, experiment_id, user_id, "
+        "variant, device_type, experiment_day, converted, order_value, refunded, review_score",
+        "experiments.app_events [TABLE]: event_id, session_id, user_id, event_date, "
+        "event_name, platform, app_version, device_type, traffic_source",
+        "experiments.support_tickets [TABLE]: ticket_id, user_id, created_at, created_date, "
+        "category, platform, app_version, customer_state, severity, resolution_hours",
+    ]
+)
+
+
+@app.get("/api/semantic-layer")
+def get_semantic_layer() -> dict[str, Any]:
+    """Return raw config/metrics.yaml metadata and live get_schema() preview for How It Works."""
+    if not DEFAULT_METRICS_PATH.exists():
+        raise HTTPException(status_code=404, detail="config/metrics.yaml not found.")
+    yaml_text = DEFAULT_METRICS_PATH.read_text(encoding="utf-8")
+    parsed = yaml.safe_load(yaml_text) or {}
+    guidance = list(parsed.get("guidance") or [])
+    metrics_count = len(parsed.get("metrics") or {})
+    tables_count = len(parsed.get("tables") or {})
+
+    schema_is_live = False
+    schema_preview = SCHEMA_FALLBACK_PREVIEW
+    if DEFAULT_DB_PATH.exists():
+        try:
+            live = get_schema(db_path=DEFAULT_DB_PATH)
+            if live.strip():
+                schema_preview = live
+                schema_is_live = True
+        except Exception:  # noqa: BLE001 - fall back to static preview if DB is partial
+            pass
+
+    return {
+        "yaml_text": yaml_text,
+        "guidance": guidance,
+        "metrics_count": metrics_count,
+        "tables_count": tables_count,
+        "schema_preview": schema_preview,
+        "schema_is_live": schema_is_live,
+    }
 
 
 @app.get("/api/tables")

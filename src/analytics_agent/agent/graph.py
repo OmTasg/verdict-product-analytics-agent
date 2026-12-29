@@ -152,8 +152,158 @@ def _message_text(message: BaseMessage) -> str:
                 parts.append(item)
             elif isinstance(item, dict) and "text" in item:
                 parts.append(str(item["text"]))
-        return "\n".join(parts).strip()
+        return "".join(parts).strip()
     return str(content).strip()
+
+
+def _summarize_tool_intent(tool_name: str, tool_args: dict[str, Any]) -> str:
+    """Build a specific, informative 1-2 sentence explanation of what a tool call checks."""
+    if tool_name == "run_sql":
+        sql = str(tool_args.get("query") or "")
+        low = re.sub(r"\s+", " ", sql.lower()).strip()
+
+        table_hit = re.search(r"\b((?:analytics|experiments|raw)\.[a-z_]+)\b", low)
+        target = f"`{table_hit.group(1)}`" if table_hit else "the warehouse"
+
+        exp_hit = re.search(r"\b(exp_(?!assignments\b)[a-z_]+)\b", low)
+        exp_note = f" for `{exp_hit.group(1)}`" if exp_hit else ""
+
+        group_hit = re.search(
+            r"\bgroup\s+by\s+([a-z0-9_.,\s()'\"]+?)(\s+(?:having|order\s+by|limit|union|;)|$)",
+            low,
+        )
+        group_cols = ""
+        if group_hit:
+            raw_grp = re.sub(r"\s+", " ", group_hit.group(1)).strip(" ,")
+            if raw_grp and len(raw_grp) <= 48:
+                group_cols = f" grouped by `{raw_grp}`"
+
+        purposes: list[str] = []
+        if "device_type" in low and "group by" in low:
+            purposes.append(
+                "test for Simpson's paradox by checking if variant performance holds "
+                "within each device separately"
+            )
+        if "experiment_day" in low:
+            purposes.append(
+                "check for novelty decay or time trends across the experiment window"
+            )
+        if "refund" in low and "converted" in low:
+            purposes.append(
+                "audit the refund_rate guardrail properly filtered to converted orders only"
+            )
+        elif "refund" in low:
+            purposes.append("inspect refund counts and rates")
+        if "review_score" in low:
+            purposes.append("measure customer review_score impact")
+        if "app_version" in low or "platform" in low:
+            purposes.append("isolate regressions by platform and app_version")
+        if "promo_scraper" in low or "web_other" in low:
+            purposes.append("check or filter out synthetic `promo_scraper` bot traffic")
+        if "customer_unique_id" in low:
+            purposes.append("count true unique buyers using `customer_unique_id`")
+        if "is_late" in low or "delivery_days" in low:
+            purposes.append("evaluate late-delivery rates and delivery-time distribution")
+        if "checkout" in low and "app_events" in low:
+            purposes.append("measure checkout funnel completion rate")
+        if "ticket" in low or "resolution_hours" in low:
+            purposes.append("inspect support ticket volume and resolution hours")
+        if "variant" in low and "count(" in low and not purposes:
+            purposes.append(
+                "compare variant sample sizes (needed for the SRM check) and baseline "
+                "conversion rates"
+            )
+        if "product_category" in low or "category" in low:
+            purposes.append("compare performance across product categories")
+        if "state" in low and "group by" in low and not purposes:
+            purposes.append("break down metrics geographically by state")
+        if "median" in low or "percentile" in low:
+            purposes.append("check medians/percentiles alongside averages to account for skew")
+        if "order by" in low and "limit" in low and not purposes:
+            purposes.append("rank the top or bottom contributors")
+
+        if purposes:
+            detail = "; ".join(purposes[:2])
+            return f"Querying {target}{exp_note}{group_cols} to {detail}."
+
+        metrics_found: list[str] = []
+        if "avg(" in low:
+            metrics_found.append("averages")
+        if "sum(" in low:
+            metrics_found.append("totals")
+        if "count(" in low:
+            metrics_found.append("row counts")
+        metric_phrase = (
+            f"compute {' and '.join(metrics_found)}"
+            if metrics_found
+            else "gather supporting rows"
+        )
+        return f"Querying {target}{exp_note}{group_cols} to {metric_phrase} for this hypothesis."
+
+    if tool_name == "check_srm":
+        c_n = tool_args.get("control_n")
+        t_n = tool_args.get("treatment_n")
+        exp = tool_args.get("expected_control_share", 0.5)
+        if c_n is not None and t_n is not None:
+            return (
+                f"Running a chi-squared SRM check (`{c_n}` control vs. `{t_n}` treatment, "
+                f"expected share `{exp}`) to verify randomization integrity before trusting "
+                "any headline conversion lift."
+            )
+        return "Running chi-squared SRM check to verify variant split integrity."
+    if tool_name == "two_proportion_ztest":
+        cc = tool_args.get("control_conv")
+        cn = tool_args.get("control_n")
+        tc = tool_args.get("treatment_conv")
+        tn = tool_args.get("treatment_n")
+        if None not in (cc, cn, tc, tn):
+            return (
+                f"Running a pooled two-proportion z-test (`{cc}/{cn}` vs. `{tc}/{tn}`) "
+                "to compute the exact lift, 95% confidence interval, and p-value."
+            )
+        return (
+            "Running a pooled two-proportion z-test to check whether the observed "
+            "rate difference is statistically significant."
+        )
+    if tool_name == "bootstrap_diff_ci":
+        return (
+            "Computing a deterministic bootstrap 95% confidence interval for the mean "
+            "difference, safe for skewed metrics like revenue or delivery days."
+        )
+    if tool_name == "mann_whitney_test":
+        return (
+            "Running a non-parametric Mann-Whitney U test to compare skewed "
+            "distributions (like review scores or delivery days) without assuming normality."
+        )
+    if tool_name == "pareto_breakdown":
+        return (
+            "Ranking contributors descending by share and cumulative share to identify "
+            "the vital few items driving ~80% of the total."
+        )
+    if tool_name == "pre_post_did":
+        return (
+            "Calculating Difference-in-Differences (treatment delta minus control delta) "
+            "to isolate the true shift from background seasonality."
+        )
+    if tool_name == "get_metric_def":
+        metric = tool_args.get("metric_name", "")
+        return (
+            f"Checking the canonical SQL formula, numerator/denominator rule, and caveats "
+            f"for `{metric}` in `config/metrics.yaml` so we don't miscompute the metric."
+        )
+    if tool_name == "get_schema":
+        return (
+            "Inspecting available `analytics.*` and `experiments.*` views, tables, "
+            "and column types before writing SQL."
+        )
+    if tool_name == "plot_chart":
+        title = tool_args.get("title", "comparison")
+        ctype = tool_args.get("chart_type", "bar")
+        return (
+            f"Generating a `{ctype}` chart ({title}) from the verified numbers so the "
+            "key comparison is immediately readable."
+        )
+    return f"Executing `{tool_name}` to verify the next step of the analysis."
 
 
 def _parse_hypotheses(text: str) -> list[str]:
@@ -353,7 +503,11 @@ def build_graph(
                         "9. Only call plot_chart when a visual genuinely clarifies a trend, "
                         "ranking, or multi-segment comparison (skip it for simple lookups).\n"
                         "10. Use only verified numbers from tool outputs; stop calling tools "
-                        "once you have enough evidence.\n\n"
+                        "once you have enough evidence.\n"
+                        "11. Alongside every tool call (or batch of calls), write 1–2 concise "
+                        "plain-English sentences explaining WHY you are running it, which "
+                        "hypothesis or confounder it tests, and what signal you are checking "
+                        "(no markdown headers).\n\n"
                         f"Guidance:\n{guidance}"
                     )
                 ),
@@ -381,6 +535,9 @@ def build_graph(
         tool_calls = getattr(ai_msg, "tool_calls", None) or []
         if tool_calls:
             step_count += 1
+            raw_rationale = re.sub(r"\s+", " ", _message_text(ai_msg)).strip()
+            if len(raw_rationale) > 320:
+                raw_rationale = raw_rationale[:317].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
             for idx, tc in enumerate(tool_calls):
                 tool_name = tc.get("name", "")
                 tool_args = tc.get("args") or {}
@@ -396,10 +553,21 @@ def build_graph(
                         result = {"ok": False, "error": str(exc)}
                 latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
+                # Share the model's rationale on the first tool call of a batch;
+                # fall back to a specific tool-derived summary so every step has context.
+                if raw_rationale and idx == 0:
+                    rationale = raw_rationale
+                    rationale_source = "agent"
+                else:
+                    rationale = _summarize_tool_intent(tool_name, tool_args)
+                    rationale_source = "auto"
+
                 tool_log.append(
                     {
                         "step": step_count,
                         "tool": tool_name,
+                        "rationale": rationale,
+                        "rationale_source": rationale_source,
                         "args": tool_args,
                         "output": _compact_output(result),
                         "latency_ms": latency_ms,

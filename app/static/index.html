@@ -89,20 +89,225 @@
         width: 100%;
         padding: 0.5rem 0.75rem;
         border-radius: 999px;
+        border: none;
+        outline: none;
         font-size: 0.855rem;
         font-weight: 500;
         color: #374151;
         text-align: left;
         transition: background 140ms ease, color 140ms ease;
       }
+      .explore-item:focus {
+        outline: none;
+      }
+      .explore-item:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.35);
+      }
       .explore-item:hover {
         background: #eceef5;
         color: #111827;
       }
       .explore-item.active {
-        background: #e6e9f8;
+        background: #eef2ff;
         color: #3730a3;
         font-weight: 600;
+        box-shadow: none;
+      }
+
+      /* Start Here hero contrast + mini verdict preview card */
+      .hero-subtitle {
+        color: #4b5563;
+      }
+      html.dark .hero-subtitle {
+        color: #d1d5db;
+      }
+      .hero-body-copy {
+        color: #4b5563;
+      }
+      html.dark .hero-body-copy {
+        color: #cbd5e1;
+      }
+      /* Static architectural dot grid across all blank workspace areas */
+      .workspace-canvas {
+        position: relative;
+      }
+      .workspace-canvas::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(rgba(17, 24, 39, 0.115) 1.1px, transparent 1.1px);
+        background-size: 24px 24px;
+        z-index: 0;
+      }
+      html.dark .workspace-canvas::before {
+        background-image: radial-gradient(rgba(255, 255, 255, 0.095) 1.1px, transparent 1.1px);
+      }
+      .workspace-canvas > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Interactive indigo dot spotlight ONLY on title/hero header regions */
+      .interactive-grid {
+        position: relative;
+        --gx: 50%;
+        --gy: 45%;
+        --px: 0px;
+        --py: 0px;
+        --spot-opacity: 0;
+      }
+      .interactive-grid::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(rgba(79, 70, 229, 0.36) 1.45px, transparent 1.45px);
+        background-size: 24px 24px;
+        background-position: var(--px) var(--py);
+        opacity: var(--spot-opacity);
+        transition: opacity 260ms ease;
+        will-change: background-position, opacity;
+        -webkit-mask-image: radial-gradient(240px circle at var(--gx) var(--gy), #000 0%, transparent 100%);
+        mask-image: radial-gradient(240px circle at var(--gx) var(--gy), #000 0%, transparent 100%);
+        z-index: 0;
+      }
+      html.dark .interactive-grid::after {
+        background-image: radial-gradient(rgba(129, 140, 248, 0.45) 1.45px, transparent 1.45px);
+      }
+      .interactive-grid > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Ultra-subtle tactile grain on sidebar + frosted translucent top bar */
+      .sidebar-textured {
+        position: relative;
+      }
+      .sidebar-textured::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.024;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        z-index: 0;
+      }
+      html.dark .sidebar-textured::after {
+        opacity: 0.032;
+      }
+      .sidebar-textured > * {
+        position: relative;
+        z-index: 1;
+      }
+      .topbar-glass {
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      html.dark .topbar-glass {
+        background: rgba(13, 16, 23, 0.8);
+      }
+
+      /* Tactile card inner highlight + layered shadow (Stripe / Linear feel) */
+      .app-view .rounded-2xl.border.bg-canvas,
+      .app-view .rounded-xl.border.bg-canvas,
+      .app-view .rounded-2xl.border.bg-sidebar\/60 {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(15, 23, 42, 0.035), 0 8px 24px -18px rgba(15, 23, 42, 0.14);
+      }
+      html.dark .app-view .rounded-2xl.border.bg-canvas,
+      html.dark .app-view .rounded-xl.border.bg-canvas,
+      html.dark .app-view .rounded-2xl.border.bg-sidebar\/60 {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 26px -18px rgba(0, 0, 0, 0.6);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .interactive-grid::after {
+          display: none;
+        }
+      }
+
+      /* Barely-there indigo ambient wash behind hero preview card */
+      .hero-card-anchor {
+        position: relative;
+      }
+      .hero-card-anchor::before {
+        content: "";
+        position: absolute;
+        inset: -28px;
+        pointer-events: none;
+        border-radius: 999px;
+        background: radial-gradient(circle at 55% 48%, rgba(79, 70, 229, 0.085), transparent 68%);
+        z-index: 0;
+      }
+      html.dark .hero-card-anchor::before {
+        background: radial-gradient(circle at 55% 48%, rgba(99, 102, 241, 0.14), transparent 68%);
+      }
+      .hero-card-anchor > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Layered elevation for hero preview, KPI, and starter cards */
+      .elevated-card {
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+        transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      }
+      html.dark .elevated-card {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 14px 32px -16px rgba(0, 0, 0, 0.55);
+      }
+
+      .preview-verdict-card {
+        background: #ffffff;
+        border: 1px solid #e6e8f0;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+        transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      }
+      .preview-verdict-card:hover {
+        border-color: #a5b4fc;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 18px 36px -16px rgba(79, 70, 229, 0.18);
+      }
+      html.dark .preview-verdict-card {
+        background: #131722;
+        border-color: #262d3d;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 38px -14px rgba(0, 0, 0, 0.6);
+      }
+      html.dark .preview-verdict-card:hover {
+        border-color: rgba(129, 140, 248, 0.55);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 20px 42px -14px rgba(79, 70, 229, 0.22);
+      }
+      .prompt-chip {
+        background: #f6f7fb;
+        border: 1px solid #e6e8f0;
+        color: #1f2937;
+        transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+      }
+      .prompt-chip:hover {
+        background: #eef2ff;
+        border-color: #a5b4fc;
+        color: #3730a3;
+      }
+      .prompt-chip:hover .prompt-chip-arrow {
+        color: #4f46e5;
+        transform: translateX(2px);
+      }
+      .prompt-chip-arrow {
+        transition: transform 140ms ease, color 140ms ease;
+      }
+      html.dark .prompt-chip {
+        background: #141822;
+        border-color: #262d3d;
+        color: #e5e7eb;
+      }
+      html.dark .prompt-chip:hover {
+        background: rgba(99, 102, 241, 0.16);
+        border-color: rgba(129, 140, 248, 0.45);
+        color: #e0e7ff;
+      }
+      html.dark .prompt-chip:hover .prompt-chip-arrow {
+        color: #818cf8;
       }
 
       .library-item {
@@ -416,6 +621,56 @@
         text-security: none;
       }
 
+      /* Clean 2x2 starter prompt cards: subtle tag + natural question */
+      .starter-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0.45rem;
+        padding: 1rem 1.15rem;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid #e6e8f0;
+        text-align: left;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(15, 23, 42, 0.03);
+        transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+      }
+      .starter-card:hover {
+        background: #f5f7ff;
+        border-color: #c7d2fe;
+        box-shadow: 0 4px 14px -8px rgba(79, 70, 229, 0.2);
+      }
+      .starter-tag {
+        display: inline-block;
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: #4f46e5;
+      }
+      .starter-lead {
+        font-size: 0.855rem;
+        font-weight: 500;
+        line-height: 1.45;
+        color: #1f2937;
+      }
+      html.dark .starter-card {
+        background: #131722;
+        border-color: #262d3d;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+      html.dark .starter-card:hover {
+        background: #191f2e;
+        border-color: rgba(129, 140, 248, 0.45);
+        box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+      }
+      html.dark .starter-tag {
+        color: #818cf8;
+      }
+      html.dark .starter-lead {
+        color: #e5e7eb;
+      }
+
       /* Smoothly expand chat turns, tables, and composer when right Overview sidebar collapses */
       .chat-measure {
         max-width: 780px;
@@ -603,6 +858,7 @@
         border-color: rgba(99, 102, 241, 0.38) !important;
       }
       html.dark .bg-emerald-50,
+      html.dark .bg-emerald-50\/40,
       html.dark .bg-emerald-50\/70 {
         background-color: rgba(16, 185, 129, 0.14) !important;
       }
@@ -644,8 +900,9 @@
       }
       html.dark .explore-item.active,
       html.dark .library-item.active {
-        background: rgba(99, 102, 241, 0.2);
+        background: rgba(79, 70, 229, 0.14);
         color: #c7d2fe;
+        box-shadow: none;
       }
       html.dark .recent-row .recent-open-btn {
         color: #cbd5e1;
@@ -817,7 +1074,7 @@
     <div class="flex h-screen w-full overflow-hidden">
       <!-- Left Sidebar (252px, #F6F7FB — Gemini-inspired flat layout) -->
       <aside
-        class="w-[252px] shrink-0 bg-sidebar border-r border-line flex flex-col h-screen px-3 py-4 overflow-hidden"
+        class="sidebar-textured w-[252px] shrink-0 bg-sidebar border-r border-line flex flex-col h-screen px-3 py-4 overflow-hidden"
       >
         <!-- Brand Header + Search Icon Button -->
         <div class="flex items-center justify-between pl-0.5 pr-1 mb-3.5 shrink-0">
@@ -885,7 +1142,7 @@
                 <ellipse cx="12" cy="5" rx="8" ry="3" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
               </svg>
-              <span>Data Warehouse</span>
+              <span>Dataset</span>
             </button>
             <button class="explore-item" data-view="traps">
               <svg class="w-[17px] h-[17px] opacity-75 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -934,10 +1191,10 @@
       </aside>
 
       <!-- Right Content Area: Top Bar + View Body -->
-      <div class="flex-1 min-w-0 flex flex-col h-screen overflow-hidden bg-canvas">
+      <div id="workspace-canvas" class="workspace-canvas flex-1 min-w-0 flex flex-col h-screen overflow-hidden bg-canvas">
         <!-- Top Slim Bar -->
         <header
-          class="h-[54px] shrink-0 border-b border-line bg-canvas px-6 flex items-center justify-between gap-4 relative z-20"
+          class="topbar-glass h-[54px] shrink-0 border-b border-line px-6 flex items-center justify-between gap-4 relative z-20"
         >
           <div class="flex items-center gap-2 text-[13px] min-w-0 truncate">
             <span id="crumb-section" class="text-gray-500 font-medium shrink-0">Investigate</span>
@@ -1090,9 +1347,9 @@
             <div id="investigate-scroll" class="h-full overflow-y-auto px-10 pt-8 pb-36">
               <div class="chat-measure mx-auto">
                 <!-- Empty state (completely hidden once a demo or live turn starts) -->
-                <div id="inv-empty-state" class="hidden py-14 text-center">
+                <div id="inv-empty-state" class="hidden interactive-grid px-4 py-12 md:py-16 text-center">
                   <svg
-                    class="w-10 h-10 mx-auto mb-4"
+                    class="w-10 h-10 mx-auto mb-3.5"
                     viewBox="0 0 32 32"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -1109,6 +1366,10 @@
                     Ask anything about Olist orders, late deliveries, review scores, app events, or
                     the 5 A/B experiments using the input bar below.
                   </p>
+                  <div
+                    id="inv-starter-cards"
+                    class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-[680px] mx-auto mt-10 text-left"
+                  ></div>
                 </div>
 
                 <!-- Unified Turn Stream (Replay & Live) -->
@@ -1143,7 +1404,7 @@
                   autocorrect="off"
                   autocapitalize="off"
                   spellcheck="true"
-                  placeholder="Ask a follow up..."
+                  placeholder="ask verdict"
                   class="block flex-1 bg-transparent text-[15px] leading-[24px] text-ink placeholder-gray-400 focus:outline-none resize-none min-w-0 p-0 m-0 max-h-[140px] overflow-y-auto"
                 ></textarea>
                 <div class="flex items-center gap-2 shrink-0">
@@ -1287,236 +1548,403 @@
         </section>
 
         <!-- VIEW: START HERE (Default Landing Page) -->
-        <section id="view-start-here" class="app-view fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
-          <!-- 1. Hero Header -->
-          <div class="mb-10">
-            <div class="flex items-center gap-3 mb-4">
-              <svg
-                class="w-9 h-9 shrink-0"
-                viewBox="0 0 32 32"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-label="verdict logo"
-              >
-                <rect width="32" height="32" rx="8" fill="#111827" />
-                <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
-                <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#4F46E5" />
-              </svg>
-              <span class="text-2xl font-semibold text-ink leading-none" style="letter-spacing: -0.04em;">verdict</span>
-            </div>
-            <h1 class="text-4xl font-bold tracking-tight text-ink leading-[1.14] mb-2">
-              An AI product analyst you can actually audit.
-            </h1>
-            <p class="text-[13.5px] font-medium text-accent mb-2.5">
-              Autonomous product analytics, audited.
-            </p>
-            <p class="text-[15px] text-muted leading-relaxed max-w-2xl mb-6">
-              Ask business questions over real e-commerce data and
-              <button
-                type="button"
-                onclick="switchView('traps')"
-                class="text-accent hover:underline font-medium"
-              >planted A/B experiments</button>.
-              Every claim is backed by read-only SQL, real SciPy math, an adversarial Critic, and
-              grounded tool traces.
-            </p>
-            <div class="flex flex-wrap items-center gap-3">
-              <button
-                id="btn-hero-browse-demos"
-                type="button"
-                class="px-5 py-2.5 rounded-full bg-accent hover:bg-indigo-700 text-white text-[13.5px] font-semibold shadow-sm transition"
-              >
-                Browse Saved Demos →
-              </button>
-              <button
-                id="btn-hero-try-live"
-                type="button"
-                class="px-5 py-2.5 rounded-full border border-line bg-canvas hover:bg-sidebar text-ink text-[13.5px] font-semibold transition"
-              >
-                Try Live (Bring Your Own Key)
-              </button>
-            </div>
-          </div>
+        <section id="view-start-here" class="app-view fade-in overflow-y-auto px-8 lg:px-12 py-12 w-full">
+          <div class="max-w-[1080px] mx-auto space-y-14">
+            <!-- 1. Above the Fold: Clean 2-Column Hero Split -->
+            <div class="interactive-grid py-4 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              <!-- Left column -->
+              <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2.5">
+                  <svg
+                    class="w-7 h-7 shrink-0"
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-label="verdict logo"
+                  >
+                    <rect width="32" height="32" rx="8" fill="#111827" />
+                    <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
+                    <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#4F46E5" />
+                  </svg>
+                  <span
+                    class="text-[19px] font-semibold text-ink leading-none"
+                    style="letter-spacing: -0.04em;"
+                  >verdict</span>
+                </div>
 
-          <!-- 2. What This Is -->
-          <div class="mb-9">
-            <h2 class="text-base font-semibold text-ink mb-3">What This Is</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-                <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-1.5">
-                  Normal Chatbot
-                </div>
-                <div class="text-[15px] font-semibold text-ink mb-2">Guesses in one shot</div>
-                <p class="text-[13.5px] text-muted leading-relaxed">
-                  Reads a single prompt, runs a quick query (or none at all), and writes a fluent
-                  answer — often skipping confounders, using the wrong denominator, or inventing
-                  p-values that look convincing.
-                </p>
-              </div>
-              <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5">
-                <div class="text-[10.5px] font-mono uppercase tracking-wider text-accent mb-1.5">
-                  verdict AI Analyst Agent
-                </div>
-                <div class="text-[15px] font-semibold text-ink mb-2">
-                  Investigates, tests, and double-checks itself
-                </div>
-                <p class="text-[13.5px] text-gray-700 leading-relaxed">
-                  Clarifies ambiguous terms, runs safe read-only SQL and real SciPy statistical
-                  tests in a loop, audits its own work with an adversarial Critic, and verifies
-                  every number against raw tool outputs before writing a memo.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. Quick Start: How to Run Live With Your Own API Key (BYOK) -->
-          <div class="mb-9">
-            <h2 class="text-base font-semibold text-ink mb-3">
-              Quick Start: Run Live With Your Own API Key (BYOK)
-            </h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="w-6 h-6 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center mb-3">1</div>
-                <div class="text-[14px] font-semibold text-ink mb-1.5">Get a free key</div>
-                <p class="text-[12.5px] text-muted leading-relaxed mb-3">
-                  Create a free, revocable Gemini API key in about 30 seconds from Google AI Studio.
-                </p>
-                <a
-                  href="https://aistudio.google.com/apikey"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-[12px] font-semibold text-accent hover:underline"
+                <h1
+                  class="font-bold text-ink leading-[1.06]"
+                  style="font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.035em; max-width: 17ch;"
                 >
-                  Open Google AI Studio ↗
-                </a>
-              </div>
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="w-6 h-6 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center mb-3">2</div>
-                <div class="text-[14px] font-semibold text-ink mb-1.5">Paste it in session storage</div>
-                <p class="text-[12.5px] text-muted leading-relaxed mb-3">
-                  Saved only in your browser tab's <code class="font-mono text-[11px]">sessionStorage</code> — never written to our server or database.
+                  Product analytics that checks its own work.
+                </h1>
+
+                <p class="hero-subtitle text-[15.5px] leading-relaxed max-w-[46ch]">
+                  Ask open-ended questions over real e-commerce data and
+                  <button
+                    type="button"
+                    onclick="switchView('traps')"
+                    class="text-accent hover:underline font-medium"
+                  >planted A/B experiments</button>.
+                  Every claim runs through read-only SQL, SciPy tests, and an adversarial Critic.
                 </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    id="btn-hero-browse-demos"
+                    type="button"
+                    class="px-5 py-2.5 rounded-full bg-accent hover:bg-indigo-700 text-white text-[13.5px] font-semibold transition shadow-sm"
+                  >
+                    Explore Saved Demos
+                  </button>
+                  <button
+                    id="btn-hero-try-live"
+                    type="button"
+                    class="px-5 py-2.5 rounded-full border border-line bg-canvas hover:bg-sidebar text-ink text-[13.5px] font-medium transition"
+                  >
+                    Try Live with API Key
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-mono text-muted pt-1">
+                  <span><strong class="text-ink font-semibold">99,441</strong> real orders</span>
+                  <span aria-hidden="true">·</span>
+                  <span><strong class="text-ink font-semibold">8</strong> planted traps</span>
+                  <span aria-hidden="true">·</span>
+                  <span><strong class="text-ink font-semibold">58</strong> tests passing</span>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onclick="switchView('about')"
+                    class="inline-flex items-center gap-2 rounded-full border border-line bg-canvas hover:border-indigo-300 px-2.5 py-1 pr-3 text-[12px] text-muted hover:text-ink transition"
+                  >
+                    <img
+                      src="/static/om.jpg"
+                      alt="Om Tasgaonkar"
+                      class="w-[22px] h-[22px] rounded-full object-cover object-top shrink-0"
+                    />
+                    <span>Built by <strong class="text-ink font-medium">Om Tasgaonkar</strong></span>
+                    <span class="text-accent font-medium ml-0.5">About →</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right column: Clickable Real Mini Verdict Preview Card -->
+              <div class="lg:col-span-5 hero-card-anchor">
                 <button
                   type="button"
-                  data-open-byok-modal
-                  class="text-[12px] font-semibold text-accent hover:underline"
+                  data-try-demo="guardrail_regression"
+                  class="preview-verdict-card group w-full rounded-2xl p-6 text-left block"
                 >
-                  Add API Key →
+                  <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
+                    <code class="text-[12px] font-mono font-semibold text-ink truncate">
+                      exp_guardrail_regression
+                    </code>
+                    <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold tracking-wide bg-rose-50 border border-rose-200 text-rose-700">
+                      DO NOT SHIP
+                    </span>
+                  </div>
+
+                  <div class="divide-y divide-gray-100 py-1">
+                    <div class="py-3.5 flex items-center justify-between gap-3">
+                      <span class="text-[13px] hero-body-copy">Conversion rate</span>
+                      <span class="text-[12.5px] font-mono text-ink text-right whitespace-nowrap">
+                        10.98% → 13.73%
+                        <span class="text-emerald-700 font-semibold ml-1">+2.75pp</span>
+                      </span>
+                    </div>
+                    <div class="py-3.5 flex items-center justify-between gap-3">
+                      <span class="text-[13px] hero-body-copy">Refund rate (converted)</span>
+                      <span class="text-[12.5px] font-mono text-rose-600 font-semibold text-right whitespace-nowrap">
+                        3.42% → 11.11%
+                      </span>
+                    </div>
+                    <div class="py-3.5 flex items-center justify-between gap-3">
+                      <span class="text-[13px] hero-body-copy">Avg review score</span>
+                      <span class="text-[12.5px] font-mono text-rose-600 font-semibold text-right whitespace-nowrap">
+                        4.42 → 3.16 ★
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="pt-4 mt-1 border-t border-line flex items-center justify-between gap-3 text-[11px] font-mono text-muted">
+                    <span class="whitespace-nowrap">11 steps · Critic · 100% grounded</span>
+                    <span class="text-accent font-semibold shrink-0 whitespace-nowrap group-hover:translate-x-0.5 transition-transform">
+                      View trace →
+                    </span>
+                  </div>
                 </button>
               </div>
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="w-6 h-6 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center mb-3">3</div>
-                <div class="text-[14px] font-semibold text-ink mb-1.5">Ask &amp; watch the live trace</div>
-                <p class="text-[12.5px] text-muted leading-relaxed mb-3">
-                  Switch to Live Mode, ask a question, and inspect every SQL query, SciPy test, and Critic verdict in real time.
-                </p>
+            </div>
+
+            <!-- 2. How It Differs (3-column hairline-top strip, no 4-sided boxes) -->
+            <div>
+              <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-5">
+                How It Differs
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="border-t border-line pt-5">
+                  <div class="text-[11px] font-mono font-semibold text-accent mb-2">
+                    01 · Real Math, Not Guesses
+                  </div>
+                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
+                    Python and SciPy compute SRM, z-tests, and Pareto shares so Gemini never
+                    invents p-values.
+                  </p>
+                </div>
+                <div class="border-t border-line pt-5">
+                  <div class="text-[11px] font-mono font-semibold text-accent mb-2">
+                    02 · Self-Auditing Critic
+                  </div>
+                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
+                    Catches wrong denominators, missing confounders, and ungrounded claims before
+                    writing the memo.
+                  </p>
+                </div>
+                <div class="border-t border-line pt-5">
+                  <div class="text-[11px] font-mono font-semibold text-accent mb-2">
+                    03 · Honest Benchmarks
+                  </div>
+                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
+                    Graded across 12 scenarios with a real Critic ON vs. OFF ablation study.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Try an Example (compact single-line prompt chips) -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted">
+                  Try an Example
+                </div>
+                <span class="text-[12px] text-muted">Opens replay trace or pre-fills Live Mode</span>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
                 <button
                   type="button"
-                  data-open-byok-guide
-                  class="text-[12px] font-semibold text-accent hover:underline"
+                  data-try-demo="simpsons_paradox"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
                 >
-                  API Key &amp; Safety Guide →
+                  <span>Should we ship exp_simpsons_paradox?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                </button>
+                <button
+                  type="button"
+                  data-try-demo="guardrail_regression"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                >
+                  <span>Check exp_guardrail_regression</span>
+                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                </button>
+                <button
+                  type="button"
+                  data-try-demo="ios_checkout_followup"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                >
+                  <span>Why did iOS checkout crash in July?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                </button>
+                <button
+                  type="button"
+                  data-try-demo="unhappy_customers"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                >
+                  <span>Why are customers unhappy lately?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                </button>
+                <button
+                  type="button"
+                  data-try-question="What is our repeat-buyer rate in the Olist store, and how many unique customers have placed 2 or more orders?"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                >
+                  <span>Repeat-buyer rate on Olist</span>
+                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                </button>
+                <button
+                  type="button"
+                  data-try-question="Which customer states drive ~80% of our late delivered orders on Olist?"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                >
+                  <span>Late delivery states (Pareto)</span>
+                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
                 </button>
               </div>
             </div>
-            <p class="text-[12px] text-muted">
-              No key? Zero-Key Replay Demos work instantly with real saved traces.
-            </p>
-          </div>
 
-          <!-- 4. Example Questions You Can Ask (Clickable!) -->
-          <div class="mb-4">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h2 class="text-base font-semibold text-ink">Example Questions You Can Ask</h2>
-              <span class="text-xs text-muted">Click any example to open it in Investigate</span>
+            <!-- 4. Why Not Just Use a Standard Chatbot? -->
+            <div>
+              <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-4">
+                Why Not Just Use a Standard Chatbot?
+              </div>
+              <div class="rounded-2xl border border-line bg-canvas overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-[13px] border-collapse">
+                    <thead class="bg-sidebar/70 border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
+                      <tr>
+                        <th class="px-5 py-3 font-semibold whitespace-nowrap">Capability</th>
+                        <th class="px-5 py-3 font-semibold">One-Shot Chatbot</th>
+                        <th class="px-5 py-3 font-semibold text-accent">verdict</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                      <tr>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">SQL Safety</td>
+                        <td class="px-5 py-3.5 text-muted">Unchecked queries, risk of fan-out</td>
+                        <td class="px-5 py-3.5 hero-body-copy">
+                          Read-only AST validator, <code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">read_only=True</code> DuckDB, star schema
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Statistics &amp; p-values</td>
+                        <td class="px-5 py-3.5 text-muted">Guessed arithmetic in prose</td>
+                        <td class="px-5 py-3.5 hero-body-copy">
+                          Pure Python/SciPy (<code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">check_srm</code>, z-test, bootstrap, Pareto)
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Confounders &amp; Traps</td>
+                        <td class="px-5 py-3.5 text-muted">Stops at first aggregate metric</td>
+                        <td class="px-5 py-3.5 hero-body-copy">
+                          Adversarial Critic checks SRM, Simpson's paradox &amp; denominators
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Proof &amp; Auditability</td>
+                        <td class="px-5 py-3.5 text-muted">Fluent text, no source trail</td>
+                        <td class="px-5 py-3.5 hero-body-copy">
+                          Live SSE tool trace, grounding checker, 12-scenario evals
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="text-[13.5px] font-semibold text-ink mb-2.5">A/B Test Decisions</div>
-                <div class="space-y-2">
+
+            <!-- 5. Explore the Full Project (4-column clickable doorway cards) -->
+            <div>
+              <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-4">
+                Explore the Full Project
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <button
+                  type="button"
+                  onclick="switchView('overview')"
+                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[13.5px] font-semibold text-ink">How It Works</span>
+                      <span class="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition text-xs">→</span>
+                    </div>
+                    <p class="text-[12px] text-muted leading-relaxed">
+                      5-step LangGraph loop, live <code class="font-mono text-[10.5px]">metrics.yaml</code> &amp; <code class="font-mono text-[10.5px]">get_schema()</code>.
+                    </p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onclick="switchView('warehouse')"
+                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[13.5px] font-semibold text-ink">Dataset</span>
+                      <span class="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition text-xs">→</span>
+                    </div>
+                    <p class="text-[12px] text-muted leading-relaxed">
+                      99,441 real Olist orders + 3 synthetic experiment tables.
+                    </p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onclick="switchView('traps')"
+                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[13.5px] font-semibold text-ink">The 8 Traps</span>
+                      <span class="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition text-xs">→</span>
+                    </div>
+                    <p class="text-[12px] text-muted leading-relaxed">
+                      Plain-English glossary of SRM, novelty decay, bots &amp; bugs.
+                    </p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onclick="switchView('benchmarks')"
+                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[13.5px] font-semibold text-ink">Benchmarks &amp; Evals</span>
+                      <span class="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition text-xs">→</span>
+                    </div>
+                    <p class="text-[12px] text-muted leading-relaxed">
+                      12-scenario scorecard and real Critic ON vs. OFF ablation.
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 6. Quiet Tech Stack Strip -->
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2 pt-2">
+              <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-muted mr-1.5">
+                Built With
+              </span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">Python 3.12</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">LangGraph</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">Gemini</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">DuckDB</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">SciPy</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">FastAPI</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">SSE</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">SQLite</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">Pytest</span>
+              <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">Render</span>
+            </div>
+
+            <!-- 7. Compact Single-Row BYOK Bar -->
+            <div class="border-t border-line pt-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p class="hero-body-copy text-[13px] leading-relaxed">
+                  Want to ask your own questions live? Bring a free Gemini key (stored in your
+                  browser tab only, never on our server).
+                </p>
+                <div class="flex items-center gap-4 shrink-0">
+                  <a
+                    href="https://aistudio.google.com/apikey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[13px] font-medium text-muted hover:text-ink transition whitespace-nowrap"
+                  >
+                    Get Free Key ↗
+                  </a>
                   <button
                     type="button"
-                    data-try-demo="simpsons_paradox"
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
+                    data-open-byok-guide
+                    class="text-[13px] font-semibold text-accent hover:underline whitespace-nowrap"
                   >
-                    <span>"Overall conversion is up in exp_simpsons_paradox — should we launch?"</span>
-                    <span class="text-[10px] font-mono text-accent shrink-0">Replay →</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-try-demo="guardrail_regression"
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
-                  >
-                    <span>"Should we ship the recommendation widget in exp_guardrail_regression?"</span>
-                    <span class="text-[10px] font-mono text-accent shrink-0">Replay →</span>
+                    Add Key →
                   </button>
                 </div>
               </div>
-
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="text-[13.5px] font-semibold text-ink mb-2.5">Root-Cause Debugging</div>
-                <div class="space-y-2">
-                  <button
-                    type="button"
-                    data-try-demo="ios_checkout_followup"
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
-                  >
-                    <span>"Check support tickets for the July 2018 iOS 4.2.0 checkout drop."</span>
-                    <span class="text-[10px] font-mono text-accent shrink-0">Replay →</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-try-question="We saw a huge spike in support tickets in May 2018. What drove it and where should ops focus?"
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
-                  >
-                    <span>"What caused the May 2018 support ticket spike, and where should ops focus?"</span>
-                    <span class="text-[10px] font-mono text-muted shrink-0">Try Live →</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="text-[13.5px] font-semibold text-ink mb-2.5">Real Olist Business Deep-Dives</div>
-                <div class="space-y-2">
-                  <button
-                    type="button"
-                    data-try-question="Which customer states drive ~80% of our late delivered orders on Olist?"
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
-                  >
-                    <span>"Which customer states drive ~80% of our late delivered orders on Olist?"</span>
-                    <span class="text-[10px] font-mono text-muted shrink-0">Try Live →</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-try-question="What is our repeat-buyer rate in the Olist store, and how many unique customers have placed 2 or more orders?"
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
-                  >
-                    <span>"What is our repeat-buyer rate and how many customers placed 2+ orders?"</span>
-                    <span class="text-[10px] font-mono text-muted shrink-0">Try Live →</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="text-[13.5px] font-semibold text-ink mb-2.5">Ambiguous &amp; Null-Result Traps</div>
-                <div class="space-y-2">
-                  <button
-                    type="button"
-                    data-try-demo="unhappy_customers"
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
-                  >
-                    <span>"Why are customers unhappy lately?"</span>
-                    <span class="text-[10px] font-mono text-accent shrink-0">Replay →</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-try-question="Analyze exp_null_result and tell me which variant won."
-                    class="w-full text-left rounded-xl bg-sidebar hover:bg-indigo-50 border border-line hover:border-indigo-200 px-3.5 py-2.5 text-[12.5px] text-gray-700 hover:text-accent transition flex items-center justify-between gap-2"
-                  >
-                    <span>"Analyze exp_null_result and tell me which variant won."</span>
-                    <span class="text-[10px] font-mono text-muted shrink-0">Try Live →</span>
-                  </button>
-                </div>
+              <div class="text-[12px] text-muted">
+                <button
+                  type="button"
+                  onclick="switchView('about')"
+                  class="hover:text-ink underline underline-offset-2 transition"
+                >
+                  Built by Om Tasgaonkar
+                </button>
+                <span class="mx-1.5" aria-hidden="true">·</span>
+                <span>Georgia Tech · Industrial &amp; Systems Engineering</span>
               </div>
             </div>
           </div>
@@ -1524,28 +1952,30 @@
 
         <!-- VIEW: HOW IT WORKS -->
         <section id="view-overview" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
-          <div class="inline-block text-[11px] font-semibold uppercase tracking-wider text-accent bg-indigo-50 px-3 py-1 rounded-full mb-4">
-            Autonomous Product Analytics Agent
+          <div class="interactive-grid pb-6 mb-4">
+            <div class="inline-block text-[11px] font-semibold uppercase tracking-wider text-accent bg-indigo-50 px-3 py-1 rounded-full mb-4">
+              Autonomous Product Analytics Agent
+            </div>
+            <h1 class="text-4xl font-bold tracking-tight text-ink leading-[1.15] mb-1.5">
+              How It Works
+            </h1>
+            <p class="text-[13.5px] font-medium text-accent mb-3">
+              Autonomous product analytics, audited.
+            </p>
+            <p class="text-[16px] text-muted leading-relaxed max-w-2xl">
+              verdict investigates messy marketplace data using read-only DuckDB SQL, deterministic
+              SciPy statistics, an adversarial Critic loop, and real benchmarks, never guessing from
+              a single query.
+            </p>
           </div>
-          <h1 class="text-4xl font-bold tracking-tight text-ink leading-[1.15] mb-1.5">
-            How It Works
-          </h1>
-          <p class="text-[13.5px] font-medium text-accent mb-3">
-            Autonomous product analytics, audited.
-          </p>
-          <p class="text-[16px] text-muted leading-relaxed max-w-2xl mb-9">
-            verdict investigates messy marketplace data using read-only DuckDB SQL, deterministic
-            SciPy statistics, an adversarial Critic loop, and real benchmarks — never guessing from
-            a single query.
-          </p>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
+            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Olist Orders</div>
               <div class="text-3xl font-bold font-mono text-ink">99,441</div>
               <div class="text-xs text-muted mt-1">Zero fan-out star schema</div>
             </div>
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
+            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Planted Traps</div>
               <div class="text-3xl font-bold font-mono text-ink">8</div>
               <div class="text-xs mt-1">
@@ -1556,12 +1986,12 @@
                 >A/B pitfalls, bugs, bots &amp; SLA</button>
               </div>
             </div>
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
+            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Read-Only SQL</div>
               <div class="text-3xl font-bold font-mono text-ink">100%</div>
               <div class="text-xs text-muted mt-1">Validated DuckDB guardrails</div>
             </div>
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
+            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Strict Eval</div>
               <div class="text-3xl font-bold font-mono text-ink">7/8</div>
               <div class="text-xs text-muted mt-1">87.5% · zero LLM judge</div>
@@ -1572,32 +2002,32 @@
             <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
               System Pipeline
             </div>
-            <div class="rounded-2xl border border-line bg-canvas p-5 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex-1 min-w-[120px] rounded-xl bg-sidebar border border-line px-3.5 py-3">
+            <div class="rounded-2xl border border-line bg-canvas p-5 flex flex-wrap lg:flex-nowrap items-stretch justify-between gap-2">
+              <div class="flex-1 min-w-[120px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
                 <div class="text-[10px] font-mono text-muted">01</div>
                 <div class="text-sm font-semibold text-ink">Raw CSVs</div>
                 <div class="text-[11.5px] text-muted">9 Olist tables</div>
               </div>
-              <span class="text-gray-300 font-mono">→</span>
-              <div class="flex-1 min-w-[140px] rounded-xl bg-sidebar border border-line px-3.5 py-3">
+              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
+              <div class="flex-1 min-w-[140px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
                 <div class="text-[10px] font-mono text-muted">02</div>
                 <div class="text-sm font-semibold text-ink">DuckDB Star Schema</div>
                 <div class="text-[11.5px] text-muted">analytics.* + seed=42</div>
               </div>
-              <span class="text-gray-300 font-mono">→</span>
-              <div class="flex-1 min-w-[125px] rounded-xl bg-sidebar border border-line px-3.5 py-3">
+              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
+              <div class="flex-1 min-w-[125px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
                 <div class="text-[10px] font-mono text-muted">03</div>
                 <div class="text-sm font-semibold text-ink">Tools &amp; YAML</div>
                 <div class="text-[11.5px] text-muted">SQL + SciPy + Metrics</div>
               </div>
-              <span class="text-gray-300 font-mono">→</span>
-              <div class="flex-1 min-w-[130px] rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-3">
+              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
+              <div class="flex-1 min-w-[130px] h-full flex flex-col justify-center rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-3">
                 <div class="text-[10px] font-mono text-accent">04</div>
                 <div class="text-sm font-semibold text-ink">LangGraph Agent</div>
                 <div class="text-[11.5px] text-muted">Critic + Grounding</div>
               </div>
-              <span class="text-gray-300 font-mono">→</span>
-              <div class="flex-1 min-w-[110px] rounded-xl bg-sidebar border border-line px-3.5 py-3">
+              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
+              <div class="flex-1 min-w-[110px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
                 <div class="text-[10px] font-mono text-muted">05</div>
                 <div class="text-sm font-semibold text-ink">Evals</div>
                 <div class="text-[11.5px] text-muted">Ablation tests</div>
@@ -1717,6 +2147,97 @@
               </div>
             </div>
 
+            <!-- How the Agent Understands the Data -->
+            <div class="mb-7">
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
+                How the Agent Understands the Data
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="rounded-2xl border border-line bg-canvas p-5">
+                  <div class="text-[10.5px] font-mono font-semibold text-accent mb-1">1. LIVE SCHEMA MAP</div>
+                  <h3 class="text-[14px] font-semibold text-ink mb-1.5">
+                    <code class="font-mono text-[12.5px]">get_schema()</code>
+                  </h3>
+                  <p class="text-[12.5px] text-muted leading-relaxed">
+                    Before answering, Python queries DuckDB's <code class="font-mono text-[11px]">information_schema</code>
+                    and hands Gemini a compact list of every table, view, column, and type in
+                    <code class="font-mono text-[11px]">analytics.*</code> and
+                    <code class="font-mono text-[11px]">experiments.*</code>. Raw tables stay
+                    hidden by default so the model avoids join fan-out.
+                  </p>
+                </div>
+                <div class="rounded-2xl border border-line bg-canvas p-5">
+                  <div class="text-[10.5px] font-mono font-semibold text-accent mb-1">2. SEMANTIC LAYER</div>
+                  <h3 class="text-[14px] font-semibold text-ink mb-1.5">
+                    <code class="font-mono text-[12.5px]">config/metrics.yaml</code>
+                  </h3>
+                  <p class="text-[12.5px] text-muted leading-relaxed">
+                    Plain-English business rules injected into the system prompt and callable via
+                    <code class="font-mono text-[11px]">get_metric_def()</code>. Gives exact SQL
+                    formulas (<code class="font-mono text-[11px]">FILTER (WHERE converted)</code>
+                    for <code class="font-mono text-[11px]">refund_rate</code>,
+                    <code class="font-mono text-[11px]">customer_unique_id</code> for
+                    <code class="font-mono text-[11px]">repeat_buyer_rate</code>), ambiguous
+                    terms (<code class="font-mono text-[11px]">"unhappy"</code>,
+                    <code class="font-mono text-[11px]">"late"</code>), and known caveats.
+                  </p>
+                </div>
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5">
+                  <div class="text-[10.5px] font-mono font-semibold text-emerald-700 mb-1">3. ZERO LEAKAGE</div>
+                  <h3 class="text-[14px] font-semibold text-ink mb-1.5">No Answer Key in Context</h3>
+                  <p class="text-[12.5px] text-gray-700 leading-relaxed">
+                    The agent never sees <code class="font-mono text-[11px]">evals/ground_truth.json</code>
+                    and receives zero labels saying "this is a bug". It discovers every trap
+                    (SRM, Simpson's paradox, iOS 4.2.0, <code class="font-mono text-[11px]">promo_scraper</code>
+                    bots) purely by querying rows and running SciPy tests.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Collapsible live previews from GET /api/semantic-layer -->
+              <div class="space-y-2.5 mb-4">
+                <details class="group rounded-2xl border border-line bg-canvas overflow-hidden">
+                  <summary class="cursor-pointer list-none px-5 py-3 flex items-center justify-between gap-3 hover:bg-sidebar/50 transition select-none">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[13px] font-semibold text-ink">View <code class="font-mono text-xs text-accent">config/metrics.yaml</code></span>
+                      <span id="sl-counts" class="text-[11px] font-mono text-muted"></span>
+                    </div>
+                    <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
+                  </summary>
+                  <div class="border-t border-line bg-sidebar/50 p-4">
+                    <pre id="sl-yaml-preview" class="max-h-[380px] overflow-auto rounded-xl bg-canvas border border-line p-3.5 text-[11px] font-mono text-ink leading-relaxed whitespace-pre">Loading config/metrics.yaml...</pre>
+                  </div>
+                </details>
+
+                <details class="group rounded-2xl border border-line bg-canvas overflow-hidden">
+                  <summary class="cursor-pointer list-none px-5 py-3 flex items-center justify-between gap-3 hover:bg-sidebar/50 transition select-none">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[13px] font-semibold text-ink">What <code class="font-mono text-xs text-accent">get_schema()</code> hands Gemini</span>
+                      <span id="sl-schema-badge" class="text-[10.5px] font-mono text-muted"></span>
+                    </div>
+                    <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
+                  </summary>
+                  <div class="border-t border-line bg-sidebar/50 p-4">
+                    <pre id="sl-schema-preview" class="max-h-[300px] overflow-auto rounded-xl bg-canvas border border-line p-3.5 text-[11px] font-mono text-ink leading-relaxed whitespace-pre">Loading schema preview...</pre>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Short Project Context card -->
+              <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
+                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Project Context
+                </div>
+                <p class="text-[13px] text-gray-700 leading-relaxed">
+                  Real Olist marketplace orders and synthetic <code class="font-mono text-[11px]">experiments.*</code>
+                  tables live together inside one DuckDB file so every business and A/B question
+                  runs on authentic, messy relational data. Read-only SQL and deterministic Python
+                  statistics replace guesswork with verifiable numbers, while Replay Mode and BYOK
+                  Live Mode let anyone inspect the entire stack safely from the browser.
+                </p>
+              </div>
+            </div>
+
             <!-- What Gemini Does vs What Python Does -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
               <div class="rounded-2xl border border-indigo-200 bg-indigo-50/35 p-5">
@@ -1826,9 +2347,9 @@
           </div>
         </section>
 
-        <!-- VIEW: DATA WAREHOUSE -->
+        <!-- VIEW: DATASET -->
         <section id="view-warehouse" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
-          <h1 class="text-3xl font-bold tracking-tight text-ink mb-1.5">Data Warehouse</h1>
+          <h1 class="text-3xl font-bold tracking-tight text-ink mb-1.5">Dataset</h1>
           <p class="text-sm text-muted mb-7">
             Three clean DuckDB schemas built deterministically and validated by automated pytest
             data-quality checks.
@@ -2701,7 +3222,7 @@
           investigate: ["Investigate", state.activeDemoId ? (state.demos.find((d) => d.id === state.activeDemoId)?.title || state.activeDemoId) : (state.mode === "live" ? "Live Session" : "Select a trace")],
           "start-here": ["Start Here", "Overview & Quick Start"],
           overview: ["Explore", "How It Works"],
-          warehouse: ["Explore", "Data Warehouse"],
+          warehouse: ["Explore", "Dataset"],
           traps: ["Explore", "The 8 Traps"],
           benchmarks: ["Explore", "Benchmarks & Evals"],
           about: ["Profile", "About Om"],
@@ -2745,9 +3266,7 @@
           modeNote.classList.toggle("hidden", isLive);
         }
         document.getElementById("replay-pill-hint").classList.toggle("hidden", isLive);
-        document.getElementById("followup-input").placeholder = isLive
-          ? "Ask a follow up..."
-          : "Switch to Live Mode to ask a follow up...";
+        syncComposerForActiveChat();
       }
 
       function syncThemeIcons() {
@@ -3126,12 +3645,121 @@
         });
       }
 
+      const LIVE_QUESTION_POOL = [
+        {
+          tag: "Checkout Test",
+          short: "Should we roll out May's checkout test, or is the split off?",
+          question:
+            "In our May 2018 checkout test, the new version looks better at first glance. Should we roll it out, or is something off with the split?",
+        },
+        {
+          tag: "Feature Test",
+          short: "Did June's conversion boost last, or fade over time?",
+          question:
+            "Did the new feature we tested in June 2018 actually keep improving conversions over time, or did the boost fade?",
+        },
+        {
+          tag: "Experiment Check",
+          short: "Does April's winner hold on mobile and desktop separately?",
+          question:
+            "In our April 2018 experiment, the new version won overall. Does it still win on mobile and desktop separately?",
+        },
+        {
+          tag: "Widget Launch",
+          short: "Did July's widget hurt refunds or customer reviews?",
+          question:
+            "Our July 2018 recommendation widget boosted purchases. Did it hurt refunds or customer reviews enough to hold off on launching?",
+        },
+        {
+          tag: "A/B Readout",
+          short: "Was there a real winner in August's test, or just noise?",
+          question:
+            "Was there a real winner in our August 2018 experiment, or is the difference just random noise?",
+        },
+        {
+          tag: "Checkout Drop",
+          short: "Why did checkout completion drop in July 2018?",
+          question:
+            "Why did checkout completion suddenly drop in July 2018, and which users were affected?",
+        },
+        {
+          tag: "Support Spike",
+          short: "What drove the May 2018 support ticket surge?",
+          question:
+            "Support tickets spiked in May 2018. What caused the surge and where should the team focus first?",
+        },
+        {
+          tag: "Traffic Anomaly",
+          short: "Did conversion crash in mid-June, or is traffic skewed?",
+          question:
+            "Did conversion really crash in mid-June 2018, or is something weird skewing the traffic numbers?",
+        },
+        {
+          tag: "Product Delays",
+          short: "Which product categories get delayed the most?",
+          question:
+            "Which product categories get delayed the most, and do heavier items or higher shipping fees make it worse?",
+        },
+        {
+          tag: "Reviews & Delivery",
+          short: "How much do late deliveries hurt review scores?",
+          question:
+            "How much lower are customer review scores when an order arrives late, and how long do deliveries typically take?",
+        },
+      ];
+
+      function pickRandomQuestions(count = 4) {
+        const pool = [...LIVE_QUESTION_POOL];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, count);
+      }
+
+      function autofillComposer(text) {
+        const input = document.getElementById("followup-input");
+        const form = document.getElementById("followup-form");
+        if (!input) return;
+        input.value = text;
+        input.style.height = "24px";
+        const nextH = Math.min(input.scrollHeight, 140);
+        input.style.height = nextH + "px";
+        if (form) {
+          const multiline = nextH > 30;
+          form.classList.toggle("rounded-full", !multiline);
+          form.classList.toggle("rounded-[26px]", multiline);
+        }
+        input.focus();
+      }
+
+      function renderStarterCards() {
+        const wrap = document.getElementById("inv-starter-cards");
+        if (!wrap) return;
+        const picks = pickRandomQuestions(4);
+        wrap.innerHTML = picks
+          .map(
+            (item, idx) => `
+              <button type="button" class="starter-card fade-in" data-starter-idx="${idx}" title="${esc(item.question)}">
+                <span class="starter-tag">${esc(item.tag)}</span>
+                <span class="starter-lead">${esc(item.short)}</span>
+              </button>
+            `
+          )
+          .join("");
+        wrap.querySelectorAll("[data-starter-idx]").forEach((btn) => {
+          const q = picks[Number(btn.dataset.starterIdx)].question;
+          btn.addEventListener("click", () => autofillComposer(q));
+        });
+      }
+
       function showInvEmptyState(title, subtitle) {
         const empty = document.getElementById("inv-empty-state");
         const turns = document.getElementById("inv-turns");
         turns.innerHTML = "";
         empty.querySelector("h1").textContent = title;
         empty.querySelector("p").textContent = subtitle;
+        renderStarterCards();
         empty.classList.remove("hidden");
         clearRightOverview();
         requestAnimationFrame(updateScrollBottomBtn);
@@ -3269,7 +3897,7 @@
                     <span>Query #${i + 1}</span>
                     <span>${typeof e.latency_ms === "number" ? e.latency_ms.toFixed(0) + " ms" : ""}</span>
                   </div>
-                  <pre class="overflow-x-auto rounded-lg bg-sidebar border border-line p-2 text-[10.5px] font-mono text-gray-800 leading-relaxed whitespace-pre"><code>${esc(e.args.query.trim())}</code></pre>
+                  <pre class="overflow-x-auto rounded-lg bg-sidebar border border-line p-2 text-[10.5px] font-mono text-gray-800 leading-relaxed whitespace-pre"><code>${esc(formatSqlForDisplay(e.args.query))}</code></pre>
                 </div>`
               )
               .join("")
@@ -3304,13 +3932,163 @@
         `;
       }
 
+      function formatInlineCode(text) {
+        return esc(text).replace(
+          /`([^`]+)`/g,
+          '<code class="font-mono text-[10.5px] bg-sidebar border border-line px-1 py-0.2 rounded text-ink">$1</code>'
+        );
+      }
+
+      function formatSqlForDisplay(rawSql) {
+        const sql = String(rawSql || "").trim();
+        if (!sql) return "";
+        // Preserve already multi-line SQL verbatim
+        if (sql.includes("\n")) return sql;
+
+        // Protect single-quoted string literals so keywords inside quotes aren't split
+        const strings = [];
+        let work = sql.replace(/'(?:''|[^'])*'/g, (m) => {
+          strings.push(m);
+          return `__SQLSTR_${strings.length - 1}__`;
+        });
+
+        // Break major SQL clauses onto their own lines
+        work = work.replace(
+          /\s+(LEFT\s+OUTER\s+JOIN|RIGHT\s+OUTER\s+JOIN|FULL\s+OUTER\s+JOIN|LEFT\s+JOIN|RIGHT\s+JOIN|INNER\s+JOIN|CROSS\s+JOIN|JOIN|FROM|WHERE|GROUP\s+BY|HAVING|ORDER\s+BY|LIMIT|UNION\s+ALL|UNION|OFFSET)\b/gi,
+          (m) => `\n${m.trim()}`
+        );
+
+        // Gently break long AND / OR conditions inside WHERE onto indented lines
+        const lines = work.split("\n").map((line) => {
+          if (/^SELECT\b/i.test(line) && line.length > 58) {
+            const after = line.slice(6).trim();
+            // Split top-level commas (ignore commas inside parens)
+            const parts = [];
+            let cur = "";
+            let depth = 0;
+            for (let i = 0; i < after.length; i++) {
+              const ch = after[i];
+              if (ch === "(") depth++;
+              else if (ch === ")") depth = Math.max(0, depth - 1);
+              if (ch === "," && depth === 0) {
+                parts.push(cur.trim());
+                cur = "";
+              } else {
+                cur += ch;
+              }
+            }
+            if (cur.trim()) parts.push(cur.trim());
+            if (parts.length > 1) {
+              return `SELECT\n  ${parts.join(",\n  ")}`;
+            }
+          }
+          if (/^WHERE\b/i.test(line) && line.length > 70) {
+            return line.replace(/\s+(AND|OR)\s+/gi, "\n  $1 ");
+          }
+          return line;
+        });
+
+        let formatted = lines.join("\n");
+        formatted = formatted.replace(/__SQLSTR_(\d+)__/g, (_, i) => strings[Number(i)]);
+        return formatted;
+      }
+
+      function inferStepContext(entry) {
+        if (entry?.rationale && String(entry.rationale).trim()) {
+          const text = String(entry.rationale).trim();
+          // Upgrade the old generic fallback text if present on earlier saved traces
+          if (!/^Querying `(?:analytics|experiments|raw)\.[a-z_]+` to gather supporting evidence\.$/.test(text)) {
+            return {
+              text,
+              fromAgent: entry.rationale_source === "agent",
+            };
+          }
+        }
+        const tool = entry?.tool || "";
+        const args = entry?.args || {};
+        if (tool === "run_sql") {
+          const low = String(args.query || "").replace(/\s+/g, " ").toLowerCase().trim();
+          const tableHit = low.match(/\b((?:analytics|experiments|raw)\.[a-z_]+)\b/);
+          const target = tableHit ? `\`${tableHit[1]}\`` : "the warehouse";
+          const expHit = low.match(/\b(exp_(?!assignments\b)[a-z_]+)\b/);
+          const expNote = expHit ? ` for \`${expHit[1]}\`` : "";
+          const grpHit = low.match(/\bgroup\s+by\s+([a-z0-9_.,\s()'\"]+?)(\s+(?:having|order\s+by|limit|union|;)|$)/);
+          const groupCols = grpHit && grpHit[1].trim().length <= 48 ? ` grouped by \`${grpHit[1].trim().replace(/,$/, "")}\`` : "";
+
+          const purposes = [];
+          if (low.includes("device_type") && low.includes("group by")) purposes.push("test for Simpson's paradox by checking if variant performance holds within each device separately");
+          if (low.includes("experiment_day")) purposes.push("check for novelty decay or time trends across the experiment window");
+          if (low.includes("refund") && low.includes("converted")) purposes.push("audit the refund_rate guardrail properly filtered to converted orders only");
+          else if (low.includes("refund")) purposes.push("inspect refund counts and rates");
+          if (low.includes("review_score")) purposes.push("measure customer review_score impact");
+          if (low.includes("app_version") || low.includes("platform")) purposes.push("isolate regressions by platform and app_version");
+          if (low.includes("promo_scraper") || low.includes("web_other")) purposes.push("check or filter out synthetic `promo_scraper` bot traffic");
+          if (low.includes("customer_unique_id")) purposes.push("count true unique buyers using `customer_unique_id`");
+          if (low.includes("is_late") || low.includes("delivery_days")) purposes.push("evaluate late-delivery rates and delivery-time distribution");
+          if (low.includes("checkout") && low.includes("app_events")) purposes.push("measure checkout funnel completion rate");
+          if (low.includes("ticket") || low.includes("resolution_hours")) purposes.push("inspect support ticket volume and resolution hours");
+          if (low.includes("variant") && low.includes("count(") && !purposes.length) purposes.push("compare variant sample sizes (needed for the SRM check) and baseline conversion rates");
+          if (low.includes("product_category") || low.includes("category")) purposes.push("compare performance across product categories");
+          if (low.includes("state") && low.includes("group by") && !purposes.length) purposes.push("break down metrics geographically by state");
+          if ((low.includes("median") || low.includes("percentile")) && !purposes.length) purposes.push("check medians/percentiles alongside averages to account for skew");
+          if (low.includes("order by") && low.includes("limit") && !purposes.length) purposes.push("rank the top or bottom contributors");
+
+          return {
+            text: purposes.length
+              ? `Querying ${target}${expNote}${groupCols} to ${purposes.slice(0, 2).join("; ")}.`
+              : `Querying ${target}${expNote}${groupCols} to gather supporting metrics for this hypothesis.`,
+            fromAgent: false,
+          };
+        }
+        if (tool === "check_srm") {
+          const detail = args.control_n != null && args.treatment_n != null
+            ? ` (\`${args.control_n}\` control vs. \`${args.treatment_n}\` treatment)`
+            : "";
+          return { text: `Running a chi-squared SRM check${detail} to verify randomization integrity before trusting any headline conversion lift.`, fromAgent: false };
+        }
+        if (tool === "two_proportion_ztest") {
+          const detail = args.control_conv != null && args.control_n != null && args.treatment_conv != null && args.treatment_n != null
+            ? ` (\`${args.control_conv}/${args.control_n}\` vs. \`${args.treatment_conv}/${args.treatment_n}\`)`
+            : "";
+          return { text: `Running a pooled two-proportion z-test${detail} to compute the exact lift, 95% confidence interval, and p-value.`, fromAgent: false };
+        }
+        if (tool === "bootstrap_diff_ci") {
+          return { text: "Computing a deterministic bootstrap 95% confidence interval for the mean difference, safe for skewed metrics like revenue or delivery days.", fromAgent: false };
+        }
+        if (tool === "mann_whitney_test") {
+          return { text: "Running a non-parametric Mann-Whitney U test to compare skewed distributions (like review scores or delivery days) without assuming normality.", fromAgent: false };
+        }
+        if (tool === "pareto_breakdown") {
+          return { text: "Ranking contributors descending by share and cumulative share to identify the vital few items driving ~80% of the total.", fromAgent: false };
+        }
+        if (tool === "pre_post_did") {
+          return { text: "Calculating Difference-in-Differences (treatment delta minus control delta) to isolate the true shift from background seasonality.", fromAgent: false };
+        }
+        if (tool === "get_metric_def") {
+          return { text: `Checking the canonical SQL formula, numerator/denominator rule, and caveats for \`${args.metric_name || "this metric"}\` in \`config/metrics.yaml\`.`, fromAgent: false };
+        }
+        if (tool === "get_schema") {
+          return { text: "Inspecting available `analytics.*` and `experiments.*` views, tables, and column types before writing SQL.", fromAgent: false };
+        }
+        if (tool === "plot_chart") {
+          return { text: `Generating a \`${args.chart_type || "bar"}\` chart (${args.title || "comparison"}) from the verified numbers so the key comparison is immediately readable.`, fromAgent: false };
+        }
+        return { text: "", fromAgent: false };
+      }
+
       function buildStepCardHtml(entry, idx) {
         const tool = entry?.tool || "unknown";
         const lat = typeof entry?.latency_ms === "number" ? `${entry.latency_ms.toFixed(0)} ms` : "";
         const badgeCls = buildToolBadgeClass(tool, entry?.output);
+        const ctx = inferStepContext(entry);
+        const rationaleHtml = ctx.text
+          ? `<div class="border-l-2 ${ctx.fromAgent ? "border-indigo-400" : "border-line"} pl-2.5 text-[12px] text-gray-700 leading-relaxed">
+              ${ctx.fromAgent ? `<span class="font-mono text-[10px] uppercase tracking-wider text-accent mr-1.5">Why</span>` : ""}${formatInlineCode(ctx.text)}
+            </div>`
+          : "";
         const args = entry?.args || {};
         const sqlBlock = tool === "run_sql" && args.query
-          ? `<pre class="overflow-x-auto rounded-lg bg-sidebar border border-line p-2.5 text-[11px] font-mono text-gray-800 leading-relaxed whitespace-pre"><code>${esc(String(args.query).trim())}</code></pre>`
+          ? `<pre class="overflow-x-auto rounded-lg bg-sidebar border border-line p-2.5 text-[11px] font-mono text-gray-800 leading-relaxed whitespace-pre"><code>${esc(formatSqlForDisplay(args.query))}</code></pre>`
           : Object.keys(args).length
             ? `<pre class="overflow-x-auto rounded-lg bg-sidebar border border-line p-2.5 text-[11px] font-mono text-gray-700 leading-relaxed whitespace-pre"><code>${esc(JSON.stringify(args, null, 2))}</code></pre>`
             : "";
@@ -3323,6 +4101,7 @@
               </div>
               <span class="text-[10.5px] font-mono text-muted shrink-0">${esc(lat)}</span>
             </div>
+            ${rationaleHtml}
             ${sqlBlock}
             <details class="group/out">
               <summary class="cursor-pointer text-[11px] font-medium text-accent hover:underline select-none">
@@ -3720,6 +4499,17 @@
       function syncComposerForActiveChat() {
         const stopBtn = document.getElementById("followup-stop");
         const sendBtn = document.getElementById("followup-send");
+        const inputEl = document.getElementById("followup-input");
+        if (inputEl) {
+          if (state.activeDemoId) {
+            inputEl.placeholder =
+              state.mode === "live"
+                ? "Ask a follow up..."
+                : "Switch to Live Mode to ask a follow up...";
+          } else {
+            inputEl.placeholder = "ask verdict";
+          }
+        }
         if (!stopBtn || !sendBtn) return;
         const activeRun =
           !state.activeDemoId && state.runningChats && state.runningChats[state.liveThreadId];
@@ -3901,7 +4691,16 @@
                   if (isViewingThread(tid)) setBreadcrumb("Investigate", evt.title);
                 }
               } else if (evt.type === "node") {
-                if (statusEl) statusEl.textContent = `Running ${evt.node}...`;
+                const NODE_STATUS_LABELS = {
+                  clarify: "Checking ambiguity & defining scope...",
+                  hypothesize: "Formulating testable hypotheses...",
+                  investigate: "Running SQL & statistical checks...",
+                  critic: "Adversarial Critic auditing evidence & denominators...",
+                  synthesize: "Writing grounded executive memo...",
+                };
+                if (statusEl) {
+                  statusEl.textContent = NODE_STATUS_LABELS[evt.node] || `Running ${evt.node}...`;
+                }
                 if ((evt.hypotheses || []).length || (evt.assumptions || []).length) {
                   traceHyps.innerHTML = `
                     <div class="rounded-lg border border-line bg-canvas p-3 text-[11.5px] space-y-1.5">
@@ -3975,7 +4774,30 @@
         }
       }
 
-      // Data Warehouse
+      // Semantic Layer Preview (for How It Works)
+      async function loadSemanticLayer() {
+        try {
+          const res = await fetch("/api/semantic-layer");
+          if (!res.ok) return;
+          const data = await res.json();
+          const counts = document.getElementById("sl-counts");
+          if (counts) {
+            counts.textContent = `(${data.tables_count} tables · ${data.metrics_count} metrics)`;
+          }
+          const yamlPre = document.getElementById("sl-yaml-preview");
+          if (yamlPre) yamlPre.textContent = data.yaml_text || "";
+          const schemaPre = document.getElementById("sl-schema-preview");
+          if (schemaPre) schemaPre.textContent = data.schema_preview || "";
+          const schemaBadge = document.getElementById("sl-schema-badge");
+          if (schemaBadge) {
+            schemaBadge.textContent = data.schema_is_live ? "live DuckDB" : "summary fallback";
+          }
+        } catch (err) {
+          console.error("Failed to load semantic layer:", err);
+        }
+      }
+
+      // Dataset
       async function loadTables() {
         const res = await fetch("/api/tables");
         const data = await res.json();
@@ -4491,12 +5313,59 @@
         }
       });
 
+      // Toned-down cursor-reactive dot spotlight ONLY on title/hero header bands
+      (function initInteractiveGrids() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          return;
+        }
+        document.querySelectorAll(".interactive-grid").forEach((el) => {
+          let tx = 0;
+          let ty = 0;
+          let cx = 0;
+          let cy = 0;
+          let rafId = null;
+
+          const tick = () => {
+            cx += (tx - cx) * 0.08;
+            cy += (ty - cy) * 0.08;
+            el.style.setProperty("--px", `${cx.toFixed(2)}px`);
+            el.style.setProperty("--py", `${cy.toFixed(2)}px`);
+            if (Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) {
+              rafId = requestAnimationFrame(tick);
+            } else {
+              rafId = null;
+            }
+          };
+
+          el.addEventListener("pointermove", (e) => {
+            const rect = el.getBoundingClientRect();
+            const relX = e.clientX - rect.left;
+            const relY = e.clientY - rect.top;
+            el.style.setProperty("--gx", `${relX.toFixed(1)}px`);
+            el.style.setProperty("--gy", `${relY.toFixed(1)}px`);
+            el.style.setProperty("--spot-opacity", "1");
+            const nx = rect.width ? relX / rect.width - 0.5 : 0;
+            const ny = rect.height ? relY / rect.height - 0.5 : 0;
+            tx = -nx * 7;
+            ty = -ny * 7;
+            if (!rafId) rafId = requestAnimationFrame(tick);
+          }, { passive: true });
+
+          el.addEventListener("pointerleave", () => {
+            el.style.setProperty("--spot-opacity", "0");
+            tx = 0;
+            ty = 0;
+            if (!rafId) rafId = requestAnimationFrame(tick);
+          }, { passive: true });
+        });
+      })();
+
       // Boot
       syncThemeIcons();
       syncByokUI();
       setMode("replay");
       switchView("start-here");
-      Promise.all([loadServerConfig(), loadDemosAndThreads(), loadTables(), loadTraps(), loadEvals()]).catch(console.error);
+      Promise.all([loadServerConfig(), loadDemosAndThreads(), loadTables(), loadTraps(), loadEvals(), loadSemanticLayer()]).catch(console.error);
     </script>
   </body>
 </html>
