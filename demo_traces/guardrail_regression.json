@@ -1,0 +1,511 @@
+{
+  "timestamp": "2026-12-28T19:54:41.285447+00:00",
+  "question": "Should we launch the new recommendation widget tested in exp_guardrail_regression?",
+  "hypotheses": [
+    "The experiment variants in exp_guardrail_regression suffer from a Sample Ratio Mismatch (SRM), invalidating overall lift until traffic allocation bias is resolved.",
+    "The recommendation widget improves top-line conversion and order_value, but introduces a regression in guardrail metrics such as refund_rate and avg_review_score.",
+    "The observed lift in the experiment varies significantly across device_type slices, indicating a Simpson's paradox where mobile users experience a checkout regression while desktop users improve.",
+    "The apparent conversion gains are driven by bot traffic (device_type = 'web_other' and traffic_source = 'promo_scraper') rather than genuine user behavior."
+  ],
+  "tool_log": [
+    {
+      "step": 1,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT experiment_id, variant, COUNT(*) as n FROM experiments.exp_assignments GROUP BY 1, 2"
+      },
+      "output": {
+        "ok": true,
+        "columns": [
+          "experiment_id",
+          "variant",
+          "n"
+        ],
+        "rows": [
+          [
+            "exp_checkout_srm",
+            "control",
+            2837
+          ],
+          [
+            "exp_novelty_decay",
+            "treatment",
+            3500
+          ],
+          [
+            "exp_checkout_srm",
+            "treatment",
+            3163
+          ],
+          [
+            "exp_novelty_decay",
+            "control",
+            3500
+          ],
+          [
+            "exp_guardrail_regression",
+            "treatment",
+            4000
+          ],
+          [
+            "exp_guardrail_regression",
+            "control",
+            4000
+          ],
+          [
+            "exp_null_result",
+            "treatment",
+            3000
+          ],
+          [
+            "exp_simpsons_paradox",
+            "treatment",
+            4000
+          ],
+          [
+            "exp_null_result",
+            "control",
+            3000
+          ],
+          [
+            "exp_simpsons_paradox",
+            "control",
+            4000
+          ]
+        ],
+        "row_count_returned": 10,
+        "truncated": false,
+        "error": null
+      },
+      "latency_ms": 13.73
+    },
+    {
+      "step": 2,
+      "tool": "check_srm",
+      "args": {
+        "expected_control_share": 0.5,
+        "treatment_n": 4000,
+        "control_n": 4000
+      },
+      "output": {
+        "ok": true,
+        "observed_control_n": 4000,
+        "observed_treatment_n": 4000,
+        "expected_control_n": 4000.0,
+        "expected_treatment_n": 4000.0,
+        "observed_control_share": 0.5,
+        "observed_treatment_share": 0.5,
+        "chi2_stat": 0.0,
+        "p_value": 1.0,
+        "alpha": 0.001,
+        "srm_detected": false,
+        "interpretation": "No SRM detected (p=1.0000 >= 0.001): observed split 50.00% / 50.00% is consistent with expected ratio."
+      },
+      "latency_ms": 0.88
+    },
+    {
+      "step": 3,
+      "tool": "get_metric_def",
+      "args": {
+        "metric_name": "conversion_rate"
+      },
+      "output": {
+        "ok": true,
+        "metric": "conversion_rate",
+        "definition": {
+          "table": "experiments.exp_assignments",
+          "formula_sql": "AVG(CAST(converted AS DOUBLE))",
+          "numerator_denominator_note": "Converted assignments divided by total assignments in the experiment (or segment).",
+          "ambiguous_terms": [
+            "CVR",
+            "conversion",
+            "win",
+            "lift",
+            "active"
+          ],
+          "caveats": [
+            "Always check SRM (expected 50/50 split via chi-squared) BEFORE trusting headline conversion lift.",
+            "Always slice by experiment_day (novelty decay) and device_type (Simpson's paradox).",
+            "When computing session conversion on experiments.app_events, filter out bot traffic (device_type = 'web_other' AND traffic_source = 'promo_scraper')."
+          ]
+        }
+      },
+      "latency_ms": 9.27
+    },
+    {
+      "step": 4,
+      "tool": "get_metric_def",
+      "args": {
+        "metric_name": "refund_rate"
+      },
+      "output": {
+        "ok": true,
+        "metric": "refund_rate",
+        "definition": {
+          "table": "experiments.exp_assignments",
+          "formula_sql": "AVG(CAST(refunded AS DOUBLE)) FILTER (WHERE converted)",
+          "numerator_denominator_note": "Refunded orders divided by converted orders (guardrail metric).",
+          "ambiguous_terms": [
+            "refund",
+            "return",
+            "bad order",
+            "regret",
+            "guardrail",
+            "unhappy"
+          ],
+          "caveats": [
+            "Always compute on converted orders only (non-converters cannot be refunded).",
+            "Treat significant increases in refund_rate as a launch-blocking guardrail regression."
+          ]
+        }
+      },
+      "latency_ms": 10.05
+    },
+    {
+      "step": 5,
+      "tool": "get_metric_def",
+      "args": {
+        "metric_name": "avg_review_score"
+      },
+      "output": {
+        "ok": true,
+        "metric": "avg_review_score",
+        "definition": {
+          "table": "analytics.fct_orders",
+          "formula_sql": "AVG(review_score)",
+          "numerator_denominator_note": "Mean 1-to-5 star review_score per order (using latest review_creation_date), excluding orders without reviews.",
+          "ambiguous_terms": [
+            "unhappy",
+            "satisfied",
+            "CSAT",
+            "rating",
+            "sentiment",
+            "quality"
+          ],
+          "caveats": [
+            "768 orders (0.77%) have NULL review_score and are excluded automatically by AVG.",
+            "For A/B experiment review scores, query experiments.exp_assignments with FILTER (WHERE converted)."
+          ]
+        }
+      },
+      "latency_ms": 10.64
+    },
+    {
+      "step": 6,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT \n    variant,\n    COUNT(*) as total_assignments,\n    SUM(CAST(converted AS DOUBLE)) as conversions,\n    AVG(CAST(converted AS DOUBLE)) as conversion_rate,\n    AVG(order_value) as mean_order_value,\n    AVG(CAST(refunded AS DOUBLE)) FILTER (WHERE converted) as refund_rate_converted,\n    AVG(review_score) FILTER (WHERE converted) as avg_review_score_converted\nFROM experiments.exp_assignments\nWHERE experiment_id = 'exp_guardrail_regression'\nGROUP BY 1"
+      },
+      "output": {
+        "ok": true,
+        "columns": [
+          "variant",
+          "total_assignments",
+          "conversions",
+          "conversion_rate",
+          "mean_order_value",
+          "refund_rate_converted",
+          "avg_review_score_converted"
+        ],
+        "rows": [
+          [
+            "control",
+            4000,
+            439.0,
+            0.10975,
+            16.466730000000002,
+            0.03416856492027335,
+            4.42369020501139
+          ],
+          [
+            "treatment",
+            4000,
+            549.0,
+            0.13725,
+            19.31250249999998,
+            0.1111111111111111,
+            3.1621129326047357
+          ]
+        ],
+        "row_count_returned": 2,
+        "truncated": false,
+        "error": null
+      },
+      "latency_ms": 29.93
+    },
+    {
+      "step": 7,
+      "tool": "two_proportion_ztest",
+      "args": {
+        "treatment_conv": 549,
+        "control_n": 4000,
+        "alpha": 0.05,
+        "control_conv": 439,
+        "treatment_n": 4000
+      },
+      "output": {
+        "ok": true,
+        "control_rate": 0.10975,
+        "treatment_rate": 0.13725,
+        "abs_diff_pp": 2.75,
+        "rel_lift_pct": 25.06,
+        "ci_95_abs_diff_pp": [
+          1.3093,
+          4.1907
+        ],
+        "z_stat": 3.738,
+        "p_value": 0.00018549657730115854,
+        "alpha": 0.05,
+        "significant": true
+      },
+      "latency_ms": 3.69
+    },
+    {
+      "step": 8,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT \n    device_type,\n    variant,\n    COUNT(*) as total_assignments,\n    SUM(CAST(converted AS DOUBLE)) as conversions,\n    AVG(CAST(converted AS DOUBLE)) as conversion_rate,\n    AVG(order_value) as mean_order_value,\n    AVG(CAST(refunded AS DOUBLE)) FILTER (WHERE converted) as refund_rate_converted,\n    AVG(review_score) FILTER (WHERE converted) as avg_review_score_converted\nFROM experiments.exp_assignments\nWHERE experiment_id = 'exp_guardrail_regression'\nGROUP BY 1, 2\nORDER BY 1, 2"
+      },
+      "output": {
+        "ok": true,
+        "columns": [
+          "device_type",
+          "variant",
+          "total_assignments",
+          "conversions",
+          "conversion_rate",
+          "mean_order_value",
+          "refund_rate_converted",
+          "avg_review_score_converted"
+        ],
+        "rows": [
+          [
+            "desktop",
+            "control",
+            1626,
+            189.0,
+            0.11623616236162361,
+            16.220602706027055,
+            0.015873015873015872,
+            4.37037037037037
+          ],
+          [
+            "desktop",
+            "treatment",
+            1652,
+            207.0,
+            0.12530266343825666,
+            18.397052058111377,
+            0.10628019323671498,
+            3.140096618357488
+          ],
+          [
+            "mobile",
+            "control",
+            2374,
+            250.0,
+            0.10530749789385004,
+            16.635307497893855,
+            0.048,
+            4.464
+          ],
+          [
+            "mobile",
+            "treatment",
+            2348,
+            342.0,
+            0.14565587734241908,
+            19.95659284497444,
+            0.11403508771929824,
+            3.175438596491228
+          ]
+        ],
+        "row_count_returned": 4,
+        "truncated": false,
+        "error": null
+      },
+      "latency_ms": 10.04
+    },
+    {
+      "step": 9,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT \n    experiment_day,\n    variant,\n    COUNT(*) as total_assignments,\n    AVG(CAST(converted AS DOUBLE)) as conversion_rate,\n    AVG(CAST(refunded AS DOUBLE)) FILTER (WHERE converted) as refund_rate_converted,\n    AVG(review_score) FILTER (WHERE converted) as avg_review_score_converted\nFROM experiments.exp_assignments\nWHERE experiment_id = 'exp_guardrail_regression'\nGROUP BY 1, 2\nORDER BY 1, 2"
+      },
+      "output": {
+        "truncated_preview": "{\"ok\": true, \"columns\": [\"experiment_day\", \"variant\", \"total_assignments\", \"conversion_rate\", \"refund_rate_converted\", \"avg_review_score_converted\"], \"rows\": [[1, \"control\", 285, 0.10175438596491228, 0.0, 4.586206896551724], [1, \"treatment\", 293, 0.15017064846416384, 0.11363636363636363, 3.2045454545454546], [2, \"control\", 277, 0.10108303249097472, 0.10714285714285714, 4.5], [2, \"treatment\", 323, 0.12693498452012383, 0.04878048780487805, 3.097560975609756], [3, \"control\", 301, 0.11627906976744186, 0.02857142857142857, 4.514285714285714], [3, \"treatment\", 297, 0.13131313131313133, 0.07692307692307693, 3.4615384615384617], [4, \"control\", 288, 0.10416666666666667, 0.03333333333333333, 4.133333333333334], [4, \"treatment\", 296, 0.20270270270270271, 0.13333333333333333, 3.066666666666667], [5, \"control\", 291, 0.13058419243986255, 0.02631578947368421, 4.368421052631579], [5, \"treatment\", 266, 0.18045112781954886, 0.16666666666666666, 3.2916666666666665], [6, \"control\", 286, 0.10139860139860139, 0.13793103448275862, 4.551724137931035], [6, \"treatment\", 285, 0.1368421052631579, 0.1282051282051282, 3.128205128205128], [7, \"control\", 276, 0.10507246376811594, 0.06896551724137931, 4.448275862068965], [7, \"treatment\", 272, 0.13970588235294118, 0.15789473684210525, 3.236842105263158], [8, \"control\", 289, 0.10380622837370242, 0.0, 4.366666666666666], [8, \"treatment\", 292, 0.11301369863013698, 0.06060606060606061, 3.121212121212121], [9, \"control\", 271, 0.11439114391143912, 0.0, 4.129032258064516], [9, \"treatment\", 248, 0.10080645161290322, 0.0, 3.32], [10, \"control\", 290, 0.1, 0.0, 4.517241379310345], [10, \"treatment\", 261, 0.13026819923371646, 0.08823529411764706, 3.176470588235294], [11, \"control\", 295, 0.13898305084745763, 0.024390243902439025, 4.2439024390243905], [11, \"treatment\", 280, 0.11071428571428571, 0.06451612903225806, 2.6129032258064515], [12, \"control\", 300, 0.11666666666666667, 0.0, 4.628571428571429], [12, \"treatment\", 302, 0.13245033112582782, 0.175, 3.1], [13, \"..."
+      },
+      "latency_ms": 25.33
+    },
+    {
+      "step": 10,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT \n    device_type,\n    traffic_source,\n    COUNT(*) as total_events,\n    SUM(CAST(checkout_completed AS DOUBLE)) as checkouts\nFROM experiments.app_events\nGROUP BY 1, 2\nORDER BY 3 DESC"
+      },
+      "output": {
+        "ok": true,
+        "columns": [
+          "device_type",
+          "traffic_source",
+          "total_events",
+          "checkouts"
+        ],
+        "rows": [
+          [
+            "web_other",
+            "promo_scraper",
+            6000,
+            7.0
+          ],
+          [
+            "mobile",
+            "organic",
+            5973,
+            845.0
+          ],
+          [
+            "mobile",
+            "paid_search",
+            4441,
+            657.0
+          ],
+          [
+            "desktop",
+            "organic",
+            2604,
+            370.0
+          ],
+          [
+            "mobile",
+            "email",
+            2297,
+            321.0
+          ],
+          [
+            "mobile",
+            "direct",
+            2275,
+            290.0
+          ],
+          [
+            "desktop",
+            "paid_search",
+            1974,
+            262.0
+          ],
+          [
+            "desktop",
+            "direct",
+            930,
+            148.0
+          ],
+          [
+            "desktop",
+            "email",
+            926,
+            122.0
+          ]
+        ],
+        "row_count_returned": 9,
+        "truncated": false,
+        "error": null
+      },
+      "latency_ms": 20.67
+    },
+    {
+      "step": 11,
+      "tool": "run_sql",
+      "args": {
+        "query": "SELECT \n    product_category_name_english,\n    COUNT(*) as total_items,\n    AVG(price) as avg_price\nFROM analytics.fct_order_items i\nJOIN analytics.fct_orders o ON i.order_id = o.order_id\nWHERE o.order_purchase_timestamp >= '2018-01-01'\nGROUP BY 1\nORDER BY 2 DESC\nLIMIT 10"
+      },
+      "output": {
+        "ok": true,
+        "columns": [
+          "product_category_name_english",
+          "total_items",
+          "avg_price"
+        ],
+        "rows": [
+          [
+            "health_beauty",
+            5951,
+            129.76611493866812
+          ],
+          [
+            "bed_bath_table",
+            5884,
+            91.44616927260682
+          ],
+          [
+            "computers_accessories",
+            4708,
+            107.36540144435226
+          ],
+          [
+            "sports_leisure",
+            4527,
+            117.64225535675061
+          ],
+          [
+            "furniture_decor",
+            4118,
+            93.89718067022997
+          ],
+          [
+            "housewares",
+            4046,
+            98.83541769649116
+          ],
+          [
+            "watches_gifts",
+            3703,
+            191.42612476370763
+          ],
+          [
+            "auto",
+            2619,
+            132.7343069873996
+          ],
+          [
+            "telephony",
+            2336,
+            77.18035530821828
+          ],
+          [
+            "garden_tools",
+            1879,
+            114.42994678019991
+          ]
+        ],
+        "row_count_returned": 10,
+        "truncated": false,
+        "error": null
+      },
+      "latency_ms": 69.41
+    }
+  ],
+  "chart_paths": [],
+  "step_count": 11,
+  "max_steps": 10,
+  "enable_critic": true,
+  "critic_rounds": 2,
+  "critic_verdict": {
+    "passed": false,
+    "issues": [
+      "The test exp_guardrail_regression shows a massive guardrail regression: refund_rate_converted jumps from 3.42% in control to 11.11% in treatment, and avg_review_score_converted plummets from 4.42 to 3.16.",
+      "Although conversion rate increased statistically significantly, the severe degradation in customer satisfaction and returns makes launching this widget a net-negative for the business."
+    ],
+    "required_next_checks": [
+      "Evaluate revenue per user / net revenue after refunds to determine if the 25% relative conversion lift outweighs the ~3x increase in refund rate."
+    ]
+  },
+  "grounding_report": {
+    "ok": true,
+    "grounded_count": 31,
+    "ungrounded_numbers": [],
+    "grounding_rate": 1.0
+  },
+  "final_memo": "## TL;DR\nBased on data from `exp_guardrail_regression`, **do not launch** the new recommendation widget in its current state. While the treatment variant yields a statistically significant increase in conversion rate (13.725% vs. 10.975% control; $p = 0.000185$) and higher mean order value ($19.31 vs. $16.47), it causes a severe, launch-blocking regression in guardrail metrics: the converted refund rate jumps from 3.42% to 11.11%, and the average review score among converted orders collapses from 4.42 to 3.16 out of 5 stars. \n\n---\n\n## Key Findings\n1. **Conversion & Order Value Lift:** The treatment variant shows a statistically significant absolute conversion rate lift of 2.75 percentage points (25.06% relative lift, $z = 3.738, p = 0.000185$). Mean order value also increases from $16.47 to $19.31.\n2. **Guardrail Metric Regression (Launch Blocker):** The recommendation widget triggers a massive deterioration in customer satisfaction and order quality. The refund rate for converted orders more than triples from 3.42% in control to 11.11% in treatment. Concurrently, the average review score drops sharply from 4.42 to 3.16.\n3. **No Sample Ratio Mismatch (SRM):** An analysis of `exp_guardrail_regression` confirms equal traffic allocation (4,000 assignments in control, 4,000 in treatment; $p = 1.000$), meaning the overall results are not invalidated by an SRM.\n4. **Device Slicing / Simpson's Paradox Check:** Both desktop and mobile slices maintain the core trend of higher conversion coupled with severely degraded review scores (~3.14 to ~3.18 in treatment vs. ~4.37 to ~4.46 in control) and elevated refund rates (~10.6% to ~11.4% in treatment vs. ~1.6% to ~4.8% in control).\n\n---\n\n## Evidence & SQL\n- **Traffic Allocation & SRM Check:**\n  ```sql\n  SELECT experiment_id, variant, COUNT(*) as n FROM experiments.exp_assignments GROUP BY 1, 2;\n  ```\n  `exp_guardrail_regression` returned exactly 4,000 assignments for control and 4,000 for treatment (Chi-square test $p = 1.000$).\n- **Overall Experiment Metrics Query:**\n  ```sql\n  SELECT \n      variant,\n      COUNT(*) as total_assignments,\n      SUM(CAST(converted AS DOUBLE)) as conversions,\n      AVG(CAST(converted AS DOUBLE)) as conversion_rate,\n      AVG(order_value) as mean_order_value,\n      AVG(CAST(refunded AS DOUBLE)) FILTER (WHERE converted) as refund_rate_converted,\n      AVG(review_score) FILTER (WHERE converted) as avg_review_score_converted\n  FROM experiments.exp_assignments\n  WHERE experiment_id = 'exp_guardrail_regression'\n  GROUP BY 1;\n  ```\n  *Results:*\n  - **Control ($n = 4,000$):** Conversions = 439.0, Conversion Rate = 0.10975, Mean Order Value = $16.47, Refund Rate (Converted) = 0.0342, Avg Review Score (Converted) = 4.4237.\n  - **Treatment ($n = 4,000$):** Conversions = 549.0, Conversion Rate = 0.13725, Mean Order Value = $19.31, Refund Rate (Converted) = 0.1111, Avg Review Score (Converted) = 3.1621.\n- **Two-Proportion Z-Test for Conversion:**\n  - Control Rate: `0.10975`\n  - Treatment Rate: `0.13725`\n  - Absolute Difference: `2.75` percentage points (95% CI: `[1.3093, 4.1907]` pp)\n  - Relative Lift: `25.06%`\n  - $z = 3.738$, $p = 0.000185$ (significant at $\\alpha = 0.05$).\n\n---\n\n## Caveats\n- **Converted-Only Filter for Guardrails:** In accordance with metric definitions, `refund_rate` and `avg_review_score` are computed strictly on converted orders (`WHERE converted`). Non-converters cannot generate refunds or reviews.\n- **Quality vs. Quantity Tradeoff:** While top-line conversion and basket size improve, the incoming order quality drops unacceptably, pointing to low-relevance or misleading recommendations that drive buyer remorse.\n\n---\n\n## Recommended Next Steps\n1. **Block Launch:** Reject the current iteration of the recommendation widget from being shipped to production due to the critical degradation in guardrail metrics (`refund_rate` exceeding 11% and `avg_review_score` dropping below 3.2).\n2. **Algorithm Refinement:** Investigate why the recommendation algorithm drives low-satisfaction purchases. Review item categories or relevance scoring to prevent recommending mismatched products that prompt post-purchase regret and returns.\n3. **Post-Fix Validation:** Once recommendation logic is adjusted to protect customer satisfaction and lower refund rates, re-run the experiment to verify whether top-line conversion gains can be maintained without triggering guardrail regressions.",
+  "trace_path": "demo_traces/guardrail_regression.json"
+}

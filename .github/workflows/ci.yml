@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
+        run: python -m pip install --upgrade pip && pip install -e ".[dev]"
+
+      - name: Run Ruff lint check
+        run: ruff check src/ app/server.py scripts/ tests/ evals/
+
+      - name: Run unit tests (zero-token, no DuckDB required)
+        run: >
+          pytest
+          tests/test_stats_tool.py
+          tests/test_agent_graph.py
+          tests/test_critic_and_grounding.py
+          tests/test_session_store.py
+          -v

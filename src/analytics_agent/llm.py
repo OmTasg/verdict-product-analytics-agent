@@ -28,17 +28,20 @@ TRANSIENT_ERROR_MARKERS: tuple[str, ...] = (
 def get_chat_model(
     model_name: str | None = None,
     temperature: float | None = None,
+    api_key: str | None = None,
 ) -> ChatGoogleGenerativeAI:
-    """Instantiate a Gemini chat model configured from environment variables."""
-    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    """Instantiate a Gemini chat model using an explicit key or environment variables."""
+    resolved_key = (api_key.strip() if api_key else "") or (
+        os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    )
     resolved_model = model_name or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     kwargs: dict[str, object] = {
         "model": resolved_model,
     }
     if temperature is not None:
         kwargs["temperature"] = temperature
-    if api_key:
-        kwargs["google_api_key"] = api_key
+    if resolved_key:
+        kwargs["google_api_key"] = resolved_key
     return ChatGoogleGenerativeAI(**kwargs)
 
 

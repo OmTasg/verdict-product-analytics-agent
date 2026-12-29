@@ -157,13 +157,65 @@ def _message_text(message: BaseMessage) -> str:
 
 
 def _parse_hypotheses(text: str) -> list[str]:
-    """Parse 2-4 concise bullet/numbered hypotheses from model output."""
-    lines: list[str] = []
+    """Parse 2-4 concise bullet/numbered hypotheses, joining wrapped continuation lines."""
+    bullet_re = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+")
+    items: list[str] = []
     for raw in text.splitlines():
-        cleaned = re.sub(r"^\s*(?:[-*]|\d+[.)])\s*", "", raw).strip()
-        if cleaned:
-            lines.append(cleaned)
-    return lines[:4] if lines else ([text.strip()] if text.strip() else [])
+        stripped = raw.strip()
+        if not stripped:
+            continue
+        if bullet_re.match(raw):
+            items.append(bullet_re.sub("", raw).strip())
+        elif items:
+            items[-1] = f"{items[-1]} {stripped}"
+        else:
+            items.append(stripped)
+    return items[:4] if items else ([text.strip()] if text.strip() else [])
+
+
+_TITLE_PREFIX_RE = re.compile(
+    r"^(?:(?:please|hey|hi)\s+)?"
+    r"(?:can you|could you|would you|should we|do we|did we|tell me|show me|"
+    r"what is|what are|what was|what were|why did|why are|why is|how did|how does|"
+    r"how strongly does|analyze|evaluate|investigate|check|explain|compare)\s+",
+    re.IGNORECASE,
+)
+_TITLE_STOPWORDS: frozenset[str] = frozenset(
+    {"the", "a", "an", "our", "in", "on", "of", "for", "to", "and", "or", "is", "are"}
+)
+
+
+def make_trace_title(question: str, max_chars: int = 42) -> str:
+    """Create a concise human-readable Title Case label from a question (zero LLM tokens)."""
+    first_line = question.strip().splitlines()[0] if question.strip() else "Investigation"
+    text = re.sub(r"[?!.,:;\"']+", " ", first_line).strip()
+    for _ in range(2):
+        stripped = _TITLE_PREFIX_RE.sub("", text).strip()
+        if stripped == text:
+            break
+        text = stripped
+    words = [w for w in text.split() if w]
+    if not words:
+        return "Investigation"
+
+    kept = words[:7]
+    while len(kept) > 2 and kept[-1].lower() in _TITLE_STOPWORDS:
+        kept.pop()
+
+    formatted: list[str] = []
+    for idx, word in enumerate(kept):
+        if "_" in word or any(ch.isdigit() for ch in word) or word.isupper():
+            formatted.append(word)
+        elif idx > 0 and word.lower() in _TITLE_STOPWORDS:
+            formatted.append(word.lower())
+        else:
+            formatted.append(word[:1].upper() + word[1:])
+
+    title = " ".join(formatted)
+    if len(title) > max_chars:
+        trimmed = title[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;-")
+        title = f"{trimmed or title[: max_chars - 1]}…"
+    return title
 
 
 def _compact_output(output: Any, max_chars: int = 2000) -> Any:
@@ -187,14 +239,16 @@ def build_graph(
     *,
     enable_critic: bool = True,
     auto_clarify: bool = True,
+    api_key: str | None = None,
 ) -> CompiledStateGraph:
     """Compile the LangGraph investigation workflow.
 
     Accepts an optional injected chat model (for zero-API-token unit tests),
-    `enable_critic` for Critic ON vs. OFF ablations, and `auto_clarify` to
-    proceed using assumptions (True) or return a clarifying question (False).
+    `enable_critic` for Critic ON vs. OFF ablations, `auto_clarify` to
+    proceed using assumptions (True) or return a clarifying question (False),
+    and an optional per-request `api_key` (never persisted to state or traces).
     """
-    chat_model = model if model is not None else get_chat_model()
+    chat_model = model if model is not None else get_chat_model(api_key=api_key)
     bound_model = chat_model.bind_tools(TOOLS)
     clarify_model = chat_model.with_structured_output(ClarifyResult)
     critic_model = (
@@ -296,7 +350,9 @@ def build_graph(
                         "two_proportion_ztest on counts).\n"
                         "8. When checking which items/states/categories explain ~80% of a metric, "
                         "call pareto_breakdown with the SQL output.\n"
-                        "9. Use only verified numbers from tool outputs; stop calling tools "
+                        "9. Only call plot_chart when a visual genuinely clarifies a trend, "
+                        "ranking, or multi-segment comparison (skip it for simple lookups).\n"
+                        "10. Use only verified numbers from tool outputs; stop calling tools "
                         "once you have enough evidence.\n\n"
                         f"Guidance:\n{guidance}"
                     )
@@ -467,10 +523,19 @@ def build_graph(
                     "STRICT GROUNDING RULE: Cite ONLY numbers, SQL, and facts that appear "
                     "verbatim in the tool_log evidence below. Do NOT invent numbers.\n"
                     "Include any explicit Assumptions under `## Caveats`.\n"
+                    "Formatting rules:\n"
+                    "- Round percentages to 2 decimal places (e.g., 41.38%, not "
+                    "0.41379310344827586) and decimals/scores/days to 2-3 decimals "
+                    "(e.g., 4.29, 21.32 days).\n"
+                    "- Use clean plain Unicode/text for stats (e.g., p = 0.0002, chi² = 0.0) — "
+                    "NO LaTeX $...$ math syntax.\n"
+                    "- Include a compact Markdown table for key numerical comparisons (rounded "
+                    "to 2 decimals) — do NOT include raw SQL code blocks in the memo. Keep it "
+                    "crisp and executive-readable; raw SQL lives separately in the trace panel.\n"
                     "Structure your Markdown memo with these exact sections:\n"
                     "## TL;DR\n"
                     "## Key Findings\n"
-                    "## Evidence & SQL\n"
+                    "## Key Evidence\n"
                     "## Caveats\n"
                     "## Recommended Next Steps"
                 )
@@ -535,6 +600,7 @@ def run_investigation(
     auto_clarify: bool = True,
     max_critic_rounds: int = 2,
     model: Any | None = None,
+    api_key: str | None = None,
     traces_dir: Path = DEFAULT_TRACES_DIR,
     sessions_db_path: Path = DEFAULT_SESSIONS_DB,
 ) -> dict[str, Any]:
@@ -542,7 +608,12 @@ def run_investigation(
     prior_context = (
         load_thread_context(thread_id, db_path=sessions_db_path) if thread_id else ""
     )
-    graph = build_graph(model=model, enable_critic=enable_critic, auto_clarify=auto_clarify)
+    graph = build_graph(
+        model=model,
+        enable_critic=enable_critic,
+        auto_clarify=auto_clarify,
+        api_key=api_key,
+    )
     initial_state: InvestigationState = {
         "question": question,
         "thread_id": thread_id,
@@ -578,6 +649,7 @@ def run_investigation(
     result: dict[str, Any] = {
         "timestamp": datetime.now(UTC).isoformat(),
         "thread_id": thread_id,
+        "title": make_trace_title(question),
         "question": question,
         "assumptions": final_state.get("assumptions", []),
         "needs_clarification": needs_clarification,

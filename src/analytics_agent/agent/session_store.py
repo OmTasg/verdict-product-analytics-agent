@@ -22,11 +22,24 @@ CREATE TABLE IF NOT EXISTS session_turns (
 );
 """
 
+_CREATE_META_SQL = """
+CREATE TABLE IF NOT EXISTS thread_meta (
+    thread_id TEXT PRIMARY KEY,
+    custom_title TEXT,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+);
+"""
+
 
 def _connect(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(str(db_path))
     con.execute(_CREATE_TABLE_SQL)
+    con.execute(_CREATE_META_SQL)
+    cols = {row[1] for row in con.execute("PRAGMA table_info(thread_meta)").fetchall()}
+    if "updated_at" not in cols:
+        con.execute("ALTER TABLE thread_meta ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
     return con
 
 
@@ -116,3 +129,74 @@ def list_threads(db_path: Path = DEFAULT_SESSIONS_DB) -> list[str]:
             """
         ).fetchall()
     return [r[0] for r in rows]
+
+
+def get_thread_meta(
+    thread_id: str,
+    db_path: Path = DEFAULT_SESSIONS_DB,
+) -> dict[str, Any]:
+    """Return custom title and pinned status for a thread."""
+    if not db_path.exists():
+        return {"custom_title": None, "pinned": False}
+    with _connect(db_path) as con:
+        row = con.execute(
+            "SELECT custom_title, pinned FROM thread_meta WHERE thread_id = ?",
+            (thread_id,),
+        ).fetchone()
+    if not row:
+        return {"custom_title": None, "pinned": False}
+    return {"custom_title": row[0], "pinned": bool(row[1])}
+
+
+def set_thread_pinned(
+    thread_id: str,
+    pinned: bool,
+    db_path: Path = DEFAULT_SESSIONS_DB,
+) -> None:
+    """Pin or unpin a saved thread."""
+    now = datetime.now(UTC).isoformat()
+    with _connect(db_path) as con:
+        con.execute(
+            """
+            INSERT INTO thread_meta (thread_id, custom_title, pinned, updated_at)
+            VALUES (?, NULL, ?, ?)
+            ON CONFLICT(thread_id) DO UPDATE SET
+                pinned = excluded.pinned,
+                updated_at = excluded.updated_at
+            """,
+            (thread_id, 1 if pinned else 0, now),
+        )
+
+
+def rename_thread(
+    thread_id: str,
+    title: str | None,
+    db_path: Path = DEFAULT_SESSIONS_DB,
+) -> None:
+    """Set or clear a custom display title for a saved thread."""
+    cleaned = title.strip()[:80] if title and title.strip() else None
+    now = datetime.now(UTC).isoformat()
+    with _connect(db_path) as con:
+        con.execute(
+            """
+            INSERT INTO thread_meta (thread_id, custom_title, pinned, updated_at)
+            VALUES (?, ?, 0, ?)
+            ON CONFLICT(thread_id) DO UPDATE SET
+                custom_title = excluded.custom_title,
+                updated_at = excluded.updated_at
+            """,
+            (thread_id, cleaned, now),
+        )
+
+
+def delete_thread(
+    thread_id: str,
+    db_path: Path = DEFAULT_SESSIONS_DB,
+) -> bool:
+    """Delete all turns and metadata for a thread; return True if any rows were removed."""
+    if not db_path.exists():
+        return False
+    with _connect(db_path) as con:
+        cur_turns = con.execute("DELETE FROM session_turns WHERE thread_id = ?", (thread_id,))
+        cur_meta = con.execute("DELETE FROM thread_meta WHERE thread_id = ?", (thread_id,))
+    return (cur_turns.rowcount > 0) or (cur_meta.rowcount > 0)

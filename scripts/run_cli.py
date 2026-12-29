@@ -58,21 +58,41 @@ def main() -> None:
             auto_clarify=True,
             save_trace=True,
         )
+    grounding_rate = result.get("grounding_report", {}).get("grounding_rate", 1.0)
+    critic_verdict = result.get("critic_verdict") or {}
+    if result["critic_rounds"] > 0:
+        critic_label = (
+            f"{'PASS' if critic_verdict.get('passed') else 'FAIL'} "
+            f"({result['critic_rounds']} round(s))"
+        )
+    else:
+        critic_label = "OFF" if not result.get("enable_critic", True) else "SKIPPED (0 rounds)"
+
+    parts: list[str] = []
+    if result.get("thread_id"):
+        parts.append(f"Thread: {result['thread_id']}")
+    parts.append(f"Steps: {result['step_count']}/{result['max_steps']}")
+    parts.append(f"Critic: {critic_label}")
+    parts.append(f"Grounding: {grounding_rate:.1%}")
+    print("\n" + " | ".join(parts))
+
+    if result.get("assumptions"):
+        print("Assumptions:")
+        for a in result["assumptions"]:
+            print(f"  - {a}")
+
     print("\n=== Hypotheses ===")
     for h in result["hypotheses"]:
         print(f"- {h}")
 
-    grounding_rate = result.get("grounding_report", {}).get("grounding_rate", 1.0)
-    print(f"\nSteps executed: {result['step_count']} / {result['max_steps']}")
-    print(f"Critic rounds: {result['critic_rounds']} | Grounding rate: {grounding_rate:.1%}")
-    print(f"Trace saved to: {result['trace_path']}")
     if result["chart_paths"]:
-        print("Charts:")
+        print("\nCharts:")
         for path in result["chart_paths"]:
             print(f"  - {path}")
 
     print("\n=== Final Memo ===\n")
     print(result["final_memo"])
+    print(f"\nTrace saved to: {result['trace_path']}\n")
 
 
 if __name__ == "__main__":
