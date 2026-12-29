@@ -534,8 +534,10 @@ def get_demos() -> dict[str, Any]:
     demos: list[dict[str, Any]] = []
     if DEMO_TRACES_DIR.exists():
         for path in sorted(DEMO_TRACES_DIR.glob("*.json")):
+            if path == ANALYTICS_SAMPLES_PATH:
+                continue
             data = _load_json(path)
-            if not data:
+            if not data or not str(data.get("question") or "").strip():
                 continue
             demo_id = path.stem
             grounding_rate = (data.get("grounding_report") or {}).get("grounding_rate")
@@ -564,6 +566,8 @@ def get_demo(demo_id: str) -> dict[str, Any]:
     stem = Path(demo_id).stem
     if not stem or "/" in demo_id or "\\" in demo_id or ".." in demo_id:
         raise HTTPException(status_code=400, detail="Invalid demo_id.")
+    if stem == ANALYTICS_SAMPLES_PATH.stem:
+        raise HTTPException(status_code=404, detail=f"Demo trace '{demo_id}' not found.")
     target = (DEMO_TRACES_DIR / f"{stem}.json").resolve()
     if target.parent != DEMO_TRACES_DIR.resolve() or not target.exists():
         raise HTTPException(status_code=404, detail=f"Demo trace '{demo_id}' not found.")

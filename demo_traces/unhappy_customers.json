@@ -1,6 +1,6 @@
 {
   "timestamp": "2026-12-28T20:00:53.813778+00:00",
-  "question": "Why are customers unhappy lately?\nUser clarification: all of hte above",
+  "question": "Why are customers unhappy lately?\nUser clarification: All of the Above",
   "assumptions": [],
   "needs_clarification": true,
   "clarifying_question": "Could you please specify which aspect of customer unhappiness you want to focus on, such as delivery times, review scores, or refund rates?",

@@ -2569,6 +2569,7 @@
         serverConfig: { allow_server_key: true, has_server_key: false, has_duckdb: true },
         pendingByokQuestion: null,
         demos: [],
+        traps: [],
         threads: [],
         activeDemoId: null,
         activeTrace: null,
@@ -3456,11 +3457,84 @@
         return el;
       }
 
-      function renderTraceInCenter(trace) {
+      const DEMO_SCENARIO_MAP = {
+        guardrail_regression: "exp_guardrail_regression",
+        simpsons_paradox: "exp_simpsons_paradox",
+        ios_checkout_followup: "ios_checkout_bug",
+      };
+
+      function buildDemoContextHtml(demoId) {
+        if (!demoId) return "";
+        const scenarioId = DEMO_SCENARIO_MAP[demoId];
+        if (scenarioId) {
+          const sc = (state.traps || []).find((s) => s.scenario_id === scenarioId);
+          if (!sc) return "";
+          const range = (sc.injected_date_range || []).join(" → ");
+          const tables = (sc.tables || [])
+            .map((t) => `<code class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-canvas border border-line text-muted">${esc(t)}</code>`)
+            .join(" ");
+          const pills = Object.entries(sc.key_numbers || {})
+            .slice(0, 6)
+            .map(([k, v]) => `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-canvas border border-line text-gray-700"><span class="text-muted">${esc(k.replace(/_/g, " "))}:</span> ${esc(formatValue(v))}</span>`)
+            .join("");
+          return `
+            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-3.5 mb-2">
+              <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 select-none">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Experiment</span>
+                  <code class="text-[12px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
+                  ${range ? `<span class="text-[11px] font-mono text-muted">${esc(range)}</span>` : ""}
+                </div>
+                <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div class="mt-3 pt-3 border-t border-indigo-200/70 space-y-2 text-[12.5px] leading-relaxed">
+                ${tables ? `<div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-ink">Table(s):</span> ${tables}</div>` : ""}
+                <div><span class="font-semibold text-ink">What happened:</span> <span class="text-gray-700">${esc(sc.true_root_cause)}</span></div>
+                <div><span class="font-semibold text-rose-700">Trap to avoid:</span> <span class="text-gray-700">${esc(sc.trap_to_avoid)}</span></div>
+                <div><span class="font-semibold text-emerald-700">Expected conclusion:</span> <span class="text-gray-700">${esc(sc.expected_conclusion)}</span></div>
+                ${pills ? `<div class="flex flex-wrap gap-1.5 pt-1">${pills}</div>` : ""}
+                <div class="pt-1">
+                  <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
+                    See all 8 traps &amp; stats glossary →
+                  </button>
+                </div>
+              </div>
+            </details>
+          `;
+        }
+        if (demoId === "unhappy_customers") {
+          return `
+            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-3.5 mb-2">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-2 select-none">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Demo</span>
+                  <span class="text-[12.5px] font-semibold text-ink">Ambiguous Prompt &amp; Multi-Dimension Triage</span>
+                </div>
+                <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div class="mt-3 pt-3 border-t border-indigo-200/70 space-y-2 text-[12.5px] leading-relaxed text-gray-700">
+                <p>Instead of guessing one definition of <em>"unhappy"</em>, <strong class="text-ink">verdict</strong> checks <code class="font-mono text-[11px] bg-canvas border border-line px-1 rounded">config/metrics.yaml</code>, asks a clarifying question, and once the user replies <em>"all of the above"</em>, investigates delivery delays, review scores, and support tickets together.</p>
+                <div>
+                  <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
+                    See all 8 planted traps &amp; stats glossary →
+                  </button>
+                </div>
+              </div>
+            </details>
+          `;
+        }
+        return "";
+      }
+
+      function renderTraceInCenter(trace, demoId = null) {
         state.activeTrace = trace;
         hideInvEmptyState();
         const turns = document.getElementById("inv-turns");
         turns.innerHTML = "";
+        const contextHtml = buildDemoContextHtml(demoId);
+        if (contextHtml) {
+          turns.insertAdjacentHTML("beforeend", contextHtml);
+        }
         turns.appendChild(createTurnElement(trace.question || "Investigation", trace));
         renderRightOverview(trace);
         document.getElementById("investigate-scroll").scrollTop = 0;
@@ -3496,7 +3570,7 @@
         const res = await fetch(`/api/demos/${encodeURIComponent(demoId)}`);
         if (!res.ok) return;
         const trace = await res.json();
-        renderTraceInCenter(trace);
+        renderTraceInCenter(trace, demoId);
         syncComposerForActiveChat();
         renderLibrary(document.getElementById("library-search").value);
         switchView("investigate");
@@ -4044,7 +4118,8 @@
       async function loadTraps() {
         const res = await fetch("/api/traps");
         const data = await res.json();
-        document.getElementById("traps-list").innerHTML = (data.scenarios || [])
+        state.traps = data.scenarios || [];
+        document.getElementById("traps-list").innerHTML = state.traps
           .map((sc, i) => {
             const range = (sc.injected_date_range || []).join(" → ");
             const pills = Object.entries(sc.key_numbers || {})
