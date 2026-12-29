@@ -200,6 +200,44 @@
         display: none;
       }
 
+      /* Animated shimmering title bar while a brand-new chat is running */
+      .title-shimmer {
+        height: 11px;
+        width: 72%;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(99, 102, 241, 0.14) 0%,
+          rgba(99, 102, 241, 0.34) 50%,
+          rgba(99, 102, 241, 0.14) 100%
+        );
+        background-size: 220% 100%;
+        animation: titleShimmer 1.35s ease-in-out infinite;
+      }
+      @keyframes titleShimmer {
+        0% { background-position: 100% 0; }
+        100% { background-position: -120% 0; }
+      }
+      html.dark .title-shimmer {
+        background: linear-gradient(
+          90deg,
+          rgba(129, 140, 248, 0.18) 0%,
+          rgba(129, 140, 248, 0.45) 50%,
+          rgba(129, 140, 248, 0.18) 100%
+        );
+        background-size: 220% 100%;
+      }
+      .running-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #6366f1;
+        margin-right: 0.55rem;
+        flex-shrink: 0;
+        animation: livePulse 1.6s infinite;
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55);
+      }
+
       .chat-ctx-menu {
         position: fixed;
         z-index: 60;
@@ -366,6 +404,18 @@
       .floating-input:focus-within {
         border-color: #a5b4fc;
         box-shadow: 0 10px 30px rgba(79, 70, 229, 0.12), 0 0 0 3px rgba(79, 70, 229, 0.08);
+      }
+
+      /* Smoothly expand chat turns, tables, and composer when right Overview sidebar collapses */
+      .chat-measure {
+        max-width: 780px;
+        transition: max-width 220ms ease;
+      }
+      #view-investigate.overview-collapsed .chat-measure {
+        max-width: 1040px;
+      }
+      #view-investigate.overview-collapsed .user-chat-bubble {
+        max-width: 82%;
       }
 
       .scroll-bottom-btn {
@@ -1025,7 +1075,7 @@
           <!-- Center White Answer Column -->
           <div class="relative flex-1 min-w-0 min-h-0 overflow-hidden">
             <div id="investigate-scroll" class="h-full overflow-y-auto px-10 pt-8 pb-36">
-              <div class="max-w-[780px] mx-auto">
+              <div class="chat-measure mx-auto">
                 <!-- Empty state (completely hidden once a demo or live turn starts) -->
                 <div id="inv-empty-state" class="hidden py-14 text-center">
                   <svg
@@ -1055,7 +1105,7 @@
 
             <!-- Floating Bottom Pill Composer (text scrolls visibly underneath + scroll-to-bottom button) -->
             <div class="input-bar-fade pointer-events-none absolute inset-x-0 bottom-0 z-10 px-8 pt-10 pb-3">
-              <div class="max-w-[780px] mx-auto flex justify-center mb-2.5">
+              <div class="chat-measure mx-auto flex justify-center mb-2.5">
                 <button
                   id="btn-scroll-bottom"
                   type="button"
@@ -1071,7 +1121,7 @@
               <form
                 id="followup-form"
                 autocomplete="off"
-                class="pointer-events-auto max-w-[780px] mx-auto floating-input rounded-full min-h-[58px] pl-6 pr-2.5 py-2 flex items-center gap-3 transition"
+                class="pointer-events-auto chat-measure mx-auto floating-input rounded-full min-h-[58px] pl-6 pr-2.5 py-2 flex items-center gap-3 transition"
               >
                 <textarea
                   id="followup-input"
@@ -1091,6 +1141,17 @@
                     Live Mode
                   </span>
                   <button
+                    id="followup-stop"
+                    type="button"
+                    class="hidden w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 transition shadow-sm"
+                    title="Stop investigation"
+                    aria-label="Stop investigation"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                      <rect x="3" y="3" width="10" height="10" rx="2" />
+                    </svg>
+                  </button>
+                  <button
                     id="followup-send"
                     type="submit"
                     class="w-10 h-10 rounded-full bg-accent hover:bg-indigo-700 disabled:opacity-45 text-white flex items-center justify-center shrink-0 transition shadow-sm"
@@ -1102,7 +1163,7 @@
                   </button>
                 </div>
               </form>
-              <div class="max-w-[780px] mx-auto text-center text-[11px] text-muted mt-2">
+              <div class="chat-measure mx-auto text-center text-[11px] text-muted mt-2">
                 verdict runs read-only DuckDB SQL &amp; deterministic SciPy checks · Enter to send, Shift+Enter for newline
               </div>
             </div>
@@ -2497,6 +2558,7 @@
         liveThreadId: "web_" + Math.random().toString(16).slice(2, 10),
         followups: [], // live mode extra turns after initial answer
         pendingQuestion: null,
+        runningChats: {}, // threadId -> active background stream entry
         tables: [],
         evalReports: [],
         ablation: null,
@@ -2713,17 +2775,61 @@
         }
 
         // Render Recent live threads with 3-dot menu (Pin, Rename, Delete)
+        // Plus clickable running-chat rows for any brand-new chat still streaming in the background
         const html = [];
-        if (threadItems.length) {
+        const newRunningList = Object.values(state.runningChats || {}).filter(
+          (r) =>
+            !q &&
+            !threadItems.some((t) => (t.thread_id || t.id) === r.threadId)
+        );
+        if (threadItems.length || newRunningList.length) {
           html.push(`<div class="px-3 pt-2 pb-1 text-[11px] font-semibold text-gray-500">Recent</div>`);
+          const pendingRowsHtml = newRunningList
+            .map((r) => {
+              const active = state.view === "investigate" && !state.activeDemoId && state.liveThreadId === r.threadId ? "active" : "";
+              const labelHtml = r.title
+                ? `<span class="truncate">${esc(r.title)}</span>`
+                : `<span class="title-shimmer block"></span>`;
+              return `<div class="recent-row ${active}" data-row-thread="${esc(r.threadId)}" aria-busy="${r.title ? "false" : "true"}">
+                <button type="button" class="recent-open-btn" data-running-thread="${esc(r.threadId)}" title="${esc(r.question || r.title || "Running investigation...")}">
+                  ${labelHtml}
+                </button>
+                <span class="running-dot" title="Running in background"></span>
+              </div>`;
+            })
+            .join("");
+          let pendingInserted = false;
           for (const t of threadItems) {
+            if (newRunningList.length && !pendingInserted && !t.pinned) {
+              html.push(pendingRowsHtml);
+              pendingInserted = true;
+            }
             const tid = t.thread_id || t.id;
+            const isRunningHere = Boolean(state.runningChats && state.runningChats[tid]);
             const active = state.view === "investigate" && !state.activeDemoId && state.liveThreadId === tid ? "active" : "";
             const menuOpen = state.openMenuThreadId === tid ? "menu-open" : "";
             const isRenaming = state.renamingThreadId === tid;
             const pinBadge = t.pinned
               ? `<svg class="recent-pin-icon" title="Pinned" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6z"/><path d="M12 13v7"/></svg>`
               : "";
+            const rightControls = isRunningHere
+              ? `<span class="running-dot" title="Running in background"></span>`
+              : `${pinBadge}
+                  <button
+                    type="button"
+                    class="recent-dots-btn"
+                    data-dots="${esc(tid)}"
+                    title="Chat options"
+                    aria-label="Chat options"
+                    aria-haspopup="menu"
+                    aria-expanded="${state.openMenuThreadId === tid ? "true" : "false"}"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="5.5" r="1.75" />
+                      <circle cx="12" cy="12" r="1.75" />
+                      <circle cx="12" cy="18.5" r="1.75" />
+                    </svg>
+                  </button>`;
             if (isRenaming) {
               html.push(
                 `<div class="recent-row active px-2 py-1" data-row-thread="${esc(tid)}">
@@ -2743,28 +2849,23 @@
                   <button type="button" class="recent-open-btn" data-thread="${esc(tid)}" title="${esc(t.question || tid)}">
                     <span class="truncate">${esc(t.title || tid)}</span>
                   </button>
-                  ${pinBadge}
-                  <button
-                    type="button"
-                    class="recent-dots-btn"
-                    data-dots="${esc(tid)}"
-                    title="Chat options"
-                    aria-label="Chat options"
-                    aria-haspopup="menu"
-                    aria-expanded="${state.openMenuThreadId === tid ? "true" : "false"}"
-                  >
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                      <circle cx="12" cy="5.5" r="1.75" />
-                      <circle cx="12" cy="12" r="1.75" />
-                      <circle cx="12" cy="18.5" r="1.75" />
-                    </svg>
-                  </button>
+                  ${rightControls}
                 </div>`
               );
             }
           }
+          if (newRunningList.length && !pendingInserted) {
+            html.push(pendingRowsHtml);
+          }
         }
         container.innerHTML = html.join("") || (q ? `<div class="px-3 py-2 text-[11.5px] text-gray-400">No matching chats</div>` : "");
+
+        container.querySelectorAll("[data-running-thread]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            closeChatCtxMenu();
+            openRunningChat(btn.dataset.runningThread);
+          });
+        });
 
         container.querySelectorAll("[data-thread]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -2940,11 +3041,16 @@
       }
 
       async function loadSavedThread(threadId) {
+        if (state.runningChats && state.runningChats[threadId]) {
+          openRunningChat(threadId);
+          return;
+        }
         state.liveThreadId = threadId;
         state.activeDemoId = null;
         state.pendingQuestion = null;
         setMode("live");
         switchView("investigate");
+        syncComposerForActiveChat();
 
         try {
           const res = await fetch(`/api/threads/${encodeURIComponent(threadId)}`);
@@ -3289,7 +3395,12 @@
               ${avatar}
               <div class="flex-1 min-w-0 rounded-2xl rounded-tl-sm border border-line bg-canvas px-5 py-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
                 ${buildInlineTraceBar({ tool_log: [], hypotheses: [], assumptions: [], critic_rounds: 0, enable_critic: true }, { open: true })}
-                <div class="live-status text-xs text-muted font-mono mb-2">Starting investigation...</div>
+                <div class="live-status-row flex items-center justify-between gap-2 mb-2">
+                  <span class="live-status text-xs text-muted font-mono">Starting investigation...</span>
+                  <button type="button" class="live-cancel-btn text-[11px] font-medium px-2.5 py-1 rounded-full border border-line bg-sidebar hover:border-rose-300 hover:text-rose-600 text-muted transition shrink-0">
+                    Stop
+                  </button>
+                </div>
                 <div class="inline-charts"></div>
                 <div class="answer-prose"></div>
               </div>
@@ -3369,6 +3480,7 @@
         if (!res.ok) return;
         const trace = await res.json();
         renderTraceInCenter(trace);
+        syncComposerForActiveChat();
         renderLibrary(document.getElementById("library-search").value);
         switchView("investigate");
       }
@@ -3510,6 +3622,59 @@
         state.pendingByokQuestion = null;
       }
 
+      function isViewingThread(tid) {
+        return state.view === "investigate" && !state.activeDemoId && state.liveThreadId === tid;
+      }
+
+      function syncComposerForActiveChat() {
+        const stopBtn = document.getElementById("followup-stop");
+        const sendBtn = document.getElementById("followup-send");
+        if (!stopBtn || !sendBtn) return;
+        const activeRun =
+          !state.activeDemoId && state.runningChats && state.runningChats[state.liveThreadId];
+        stopBtn.classList.toggle("hidden", !activeRun);
+        sendBtn.classList.toggle("hidden", Boolean(activeRun));
+        sendBtn.disabled = false;
+      }
+
+      function openRunningChat(tid) {
+        const run = state.runningChats && state.runningChats[tid];
+        if (!run) return;
+        state.liveThreadId = tid;
+        state.activeDemoId = null;
+        state.pendingQuestion = null;
+        setMode("live");
+        switchView("investigate");
+        hideInvEmptyState();
+        const turns = document.getElementById("inv-turns");
+        turns.innerHTML = "";
+        for (const node of run.priorNodes || []) {
+          turns.appendChild(node);
+        }
+        turns.appendChild(run.el);
+        setBreadcrumb("Investigate", run.title || "Live Session");
+        clearRightOverview();
+        syncComposerForActiveChat();
+        renderLibrary(document.getElementById("library-search").value);
+        const scroller = document.getElementById("investigate-scroll");
+        scroller.scrollTop = scroller.scrollHeight;
+        requestAnimationFrame(updateScrollBottomBtn);
+      }
+
+      function cancelRunningChat(tid) {
+        const run = state.runningChats && state.runningChats[tid];
+        if (!run) return;
+        run.aborted = true;
+        try { run.abortController.abort(); } catch {}
+        delete state.runningChats[tid];
+        const statusRow = run.el.querySelector(".live-status-row");
+        if (statusRow) {
+          statusRow.innerHTML = `<span class="text-xs font-mono text-amber-800">Investigation stopped. Partial trace preserved above.</span>`;
+        }
+        syncComposerForActiveChat();
+        renderLibrary(document.getElementById("library-search").value);
+      }
+
       async function handleFollowupSubmit(e) {
         e.preventDefault();
         const input = document.getElementById("followup-input");
@@ -3518,7 +3683,8 @@
           setMode("live");
           if (!text) return;
         }
-        if (!text || state.isBusy) return;
+        const tid = state.liveThreadId;
+        if (!text || (state.runningChats && state.runningChats[tid])) return;
         if (!hasAvailableLiveKey()) {
           openByokRequired(text);
           return;
@@ -3527,11 +3693,10 @@
         input.style.height = "24px";
         document.getElementById("followup-form").classList.add("rounded-full");
         document.getElementById("followup-form").classList.remove("rounded-[26px]");
-        state.isBusy = true;
-        document.getElementById("followup-send").disabled = true;
 
         hideInvEmptyState();
         const turns = document.getElementById("inv-turns");
+        const priorNodes = Array.from(turns.childNodes);
         const liveEl = createTurnElement(text, null, { liveStreaming: true });
         turns.appendChild(liveEl);
         const scroller = document.getElementById("investigate-scroll");
@@ -3543,7 +3708,9 @@
         const traceHyps = liveEl.querySelector(".trace-hyps");
         const traceSteps = liveEl.querySelector(".trace-steps");
         const traceVerdict = liveEl.querySelector(".trace-verdict");
+        const statusRowEl = liveEl.querySelector(".live-status-row");
         const statusEl = liveEl.querySelector(".live-status");
+        const cancelBtn = liveEl.querySelector(".live-cancel-btn");
         const chartsEl = liveEl.querySelector(".inline-charts");
         const answerEl = liveEl.querySelector(".answer-prose");
 
@@ -3558,15 +3725,37 @@
         const enableCritic = document.getElementById("toggle-critic").checked;
         if (!enableCritic) traceCriticLabel.textContent = "Critic OFF";
 
+        const existingItem = (state.threadItems || []).find(
+          (t) => (t.thread_id || t.id) === tid
+        );
+        const abortController = new AbortController();
+        const run = {
+          threadId: tid,
+          isNew: !existingItem,
+          title: existingItem ? existingItem.title : null,
+          question: text,
+          el: liveEl,
+          priorNodes,
+          abortController,
+          aborted: false,
+        };
+        state.runningChats[tid] = run;
+        if (cancelBtn) {
+          cancelBtn.addEventListener("click", () => cancelRunningChat(tid));
+        }
+        syncComposerForActiveChat();
+        renderLibrary(document.getElementById("library-search").value);
+
         let liveToolCount = 0;
 
         try {
           const res = await fetch("/api/investigate/stream", {
             method: "POST",
             headers: buildLiveHeaders(),
+            signal: abortController.signal,
             body: JSON.stringify({
               question: effectiveQuestion,
-              thread_id: state.liveThreadId,
+              thread_id: tid,
               enable_critic: enableCritic,
               auto_clarify: autoClarify,
               max_steps: 10,
@@ -3575,7 +3764,7 @@
           if (!res.ok) {
             let detail = `HTTP ${res.status}`;
             try { detail = (await res.json()).detail || detail; } catch {}
-            statusEl.remove();
+            statusRowEl?.remove();
             if (res.status === 401) {
               answerEl.innerHTML = `<div class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 space-y-2">
                 <div>${esc(detail)}</div>
@@ -3589,7 +3778,7 @@
                 setMode("replay");
                 if (state.demos.length) loadDemoTrace(state.demos[0].id);
               });
-              openByokRequired(effectiveQuestion);
+              if (isViewingThread(tid)) openByokRequired(effectiveQuestion);
             } else {
               answerEl.innerHTML = `<div class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800">${esc(detail)}</div>`;
             }
@@ -3602,19 +3791,26 @@
 
           while (true) {
             const { value, done } = await reader.read();
-            if (done) break;
+            if (done || run.aborted) break;
             buffer += decoder.decode(value, { stream: true });
             const frames = buffer.split("\n\n");
             buffer = frames.pop() || "";
 
             for (const frame of frames) {
+              if (run.aborted) break;
               const line = frame.split("\n").find((l) => l.startsWith("data: "));
               if (!line) continue;
               let evt;
               try { evt = JSON.parse(line.slice(6)); } catch { continue; }
 
-              if (evt.type === "node") {
-                statusEl.textContent = `Running ${evt.node}...`;
+              if (evt.type === "title") {
+                if (evt.title && run.isNew) {
+                  run.title = evt.title;
+                  renderLibrary(document.getElementById("library-search").value);
+                  if (isViewingThread(tid)) setBreadcrumb("Investigate", evt.title);
+                }
+              } else if (evt.type === "node") {
+                if (statusEl) statusEl.textContent = `Running ${evt.node}...`;
                 if ((evt.hypotheses || []).length || (evt.assumptions || []).length) {
                   traceHyps.innerHTML = `
                     <div class="rounded-lg border border-line bg-canvas p-3 text-[11.5px] space-y-1.5">
@@ -3641,38 +3837,50 @@
                     </div>
                   `;
                 }
-                scroller.scrollTop = scroller.scrollHeight;
+                if (isViewingThread(tid)) scroller.scrollTop = scroller.scrollHeight;
               } else if (evt.type === "error") {
-                statusEl.remove();
+                statusRowEl?.remove();
                 answerEl.innerHTML = `<div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700">Stream error: ${esc(evt.error)}</div>`;
               } else if (evt.type === "done") {
                 const trace = evt.result;
-                statusEl.remove();
+                statusRowEl?.remove();
                 if (!autoClarify && trace.needs_clarification) {
-                  state.pendingQuestion = text;
-                  liveEl.replaceWith(createTurnElement(text, trace, { clarificationOnly: true }));
+                  if (isViewingThread(tid)) state.pendingQuestion = text;
+                  const clarifiedEl = createTurnElement(text, trace, { clarificationOnly: true });
+                  run.el = clarifiedEl;
+                  if (isViewingThread(tid)) liveEl.replaceWith(clarifiedEl);
+                  delete state.runningChats[tid];
                 } else {
                   traceDetails.removeAttribute("open");
                   traceLabel.textContent = `View trace (${(trace.tool_log || []).length} step${(trace.tool_log || []).length === 1 ? "" : "s"})`;
                   traceCriticLabel.textContent = criticSummaryText(trace);
                   chartsEl.innerHTML = buildInlineChartsHtml(trace);
                   renderMarkdownTo(answerEl, trace.final_memo || "");
-                  renderRightOverview(trace);
-                  state.activeTrace = trace;
-                  state.activeDemoId = null;
-                  setBreadcrumb("Investigate", trace.title || "Live Session");
+                  delete state.runningChats[tid];
+                  if (isViewingThread(tid)) {
+                    renderRightOverview(trace);
+                    state.activeTrace = trace;
+                    state.activeDemoId = null;
+                    setBreadcrumb("Investigate", trace.title || "Live Session");
+                  }
                   await refreshThreads();
                 }
-                scroller.scrollTop = scroller.scrollHeight;
+                if (isViewingThread(tid)) scroller.scrollTop = scroller.scrollHeight;
               }
             }
           }
         } catch (err) {
-          statusEl?.remove();
+          if (err && err.name === "AbortError" || run.aborted) {
+            return;
+          }
+          statusRowEl?.remove();
           answerEl.innerHTML = `<div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700">Error: ${esc(err.message)}</div>`;
         } finally {
-          document.getElementById("followup-send").disabled = false;
-          state.isBusy = false;
+          if (state.runningChats && state.runningChats[tid] === run) {
+            delete state.runningChats[tid];
+          }
+          syncComposerForActiveChat();
+          renderLibrary(document.getElementById("library-search").value);
         }
       }
 
@@ -4039,6 +4247,7 @@
         const closeIcon = document.getElementById("icon-overview-close");
         const openIcon = document.getElementById("icon-overview-open");
         const isClosed = panel.classList.toggle("hidden");
+        document.getElementById("view-investigate").classList.toggle("overview-collapsed", isClosed);
 
         closeIcon.classList.toggle("hidden", isClosed);
         openIcon.classList.toggle("hidden", !isClosed);
@@ -4067,10 +4276,14 @@
           "Start a new investigation",
           "Ask anything about Olist orders, late deliveries, review scores, app events, or the 5 A/B experiments below."
         );
+        syncComposerForActiveChat();
         renderLibrary();
         document.getElementById("followup-input").focus();
       };
       document.getElementById("btn-new-investigation").addEventListener("click", startNewLive);
+      document.getElementById("followup-stop").addEventListener("click", () => {
+        cancelRunningChat(state.liveThreadId);
+      });
       const followupForm = document.getElementById("followup-form");
       followupForm.addEventListener("submit", handleFollowupSubmit);
       const followupInput = document.getElementById("followup-input");

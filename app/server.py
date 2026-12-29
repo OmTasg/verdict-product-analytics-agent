@@ -11,6 +11,7 @@ import os
 import re
 import sqlite3
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -33,6 +34,7 @@ from analytics_agent.agent.session_store import (
     save_turn,
     set_thread_pinned,
 )
+from analytics_agent.llm import get_chat_model
 from analytics_agent.tools import DEFAULT_DB_PATH, DEFAULT_METRICS_PATH, run_sql
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -67,70 +69,226 @@ DEMO_TITLES: dict[str, str] = {
 _SHORT_TITLE_STOPWORDS: frozenset[str] = frozenset(
     {
         "a", "an", "the", "our", "my", "we", "me", "us", "you", "your",
-        "is", "are", "was", "were", "be", "been", "do", "does", "did",
+        "is", "are", "was", "were", "be", "been", "being", "do", "does", "did",
         "should", "can", "could", "would", "will", "about", "what", "which",
         "why", "how", "who", "when", "where", "most", "for", "of", "in",
         "on", "to", "at", "by", "from", "with", "and", "or", "that", "this",
-        "olist", "store", "tell", "give", "show", "check", "analyze",
-        "evaluate", "investigate", "accounts", "tested", "pressing", "present",
-        "important", "new", "focus", "drive", "placed", "more", "than", "very",
-        "launch", "ship", "recommend", "please", "find", "explain", "saw",
+        "into", "over", "under", "all", "any", "some", "there", "overall",
+        "out", "only", "also", "across", "among", "during", "while", "specifically",
+        "olist", "store", "tell", "give", "show", "check", "analyze", "analysis",
+        "evaluate", "investigate", "accounts", "accounting", "tested", "pressing",
+        "present", "important", "new", "focus", "drive", "driven", "placed",
+        "more", "than", "very", "launch", "ship", "recommend", "please", "find",
+        "explain", "saw", "indicates", "reveals", "shows", "product", "analytics",
+        "platform", "data", "result", "results", "single", "issue", "issues",
+        "address", "region", "main", "key", "tl", "dr", "tldr", "user",
+        "clarification", "classic", "global", "aggregate", "prevent",
+        "contrary", "initial", "hypothesis", "actually", "however",
+        "suffers", "severe", "because", "massive", "between",
+        "brazil", "brazilian", "highest", "lowest", "states",
     }
 )
 
 
-def _short_title(question: str, max_chars: int = 26) -> str:
-    """Produce a punchy 2-4 word Title Case label (max 26 chars)."""
-    first_line = (question or "").strip().splitlines()[0] if (question or "").strip() else ""
-    low = first_line.lower()
+def _strip_markdown(text: str) -> str:
+    cleaned = re.sub(r"```.*?```", " ", text, flags=re.S)
+    cleaned = re.sub(r"^#+\s*(TL;DR|Executive Summary)?", " ", cleaned, flags=re.I | re.M)
+    cleaned = re.sub(r"[`*_~>|#\[\]()]+", " ", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
 
-    # Smart crisp labels for well-known scenarios & common phrasing
-    if "exp_checkout_srm" in low:
-        return "Checkout SRM Check"
-    if "exp_novelty_decay" in low:
-        return "Novelty Decay"
-    if "exp_simpsons_paradox" in low:
-        return "Simpson's Paradox"
-    if "exp_guardrail_regression" in low:
-        return "Guardrail Regression"
-    if "exp_null_result" in low:
-        return "Null Result Test"
-    if "4.2.0" in low or ("ios" in low and "checkout" in low):
-        return "iOS 4.2.0 Bug"
-    if "time of day" in low and "cancel" in low:
-        return "Canceled Orders by Time"
-    if "late" in low and "state" in low:
-        return "Late Delivery States"
-    if "repeat" in low and ("buyer" in low or "customer" in low):
-        return "Repeat Buyer Rate"
-    if "aov" in low or "delivered revenue" in low:
-        return "Delivered Revenue & AOV"
-    if "may 2018" in low and "ticket" in low:
-        return "May 2018 Ticket Spike"
-    if "promo_scraper" in low or "bot" in low or "mid-june" in low:
-        return "Bot Traffic Spike"
-    if "unhappy" in low:
-        return "Unhappy Customers"
 
-    cleaned = re.sub(r"[?!.,:;\"'~()]+", " ", first_line)
+def _short_title(question: str, memo_summary: str = "", max_chars: int = 28) -> str:
+    """Produce a concise, typo-resistant 2-4 word Title Case label from memo + question."""
+    memo_clean = _strip_markdown(memo_summary or "")
+    q_clean = re.sub(r"\bUser clarification:\s*", " ", (question or ""), flags=re.I)
+    memo_low = memo_clean.lower()
+    combined_low = f"{memo_low} {q_clean.lower()}"
+
+    # Smart crisp labels matched against clean memo prose first (resistant to user typos)
+    topic_rules: tuple[tuple[bool, str], ...] = (
+        (
+            "exp_checkout_srm" in combined_low or "sample ratio mismatch" in memo_low,
+            "Checkout SRM Check",
+        ),
+        (
+            "exp_novelty_decay" in combined_low or "novelty effect" in memo_low,
+            "Novelty Decay",
+        ),
+        (
+            "exp_simpsons_paradox" in combined_low or "simpson's paradox" in memo_low,
+            "Simpson's Paradox",
+        ),
+        ("exp_guardrail_regression" in combined_low, "Guardrail Regression"),
+        ("exp_null_result" in combined_low, "Null Result Test"),
+        ("4.2.0" in combined_low and "ios" in combined_low, "iOS 4.2.0 Bug"),
+        (
+            "canceled order" in memo_low
+            or ("time of day" in combined_low and "cancel" in combined_low),
+            "Canceled Orders by Time",
+        ),
+        (
+            "repeat-buyer" in memo_low
+            or "repeat buyer" in memo_low
+            or ("repeat" in combined_low and "customer" in combined_low),
+            "Repeat Buyer Rate",
+        ),
+        (
+            "delivery delay" in memo_low and "brazil" in combined_low,
+            "Brazil Delivery Delays",
+        ),
+        (
+            "late delivery rate" in memo_low
+            or ("on-time delivery" in memo_low and "issue" in memo_low),
+            "Late Delivery Drivers",
+        ),
+        (
+            "late" in combined_low and "state" in combined_low and "pareto" in combined_low,
+            "Late Delivery States",
+        ),
+        (
+            "order volume and revenue" in memo_low and "state" in memo_low,
+            "Top Order States",
+        ),
+        (
+            "delivered revenue" in combined_low
+            or ("aov" in combined_low and "delivered" in memo_low),
+            "Delivered Revenue & AOV",
+        ),
+        ("may 2018" in combined_low and "ticket" in combined_low, "May 2018 Ticket Spike"),
+        (
+            "promo_scraper" in combined_low or ("bot" in combined_low and "session" in memo_low),
+            "Bot Traffic Spike",
+        ),
+        (
+            "delivery time" in memo_low or "avg_delivery_days" in memo_low,
+            "Delivery Time Analysis",
+        ),
+        ("unhappy" in combined_low, "Unhappy Customers"),
+    )
+    for matched, label in topic_rules:
+        if matched:
+            return label
+
+    # Prefer the clean assistant memo summary over raw typo-prone user input
+    source = memo_clean[:240] if len(memo_clean) >= 24 else q_clean.strip()
+    source = re.sub(
+        r"^(an analysis of|product analytics|the|a|based on|looking at|summary of)\s+",
+        "",
+        source,
+        flags=re.I,
+    )
+    cleaned = re.sub(r"[?!.,:;\"'~()\-–—/%$]+", " ", source)
     tokens = [
-        w for w in cleaned.split()
-        if w and w.lower() not in _SHORT_TITLE_STOPWORDS and not re.match(r"^\d+%$", w)
+        w
+        for w in cleaned.split()
+        if w
+        and len(w) > 2
+        and w.lower() not in _SHORT_TITLE_STOPWORDS
+        and not re.match(r"^\d+([.,]\d+)?%?$", w)
     ]
     if not tokens:
-        return make_trace_title(question, max_chars=max_chars)
+        return make_trace_title(q_clean or question, max_chars=max_chars)
 
     words = tokens[:4]
     formatted: list[str] = []
     for w in words:
-        if "_" in w or any(ch.isdigit() for ch in w) or w.isupper():
+        if "_" in w or any(ch.isdigit() for ch in w) or (w.isupper() and len(w) <= 4):
             formatted.append(w)
         else:
-            formatted.append(w[:1].upper() + w[1:])
+            formatted.append(w[:1].upper() + w[1:].lower())
     title = " ".join(formatted)
     if len(title) > max_chars:
         trimmed = title[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;-")
         title = f"{trimmed or title[: max_chars - 1]}…"
+    return title
+
+
+def _extract_llm_text(content: Any) -> str:
+    """Extract plain text from string or multimodal list-of-blocks LLM responses."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict):
+                text = block.get("text")
+                if isinstance(text, str):
+                    parts.append(text)
+        return " ".join(parts)
+    if isinstance(content, dict) and isinstance(content.get("text"), str):
+        return content["text"]
+    return ""
+
+
+def _clean_llm_title(raw: str, max_chars: int = 42) -> str:
+    if not raw or "'type':" in raw or '"type":' in raw or raw.lstrip().startswith(("[{", "{")):
+        return ""
+    text = re.sub(r"[`*_#\n\r]+", " ", raw)
+    text = re.sub(r"\s+", " ", text).strip(" \"'.,:;-–—")
+    if not text:
+        return ""
+    if len(text) > max_chars:
+        trimmed = text[: max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;-")
+        text = trimmed or text[: max_chars - 1]
+    return text
+
+
+def _generate_chat_title(
+    question: str,
+    final_memo: str = "",
+    api_key: str | None = None,
+) -> str:
+    """Generate a short, typo-free descriptive title via Gemini, with deterministic fallback."""
+    fallback = _short_title(question, final_memo)
+    if not api_key or (not question.strip() and not final_memo.strip()):
+        return fallback
+    try:
+        model = get_chat_model(api_key=api_key)
+        memo_section = (
+            f"\n\nExecutive summary: {final_memo.strip()[:500]}"
+            if final_memo.strip()
+            else ""
+        )
+        prompt = (
+            "Write a crisp, descriptive 3 to 5 word Title Case chat title for this analytics "
+            "question. Highlight the core metric or problem AND the segment, experiment, or "
+            "region so someone scanning a sidebar instantly understands the topic. Fix ALL "
+            "user typos and ignore filler like 'hh' or 'User clarification:'. Avoid vague "
+            "fragments like 'Brazil Customer' or 'Data Analysis'. Return ONLY the title text, "
+            "no quotes, no trailing period, max 38 characters.\n\n"
+            "Examples:\n"
+            "- 'wut is teh mst important issue causign dcustomer dissatisfaction in sp brazil' "
+            "-> SP Dissatisfaction Drivers\n"
+            "- 'overall cvr up in exp_simpsons_paradox should we launch' "
+            "-> Simpson's Paradox Launch Risk\n"
+            "- 'what time of day accounts for most canceled orders' "
+            "-> Canceled Orders by Time\n\n"
+            f"User question: {question.strip()[:280]}{memo_section}"
+        )
+        resp = model.invoke(prompt)
+        raw_text = _extract_llm_text(getattr(resp, "content", resp))
+        cleaned = _clean_llm_title(raw_text, max_chars=42)
+        return cleaned or fallback
+    except Exception:  # noqa: BLE001 - title generation must never fail an investigation
+        return fallback
+
+
+def _persist_auto_title(
+    thread_id: str | None,
+    question: str,
+    final_memo: str,
+    api_key: str | None,
+) -> str:
+    """Return a clean title and save it on the thread unless the user already renamed it."""
+    if thread_id:
+        meta = get_thread_meta(thread_id, db_path=DEFAULT_SESSIONS_DB)
+        if meta.get("custom_title"):
+            return str(meta["custom_title"])
+    title = _generate_chat_title(question, final_memo, api_key=api_key)
+    if thread_id and title:
+        rename_thread(thread_id, title, db_path=DEFAULT_SESSIONS_DB)
     return title
 
 app = FastAPI(title="verdict API", version="0.3.0")
@@ -218,7 +376,11 @@ def _chart_urls(data: dict[str, Any]) -> list[str]:
 
 def _with_charts(data: dict[str, Any]) -> dict[str, Any]:
     """Attach derived chart URLs and ensure a short human-readable title is present."""
-    title = _short_title(str(data.get("question") or ""))
+    existing_title = str(data.get("title") or "").strip()
+    title = existing_title or _short_title(
+        str(data.get("question") or ""),
+        str(data.get("final_memo") or ""),
+    )
     return {**data, "title": title, "charts": _chart_urls(data)}
 
 
@@ -259,6 +421,7 @@ def _thread_items(db_path: Path = DEFAULT_SESSIONS_DB) -> list[dict[str, Any]]:
                 SELECT
                     t.thread_id,
                     first_row.question,
+                    first_row.memo_summary,
                     t.turn_count,
                     last_row.created_at,
                     m.custom_title,
@@ -288,13 +451,13 @@ def _thread_items(db_path: Path = DEFAULT_SESSIONS_DB) -> list[dict[str, Any]]:
             "title": (
                 str(custom_title).strip()
                 if custom_title and str(custom_title).strip()
-                else _short_title(str(q))
+                else _short_title(str(q), str(memo_summary or ""))
             ),
             "pinned": bool(pinned),
             "turn_count": int(turn_count),
             "updated_at": str(updated_at),
         }
-        for tid, q, turn_count, updated_at, custom_title, pinned in rows
+        for tid, q, memo_summary, turn_count, updated_at, custom_title, pinned in rows
     ]
 
 
@@ -627,7 +790,7 @@ def get_thread(thread_id: str) -> dict[str, Any]:
         )
 
     meta = get_thread_meta(thread_id, db_path=DEFAULT_SESSIONS_DB)
-    display_title = meta["custom_title"] or _short_title(str(rows[0][1]))
+    display_title = meta["custom_title"] or _short_title(str(rows[0][1]), str(rows[0][2] or ""))
     return {
         "thread_id": thread_id,
         "title": display_title,
@@ -656,9 +819,17 @@ def update_thread(thread_id: str, payload: ThreadUpdateRequest) -> dict[str, Any
         set_thread_pinned(thread_id, payload.pinned, db_path=DEFAULT_SESSIONS_DB)
 
     meta = get_thread_meta(thread_id, db_path=DEFAULT_SESSIONS_DB)
+    first_memo = ""
+    with sqlite3.connect(str(DEFAULT_SESSIONS_DB)) as con:
+        memo_row = con.execute(
+            "SELECT memo_summary FROM session_turns WHERE thread_id = ? ORDER BY id ASC LIMIT 1",
+            (thread_id,),
+        ).fetchone()
+        if memo_row:
+            first_memo = str(memo_row[0] or "")
     return {
         "thread_id": thread_id,
-        "title": meta["custom_title"] or _short_title(str(row[0])),
+        "title": meta["custom_title"] or _short_title(str(row[0]), first_memo),
         "pinned": bool(meta["pinned"]),
     }
 
@@ -728,6 +899,13 @@ def investigate(
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=_redact_key(str(exc), api_key)) from None
+    if not result.get("needs_clarification"):
+        result["title"] = _persist_auto_title(
+            result.get("thread_id"),
+            str(result.get("question") or ""),
+            str(result.get("final_memo") or ""),
+            api_key=api_key,
+        )
     return _with_charts(result)
 
 
@@ -748,56 +926,104 @@ def investigate_stream(
                 if thread_id
                 else ""
             )
-            graph = build_graph(
-                enable_critic=payload.enable_critic,
-                auto_clarify=payload.auto_clarify,
-                api_key=api_key,
+            existing_custom_title = (
+                get_thread_meta(thread_id, db_path=DEFAULT_SESSIONS_DB).get("custom_title")
+                if thread_id
+                else None
             )
-            state: dict[str, Any] = {
-                "question": question,
-                "thread_id": thread_id,
-                "prior_context": prior_context,
-                "assumptions": [],
-                "clarifying_question": "",
-                "needs_clarification": False,
-                "hypotheses": [],
-                "messages": [],
-                "tool_log": [],
-                "chart_paths": [],
-                "step_count": 0,
-                "max_steps": payload.max_steps,
-                "critic_verdict": {},
-                "critic_rounds": 0,
-                "max_critic_rounds": 2,
-                "grounding_report": {},
-                "final_memo": "",
-            }
-            seen_tools = 0
+            should_auto_title = bool(not existing_custom_title and not prior_context)
+            early_title: str | None = None
+            title_emitted = False
 
-            for chunk in graph.stream(state, stream_mode="updates"):
-                for node_name, update in chunk.items():
-                    if isinstance(update, dict):
-                        for key, value in update.items():
-                            if key != "messages":
-                                state[key] = value
-                    tool_log = state.get("tool_log") or []
-                    new_tools = tool_log[seen_tools:]
-                    seen_tools = len(tool_log)
+            with ThreadPoolExecutor(max_workers=1) as title_pool:
+                title_future = (
+                    title_pool.submit(_generate_chat_title, question, "", api_key)
+                    if should_auto_title
+                    else None
+                )
 
-                    yield _sse_event(
-                        {
-                            "type": "node",
-                            "node": node_name,
-                            "step_count": int(state.get("step_count") or 0),
-                            "new_tools": new_tools,
-                            "hypotheses": state.get("hypotheses") or [],
-                            "critic_verdict": state.get("critic_verdict") or {},
-                            "assumptions": state.get("assumptions") or [],
-                        }
-                    )
+                graph = build_graph(
+                    enable_critic=payload.enable_critic,
+                    auto_clarify=payload.auto_clarify,
+                    api_key=api_key,
+                )
+                state: dict[str, Any] = {
+                    "question": question,
+                    "thread_id": thread_id,
+                    "prior_context": prior_context,
+                    "assumptions": [],
+                    "clarifying_question": "",
+                    "needs_clarification": False,
+                    "hypotheses": [],
+                    "messages": [],
+                    "tool_log": [],
+                    "chart_paths": [],
+                    "step_count": 0,
+                    "max_steps": payload.max_steps,
+                    "critic_verdict": {},
+                    "critic_rounds": 0,
+                    "max_critic_rounds": 2,
+                    "grounding_report": {},
+                    "final_memo": "",
+                }
+                seen_tools = 0
 
-            needs_clarification = bool(state.get("needs_clarification", False))
-            stopped_for_clarification = (not payload.auto_clarify) and needs_clarification
+                for chunk in graph.stream(state, stream_mode="updates"):
+                    for node_name, update in chunk.items():
+                        if isinstance(update, dict):
+                            for key, value in update.items():
+                                if key != "messages":
+                                    state[key] = value
+                        tool_log = state.get("tool_log") or []
+                        new_tools = tool_log[seen_tools:]
+                        seen_tools = len(tool_log)
+
+                        yield _sse_event(
+                            {
+                                "type": "node",
+                                "node": node_name,
+                                "step_count": int(state.get("step_count") or 0),
+                                "new_tools": new_tools,
+                                "hypotheses": state.get("hypotheses") or [],
+                                "critic_verdict": state.get("critic_verdict") or {},
+                                "assumptions": state.get("assumptions") or [],
+                            }
+                        )
+
+                        # Emit the generated title ASAP while investigation is still running
+                        is_clarify_stop = (
+                            not payload.auto_clarify and bool(state.get("needs_clarification"))
+                        )
+                        if (
+                            title_future is not None
+                            and not title_emitted
+                            and not is_clarify_stop
+                            and title_future.done()
+                        ):
+                            try:
+                                early_title = title_future.result(timeout=0.0)
+                            except Exception:  # noqa: BLE001
+                                early_title = None
+                            if early_title:
+                                title_emitted = True
+                                yield _sse_event({"type": "title", "title": early_title})
+
+                needs_clarification = bool(state.get("needs_clarification", False))
+                stopped_for_clarification = (not payload.auto_clarify) and needs_clarification
+
+                if (
+                    title_future is not None
+                    and not title_emitted
+                    and not stopped_for_clarification
+                ):
+                    try:
+                        early_title = title_future.result(timeout=2.5)
+                    except Exception:  # noqa: BLE001
+                        early_title = None
+                    if early_title:
+                        title_emitted = True
+                        yield _sse_event({"type": "title", "title": early_title})
+
             if thread_id and not stopped_for_clarification:
                 save_turn(
                     thread_id=thread_id,
@@ -807,10 +1033,26 @@ def investigate_stream(
                     db_path=DEFAULT_SESSIONS_DB,
                 )
 
+            if existing_custom_title:
+                smart_title = str(existing_custom_title)
+            elif stopped_for_clarification:
+                smart_title = make_trace_title(question)
+            elif early_title:
+                smart_title = early_title
+                if thread_id:
+                    rename_thread(thread_id, smart_title, db_path=DEFAULT_SESSIONS_DB)
+            else:
+                smart_title = _persist_auto_title(
+                    thread_id,
+                    question,
+                    str(state.get("final_memo") or ""),
+                    api_key=api_key,
+                )
+
             result: dict[str, Any] = {
                 "timestamp": datetime.now(UTC).isoformat(),
                 "thread_id": thread_id,
-                "title": make_trace_title(question),
+                "title": smart_title,
                 "question": question,
                 "assumptions": state.get("assumptions", []),
                 "needs_clarification": needs_clarification,
