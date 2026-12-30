@@ -381,7 +381,14 @@ def _with_charts(data: dict[str, Any]) -> dict[str, Any]:
         str(data.get("question") or ""),
         str(data.get("final_memo") or ""),
     )
-    return {**data, "title": title, "charts": _chart_urls(data)}
+    enriched: dict[str, Any] = {**data, "title": title, "charts": _chart_urls(data)}
+    raw_turns = data.get("turns")
+    if isinstance(raw_turns, list):
+        enriched["turns"] = [
+            {**t, "charts": _chart_urls(t)} if isinstance(t, dict) else t
+            for t in raw_turns
+        ]
+    return enriched
 
 
 def _sse_event(payload: dict[str, Any]) -> str:

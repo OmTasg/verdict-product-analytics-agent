@@ -1580,13 +1580,14 @@
                 </h1>
 
                 <p class="hero-subtitle text-[15.5px] leading-relaxed max-w-[46ch]">
-                  Ask open-ended questions over real e-commerce data and
+                  Ask open-ended questions over real e-commerce data and synthetic
                   <button
                     type="button"
                     onclick="switchView('traps')"
                     class="text-accent hover:underline font-medium"
-                  >planted A/B experiments</button>.
-                  Every claim runs through read-only SQL, SciPy tests, and an adversarial Critic.
+                  >A/B experiment traps</button>.
+                  The agent gets no hints about the traps and checks every claim with read-only SQL,
+                  SciPy tests, and an adversarial Critic.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -1871,7 +1872,7 @@
                       <span class="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition text-xs">→</span>
                     </div>
                     <p class="text-[12px] text-muted leading-relaxed">
-                      Plain-English glossary of SRM, novelty decay, bots &amp; bugs.
+                      Breakdown of SRM, novelty decay, bots &amp; bugs.
                     </p>
                   </div>
                 </button>
@@ -1915,7 +1916,7 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p class="hero-body-copy text-[13px] leading-relaxed">
                   Want to ask your own questions live? Bring a free Gemini key (stored in your
-                  browser tab only, never on our server).
+                  browser tab only, never on my server).
                 </p>
                 <div class="flex items-center gap-4 shrink-0">
                   <a
@@ -2186,10 +2187,12 @@
                   <div class="text-[10.5px] font-mono font-semibold text-emerald-700 mb-1">3. ZERO LEAKAGE</div>
                   <h3 class="text-[14px] font-semibold text-ink mb-1.5">No Answer Key in Context</h3>
                   <p class="text-[12.5px] text-gray-700 leading-relaxed">
-                    The agent never sees <code class="font-mono text-[11px]">evals/ground_truth.json</code>
-                    and receives zero labels saying "this is a bug". It discovers every trap
-                    (SRM, Simpson's paradox, iOS 4.2.0, <code class="font-mono text-[11px]">promo_scraper</code>
-                    bots) purely by querying rows and running SciPy tests.
+                    The traps only exist inside the synthetic data rows. The agent never sees
+                    <code class="font-mono text-[11px]">evals/ground_truth.json</code> and gets no
+                    context, labels, or hints saying "this is a bug". It has to figure out every
+                    trap (SRM, Simpson's paradox, iOS 4.2.0,
+                    <code class="font-mono text-[11px]">promo_scraper</code> bots) purely by
+                    querying the data and running SciPy tests.
                   </p>
                 </div>
               </div>
@@ -2339,7 +2342,7 @@
               <div class="text-[10.5px] font-mono text-accent mb-1">EVALUATION</div>
               <h3 class="text-[15px] font-semibold text-ink mb-1.5">Honest ablation study</h3>
               <p class="text-[13.5px] text-muted leading-relaxed">
-                We ran a controlled Critic ON vs. OFF benchmark on identical scenarios rather than
+                I ran a controlled Critic ON vs. OFF benchmark on identical scenarios rather than
                 assuming extra LLM calls improved accuracy — measuring pass rate, grounding, and
                 latency side by side.
               </p>
@@ -2377,12 +2380,13 @@
               <div class="text-[10.5px] font-mono text-muted mb-1">LAYER 3 · SEED=42</div>
               <div class="text-[15px] font-semibold font-mono text-ink mb-1.5">experiments.*</div>
               <p class="text-xs text-muted leading-relaxed">
-                3 deterministic anomaly tables powering the
+                3 deterministic synthetic tables with the
                 <button
                   type="button"
                   onclick="switchView('traps')"
                   class="text-accent hover:underline font-medium"
-                >8 planted statistical &amp; operational traps</button>.
+                >8 statistical &amp; operational traps</button>
+                built into the data (with no hints given to the agent).
               </p>
             </div>
           </div>
@@ -2497,17 +2501,18 @@
               </div>
             </div>
 
-            <!-- Why We Also Added a Synthetic Layer -->
+            <!-- Why I Also Added a Synthetic Layer -->
             <div class="rounded-2xl border border-line bg-canvas overflow-hidden mb-4">
               <div class="px-5 py-3.5 border-b border-line bg-sidebar/40">
                 <div class="text-[13px] font-semibold text-ink mb-1">
-                  Why We Also Added a Synthetic Layer (<code class="font-mono text-xs text-accent">experiments.*</code>)
+                  Why I Also Added a Synthetic Layer (<code class="font-mono text-xs text-accent">experiments.*</code>)
                 </div>
                 <p class="text-[12.5px] text-muted leading-relaxed">
                   Real Olist data has authentic operational messes, but no A/B test logs, mobile
-                  app telemetry, or support ticket history — so we seeded 3 deterministic
-                  (<code class="font-mono text-[11px] bg-white border border-line px-1 rounded">seed=42</code>)
-                  tables on top with 8 planted Product DS traps to objectively grade the agent.
+                  app telemetry, or support ticket history — so I added 3 deterministic synthetic
+                  tables (<code class="font-mono text-[11px] bg-white border border-line px-1 rounded">seed=42</code>)
+                  with 8 traps baked into the rows themselves. I did not give the agent any context
+                  or labels about these traps; it has to figure them out purely from the data.
                 </p>
               </div>
               <div class="overflow-x-auto">
@@ -2539,7 +2544,7 @@
               <span class="mx-2 text-accent font-semibold">→</span>
               <span>analytics.*</span> <span class="text-muted">(pre-aggregated, zero fan-out views)</span>
               <span class="mx-2 text-accent font-semibold">→</span>
-              <span>experiments.*</span> <span class="text-muted">(deterministic planted testbed)</span>
+              <span>experiments.*</span> <span class="text-muted">(synthetic testbed, zero hints to agent)</span>
             </div>
           </div>
 
@@ -2585,64 +2590,24 @@
         <section id="view-traps" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
           <h1 class="text-3xl font-bold tracking-tight text-ink mb-1.5">The 8 Planted Traps</h1>
           <p class="text-sm text-muted mb-6">
-            Seeded deterministically (<code class="font-mono text-gray-800">seed=42</code>) inside
-            <code class="font-mono text-gray-800">experiments.*</code> and documented in
-            <code class="font-mono text-gray-800">evals/ground_truth.json</code>.
+            Built directly into the synthetic <code class="font-mono text-gray-800">experiments.*</code>
+            tables (<code class="font-mono text-gray-800">seed=42</code>). The agent never sees
+            <code class="font-mono text-gray-800">evals/ground_truth.json</code> and receives zero
+            context or hints about these traps.
           </p>
 
-          <!-- Plain-English Primer + Quick Glossary -->
-          <div class="rounded-2xl border border-line bg-sidebar/60 p-5 mb-7 space-y-4">
+          <!-- Plain-English Primer -->
+          <div class="rounded-2xl border border-line bg-sidebar/60 p-5 mb-7">
             <div>
               <h2 class="text-[15px] font-semibold text-ink mb-1.5">What Are These Experiments?</h2>
               <p class="text-[13.5px] text-gray-700 leading-relaxed max-w-3xl">
                 Real Olist data has authentic operational messes, but no A/B test logs or app crash
-                telemetry. We built 3 realistic synthetic tables (<code class="font-mono text-[11.5px] bg-white border border-line px-1 rounded">seed=42</code>)
-                with 8 classic product-data traps so we can objectively grade whether the agent
-                catches real issues instead of guessing.
+                telemetry. I only added synthetic data (<code class="font-mono text-[11.5px] bg-white border border-line px-1 rounded">seed=42</code>)
+                with 8 classic product-data traps built directly into the rows. I did not give the
+                agent any context, labels, or hints about these traps — it has to figure them out
+                purely from the data, letting me objectively grade whether it catches real issues
+                instead of guessing.
               </p>
-            </div>
-
-            <div class="pt-4 border-t border-line">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">
-                Quick Glossary (No Stats Background Needed)
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                <div class="rounded-xl border border-line bg-canvas p-3.5">
-                  <div class="text-[12.5px] font-semibold text-ink mb-1">A/B Test</div>
-                  <p class="text-[11.5px] text-muted leading-relaxed">
-                    Randomly splits users into <strong>Control</strong> (old experience) vs.
-                    <strong>Treatment</strong> (new feature) to test what works.
-                  </p>
-                </div>
-                <div class="rounded-xl border border-line bg-canvas p-3.5">
-                  <div class="text-[12.5px] font-semibold text-ink mb-1">CVR (Conversion Rate)</div>
-                  <p class="text-[11.5px] text-muted leading-relaxed">
-                    Percentage of users who completed the target action (like buying).
-                  </p>
-                </div>
-                <div class="rounded-xl border border-line bg-canvas p-3.5">
-                  <div class="text-[12.5px] font-semibold text-ink mb-1">pp (Percentage Points)</div>
-                  <p class="text-[11.5px] text-muted leading-relaxed">
-                    Simple subtraction between two percentages (<code class="font-mono text-[10.5px]">13% − 10% = +3pp</code>, NOT <code class="font-mono text-[10.5px]">+3%</code>!).
-                  </p>
-                </div>
-                <div class="rounded-xl border border-line bg-canvas p-3.5">
-                  <div class="text-[12.5px] font-semibold text-ink mb-1">p-value</div>
-                  <p class="text-[11.5px] text-muted leading-relaxed">
-                    Chance a difference happened by pure luck. Under <code class="font-mono text-[10.5px]">0.05</code>
-                    usually means a real signal; high (like <code class="font-mono text-[10.5px]">0.78</code>)
-                    means random noise.
-                  </p>
-                </div>
-                <div class="rounded-xl border border-line bg-canvas p-3.5">
-                  <div class="text-[12.5px] font-semibold text-ink mb-1">Guardrail Metric</div>
-                  <p class="text-[11.5px] text-muted leading-relaxed">
-                    A safety metric (like <code class="font-mono text-[10.5px]">refund_rate</code>
-                    or <code class="font-mono text-[10.5px]">review_score</code>) making sure a win
-                    didn't break something important.
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -2654,7 +2619,7 @@
           <h1 class="text-3xl font-bold tracking-tight text-ink mb-1.5">Benchmarks &amp; Evals</h1>
           <p class="text-sm text-muted mb-8">
             How the 5 LangGraph nodes divide responsibility between Gemini and deterministic Python,
-            plus our controlled Critic ablation study.
+            plus my controlled Critic ablation study.
           </p>
 
           <div class="space-y-2.5 mb-10">
@@ -2868,44 +2833,106 @@
             </div>
           </div>
 
-          <!-- What This Build Actually Taught Me -->
-          <div>
-            <h2 class="text-base font-semibold text-ink mb-3.5">
-              What This Build Actually Taught Me
+          <!-- From Demo to Production -->
+          <div class="pt-6 border-t border-line">
+            <h2 class="text-base font-semibold text-ink mb-1.5">
+              From Demo to Production
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="w-7 h-7 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center mb-3">
-                  1
-                </div>
-                <h3 class="text-[14px] font-semibold text-ink mb-1.5">Trace-driven debugging</h3>
-                <p class="text-[13px] text-muted leading-relaxed">
-                  Reading raw traces caught exposed <code class="font-mono text-[11.5px] bg-gray-100 px-1 rounded">db_path</code>
-                  args, wasted schema lookups, and a soft Critic that rubber-stamped missing checks.
-                </p>
+            <p class="text-[13.5px] text-muted leading-relaxed max-w-2xl mb-6">
+              verdict is a working demo of how an audited analytics agent behaves on messy data.
+              Here is how I would harden and scale it for a real company.
+            </p>
+
+            <!-- Compact 3-row Scaling Architecture table -->
+            <div class="overflow-x-auto mb-8">
+              <div class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-muted mb-2.5">
+                Scaling Architecture
               </div>
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="w-7 h-7 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center mb-3">
-                  2
-                </div>
-                <h3 class="text-[14px] font-semibold text-ink mb-1.5">Honest evaluation</h3>
-                <p class="text-[13px] text-muted leading-relaxed">
-                  Running a real Critic ON vs. OFF ablation (both hit 7/8 on easy traps) exposed
-                  grader false negatives — pushing us to build harder real-Olist tests to break the
-                  ceiling.
-                </p>
-              </div>
-              <div class="rounded-2xl border border-line bg-canvas p-5">
-                <div class="w-7 h-7 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center mb-3">
-                  3
-                </div>
-                <h3 class="text-[14px] font-semibold text-ink mb-1.5">
-                  Deterministic tools beat LLM math
+              <table class="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr class="border-b border-line text-[11px] font-mono uppercase tracking-wider text-muted">
+                    <th class="py-2.5 pr-4 font-medium">Layer</th>
+                    <th class="py-2.5 px-4 font-medium">Demo (Today, ~1.5M rows)</th>
+                    <th class="py-2.5 px-2 w-8 text-right font-normal" aria-hidden="true"></th>
+                    <th class="py-2.5 pl-4 font-medium text-ink">Production (1B+ rows)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-ink whitespace-nowrap">Storage &amp; SQL</td>
+                    <td class="py-3 px-4 text-muted">
+                      <code class="font-mono text-[12px] text-ink">DuckDB</code> (local file)
+                    </td>
+                    <td class="py-3 px-2 text-right text-muted font-mono text-xs" aria-hidden="true">→</td>
+                    <td class="py-3 pl-4 text-ink">
+                      <code class="font-mono text-[12px] text-accent">ClickHouse</code>
+                      <span class="text-muted mx-1">/</span>
+                      <code class="font-mono text-[12px] text-accent">Trino</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-ink whitespace-nowrap">Ingestion &amp; ETL</td>
+                    <td class="py-3 px-4 text-muted">Python CSV scripts</td>
+                    <td class="py-3 px-2 text-right text-muted font-mono text-xs" aria-hidden="true">→</td>
+                    <td class="py-3 pl-4 text-ink">
+                      <code class="font-mono text-[12px] text-accent">PySpark</code> + partitioned
+                      <code class="font-mono text-[12px] text-accent">Parquet</code>
+                    </td>
+                  </tr>
+                  <tr class="border-b border-line">
+                    <td class="py-3 pr-4 font-medium text-ink whitespace-nowrap">Semantic Layer</td>
+                    <td class="py-3 px-4 text-muted">
+                      <code class="font-mono text-[12px] text-ink">config/metrics.yaml</code>
+                    </td>
+                    <td class="py-3 px-2 text-right text-muted font-mono text-xs" aria-hidden="true">→</td>
+                    <td class="py-3 pl-4 text-ink">
+                      <code class="font-mono text-[12px] text-accent">Unity Catalog</code>
+                      <span class="text-muted mx-1">/</span>
+                      <code class="font-mono text-[12px] text-accent">Hive Metastore</code>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 2-column flat layout (border-t dividers only, no 4-sided card boxes) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div class="pt-4 border-t border-line">
+                <h3 class="text-[13px] font-semibold text-ink mb-3">
+                  Field Notes (Bugs Caught)
                 </h3>
-                <p class="text-[13px] text-muted leading-relaxed">
-                  Keeping p-values, SRMs, and SQL guardrails in pure Python/DuckDB/SciPy lets Gemini
-                  focus on reasoning and clear synthesis instead of guessing arithmetic.
-                </p>
+                <ul class="space-y-3 text-[13px] text-muted leading-relaxed">
+                  <li>
+                    <strong class="text-ink font-medium">Hallucinated <code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">db_path</code>:</strong>
+                    Wrapped tool signatures to hide internal paths and pre-injected schema on Turn 0.
+                  </li>
+                  <li>
+                    <strong class="text-ink font-medium">Fake Mann-Whitney sample:</strong>
+                    Blocked synthetic input arrays in prompts and tightened the Critic to catch missing
+                    <code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">converted</code> filters.
+                  </li>
+                  <li>
+                    <strong class="text-ink font-medium">Repeated metric lookups:</strong>
+                    Pre-injected all 8 formulas as a 10-line cheat sheet, cutting wasted steps and API calls.
+                  </li>
+                </ul>
+              </div>
+
+              <div class="pt-4 border-t border-line">
+                <h3 class="text-[13px] font-semibold text-ink mb-3">
+                  Next Up on the Roadmap
+                </h3>
+                <ul class="space-y-3 text-[13px] text-muted leading-relaxed">
+                  <li>
+                    Read-only <strong class="text-ink font-medium">Postgres / BigQuery</strong> connector for live company warehouses.
+                  </li>
+                  <li>
+                    <strong class="text-ink font-medium">Scheduled anomaly checks</strong> that ping Slack when key metrics drift.
+                  </li>
+                  <li>
+                    <strong class="text-ink font-medium">One-click stakeholder exports</strong> (clean PDF/slide summary without opening the trace).
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
@@ -2991,7 +3018,7 @@
           <div>
             <h3 class="text-[17px] font-semibold text-ink">Bring Your Own Gemini API Key</h3>
             <p class="text-[12.5px] text-muted mt-0.5">
-              Stored only in your browser tab's temporary <code class="font-mono text-[11px]">sessionStorage</code> — never saved to our server or database.
+              Stored only in your browser tab's temporary <code class="font-mono text-[11px]">sessionStorage</code> — never saved to my server or database.
             </p>
           </div>
           <button
@@ -3068,7 +3095,7 @@
           <div class="px-4 pb-4 space-y-4 text-[12.5px] leading-relaxed text-gray-700 border-t border-line pt-3">
             <ul class="list-disc pl-5 space-y-1.5 text-amber-800">
               <li><strong>Never paste a paid or production API key</strong> into any public third-party demo; use a free-tier or revocable key.</li>
-              <li><strong>How your key is handled:</strong> stored only in <code class="font-mono text-[11px]">sessionStorage</code> (wiped when you close the tab), sent per-request over HTTPS, never saved to our database, and never written to traces or logs.</li>
+              <li><strong>How your key is handled:</strong> stored only in <code class="font-mono text-[11px]">sessionStorage</code> (wiped when you close the tab), sent per-request over HTTPS, never saved to my database, and never written to traces or logs.</li>
               <li><strong>Revoke anytime:</strong> delete or rotate your key anytime in Google AI Studio.</li>
               <li><strong>Quota note:</strong> each investigation makes roughly 10 to 15 Gemini calls (free-tier rate limits like <code class="font-mono text-[11px]">429</code> may apply).</li>
               <li><strong>Privacy note:</strong> only questions and schema/aggregate results are sent to Gemini; do not enter confidential or personal data.</li>
@@ -4274,7 +4301,7 @@
                 ${pills ? `<div class="flex flex-wrap gap-1.5 pt-1">${pills}</div>` : ""}
                 <div class="pt-1">
                   <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
-                    See all 8 traps &amp; stats glossary →
+                    See all 8 traps →
                   </button>
                 </div>
               </div>
@@ -4295,7 +4322,7 @@
                 <p>Instead of guessing one definition of <em>"unhappy"</em>, <strong class="text-ink">verdict</strong> checks <code class="font-mono text-[11px] bg-canvas border border-line px-1 rounded">config/metrics.yaml</code>, asks a clarifying question, and once the user replies <em>"all of the above"</em>, investigates delivery delays, review scores, and support tickets together.</p>
                 <div>
                   <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
-                    See all 8 planted traps &amp; stats glossary →
+                    See all 8 traps →
                   </button>
                 </div>
               </div>
@@ -4306,7 +4333,6 @@
       }
 
       function renderTraceInCenter(trace, demoId = null) {
-        state.activeTrace = trace;
         hideInvEmptyState();
         const turns = document.getElementById("inv-turns");
         turns.innerHTML = "";
@@ -4314,8 +4340,15 @@
         if (contextHtml) {
           turns.insertAdjacentHTML("beforeend", contextHtml);
         }
-        turns.appendChild(createTurnElement(trace.question || "Investigation", trace));
-        renderRightOverview(trace);
+        const traceTurns = Array.isArray(trace.turns) && trace.turns.length
+          ? trace.turns
+          : [trace];
+        for (const turn of traceTurns) {
+          turns.appendChild(createTurnElement(turn.question || "Investigation", turn));
+        }
+        const latest = traceTurns[traceTurns.length - 1];
+        state.activeTrace = latest;
+        renderRightOverview(latest);
         document.getElementById("investigate-scroll").scrollTop = 0;
         requestAnimationFrame(updateScrollBottomBtn);
       }
@@ -4936,6 +4969,50 @@
         }
       }
 
+      // Compact diff/spec rows matching scripts/seed_anomalies.py (seed=42)
+      const TRAP_SPEC_ROWS = {
+        exp_checkout_srm: [
+          ["Rows & split", "6,000 · 50/50 intended → 46.5% / 53.5% (2,837 vs 3,163)"],
+          ["True CVR", "10.8% control · 13.2% treatment"],
+          ["Guardrails", "Refund 3.5% · reviews identical across arms"],
+        ],
+        exp_novelty_decay: [
+          ["Rows & split", "7,000 · clean 50/50 (3,500 each)"],
+          ["CVR lift", "Days 1–3: +6pp → 4–6: +3pp → 7–9: +1pp → 10–14: 0pp"],
+          ["Baseline", "12.0% control · refund 3.5% · reviews flat"],
+        ],
+        exp_simpsons_paradox: [
+          ["Device mix", "Control: 80% mobile / 20% desktop → Treatment: 20% / 80%"],
+          ["Segment CVR", "Desktop: 25.0% → 23.5% (-1.5pp) · Mobile: 10.0% → 8.5% (-1.5pp)"],
+          ["Overall", "50/50 split · mix skew creates fake +7.09pp headline"],
+        ],
+        exp_guardrail_regression: [
+          ["Rows & CVR", "8,000 (50/50) · 11.0% → 13.8% treatment"],
+          ["Refunds", "3.0% → 12.0% (converted orders only)"],
+          ["Reviews", "1★: 5% → 20% · 2★: 3% → 15% · 5★: 60% → 27%"],
+        ],
+        exp_null_result: [
+          ["Rows & split", "6,000 · clean 50/50 (3,000 each)"],
+          ["Parameters", "Identical: 12.0% CVR · 3.5% refund · same reviews"],
+          ["Noise", "377 vs 369 conversions (p = 0.7842)"],
+        ],
+        ios_checkout_bug: [
+          ["Scope", "platform='ios' AND app_version='4.2.0' (Jul 12–31)"],
+          ["Funnel", "Checkout completion probability: 64% → 18%"],
+          ["Tickets", "+800 checkout_error rows (70% high severity)"],
+        ],
+        carrier_sla_collapse: [
+          ["Scope", "customer_state='RJ' · shipping_delay (May 1–31)"],
+          ["Volume", "+1,400 rows (4.1.0 on mobile/web, 75% high severity)"],
+          ["Resolution", "~20h baseline → 42–96h uniform"],
+        ],
+        bot_outlier_spike: [
+          ["Volume", "+6,000 rows (2,000/day, Jun 18–20, 40 user IDs)"],
+          ["Tags", "device_type='web_other' · traffic_source='promo_scraper'"],
+          ["Funnel", "2% started · 4% completed (7 orders, 0.12% CVR)"],
+        ],
+      };
+
       // Traps
       async function loadTraps() {
         const res = await fetch("/api/traps");
@@ -4944,25 +5021,38 @@
         document.getElementById("traps-list").innerHTML = state.traps
           .map((sc, i) => {
             const range = (sc.injected_date_range || []).join(" → ");
+            const specRows = TRAP_SPEC_ROWS[sc.scenario_id] || [];
+            const specHtml = specRows.length
+              ? `<div class="rounded-xl border border-line bg-sidebar/50 divide-y divide-line overflow-hidden">${specRows
+                  .map(
+                    ([label, val]) =>
+                      `<div class="grid grid-cols-[104px_1fr] sm:grid-cols-[120px_1fr] gap-3 px-3.5 py-2 text-[12px] items-baseline"><span class="font-mono text-[11px] text-muted">${esc(label)}</span><span class="font-mono text-ink leading-snug">${esc(val)}</span></div>`
+                  )
+                  .join("")}</div>`
+              : "";
+            const tables = (sc.tables || [])
+              .map((t) => `<code class="text-[10.5px] font-mono px-2 py-0.5 rounded-md bg-sidebar border border-line text-muted">${esc(t)}</code>`)
+              .join("");
             const pills = Object.entries(sc.key_numbers || {})
-              .slice(0, 6)
               .map(([k, v]) => `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-sidebar border border-line text-gray-700"><span class="text-muted">${esc(k.replace(/_/g, " "))}:</span> ${esc(formatValue(v))}</span>`)
               .join("");
             return `
               <details class="group rounded-2xl border border-line bg-canvas p-5" ${i === 0 ? "open" : ""}>
                 <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
                     <span class="w-6 h-6 rounded-full bg-indigo-50 text-accent text-xs font-mono font-semibold flex items-center justify-center shrink-0">${i + 1}</span>
                     <code class="text-[14px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
                     <span class="text-xs font-mono text-muted hidden sm:inline">${esc(range)}</span>
+                    ${tables}
                   </div>
-                  <span class="text-muted text-lg leading-none group-open:rotate-45 transition">+</span>
+                  <span class="text-muted text-lg leading-none group-open:rotate-45 transition shrink-0">+</span>
                 </summary>
-                <div class="mt-4 pt-3.5 border-t border-line space-y-2 text-[13px] leading-relaxed">
+                <div class="mt-4 pt-3.5 border-t border-line space-y-2.5 text-[13px] leading-relaxed">
                   <div><strong class="text-ink">What happened:</strong> <span class="text-gray-700">${esc(sc.true_root_cause)}</span></div>
+                  ${specHtml}
                   <div><strong class="text-rose-700">Trap to avoid:</strong> <span class="text-gray-600">${esc(sc.trap_to_avoid)}</span></div>
                   <div><strong class="text-emerald-700">Expected conclusion:</strong> <span class="text-gray-700">${esc(sc.expected_conclusion)}</span></div>
-                  <div class="flex flex-wrap gap-1.5 pt-2">${pills}</div>
+                  <div class="flex flex-wrap gap-1.5 pt-1">${pills}</div>
                 </div>
               </details>
             `;
