@@ -51,8 +51,6 @@ EVAL_RESULTS_DIR = PROJECT_ROOT / "evals" / "results"
 GROUND_TRUTH_PATH = PROJECT_ROOT / "evals" / "ground_truth.json"
 DQ_REPORT_PATH = PROJECT_ROOT / "docs" / "DATA_QUALITY.md"
 
-CRITIC_ON_REPORT = "eval_20261227_174233.json"
-CRITIC_OFF_REPORT = "eval_20261227_174850.json"
 ALLOW_SERVER_KEY = os.getenv("ALLOW_SERVER_KEY", "true").lower() == "true"
 BYOK_MISSING_KEY_MSG = (
     "Live Mode requires your own Gemini API key. "
@@ -339,10 +337,23 @@ def _load_allowed_tables() -> dict[str, dict[str, Any]]:
     }
 
 
-def _compute_ablation_metrics(report: dict[str, Any]) -> dict[str, float]:
+def _compute_ablation_metrics(report: dict[str, Any]) -> dict[str, float | int]:
     rows: list[dict[str, Any]] = list(report.get("results") or [])
+    questions_run = int(report.get("questions_run") or len(rows))
+    questions_passed = int(
+        report.get("questions_passed")
+        if report.get("questions_passed") is not None
+        else sum(1 for r in rows if r.get("passed"))
+    )
     if not rows:
-        return {"pass_rate": 0.0, "avg_grounding": 0.0, "avg_steps": 0.0, "avg_latency": 0.0}
+        return {
+            "questions_run": questions_run,
+            "questions_passed": questions_passed,
+            "pass_rate": 0.0,
+            "avg_grounding": 0.0,
+            "avg_steps": 0.0,
+            "avg_latency": 0.0,
+        }
     groundings = [
         float(r["grounding_rate"])
         for r in rows
@@ -355,6 +366,8 @@ def _compute_ablation_metrics(report: dict[str, Any]) -> dict[str, float]:
     ]
     steps = [float(r.get("step_count") or 0) for r in rows]
     return {
+        "questions_run": questions_run,
+        "questions_passed": questions_passed,
         "pass_rate": round(float(report.get("pass_rate") or 0.0) * 100.0, 2),
         "avg_grounding": round((sum(groundings) / len(groundings) * 100.0), 2)
         if groundings
@@ -595,7 +608,7 @@ def get_traps() -> dict[str, Any]:
 
 @app.get("/api/evals")
 def get_evals() -> dict[str, Any]:
-    """List saved eval reports and return the Critic ON vs OFF ablation summary."""
+    """List saved eval reports (full runs first) and pair the latest Critic ON/OFF suite."""
     reports: list[dict[str, Any]] = []
     if EVAL_RESULTS_DIR.exists():
         for path in sorted(EVAL_RESULTS_DIR.glob("eval_*.json"), reverse=True):
@@ -604,13 +617,40 @@ def get_evals() -> dict[str, Any]:
                 continue
             reports.append({"filename": path.name, **data})
 
-    on_report = _load_json(EVAL_RESULTS_DIR / CRITIC_ON_REPORT)
-    off_report = _load_json(EVAL_RESULTS_DIR / CRITIC_OFF_REPORT)
+    max_scenarios = max((len(r.get("results") or []) for r in reports), default=0)
+    for report in reports:
+        count = len(report.get("results") or [])
+        kind = "Full Run" if (max_scenarios > 0 and count == max_scenarios) else "Targeted Run"
+        noun = "scenario" if count == 1 else "scenarios"
+        critic_label = "ON" if report.get("enable_critic") else "OFF"
+        report["scenario_count"] = count
+        report["label"] = f"{kind} · {count} {noun} · Critic {critic_label}"
+
+    # Sort largest scenario count first, newest timestamp first within each tier.
+    reports.sort(key=lambda r: (r["scenario_count"], str(r.get("filename") or "")), reverse=True)
+
+    # Pick the latest full Critic ON and Critic OFF reports with the largest matching count.
+    on_by_count: dict[int, dict[str, Any]] = {}
+    off_by_count: dict[int, dict[str, Any]] = {}
+    for report in reports:
+        count = int(report["scenario_count"])
+        if count == 0:
+            continue
+        if report.get("enable_critic"):
+            on_by_count.setdefault(count, report)
+        else:
+            off_by_count.setdefault(count, report)
+
+    paired_counts = sorted(set(on_by_count) & set(off_by_count), reverse=True)
     ablation: dict[str, Any] | None = None
-    if on_report and off_report:
+    if paired_counts:
+        pair_n = paired_counts[0]
+        on_report = on_by_count[pair_n]
+        off_report = off_by_count[pair_n]
         ablation = {
-            "critic_on_file": CRITIC_ON_REPORT,
-            "critic_off_file": CRITIC_OFF_REPORT,
+            "scenario_count": pair_n,
+            "critic_on_file": on_report["filename"],
+            "critic_off_file": off_report["filename"],
             "critic_on": _compute_ablation_metrics(on_report),
             "critic_off": _compute_ablation_metrics(off_report),
         }

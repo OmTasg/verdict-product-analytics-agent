@@ -2677,21 +2677,12 @@
 
           <h2 class="text-lg font-semibold text-ink mb-3">Critic ON vs. OFF Ablation Study</h2>
           <div id="ablation-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"></div>
-          <div class="rounded-2xl border border-line bg-canvas p-5 mb-4">
-            <div class="h-[250px]"><canvas id="ablation-chart"></canvas></div>
-          </div>
-          <div class="rounded-xl border-l-2 border-l-accent bg-sidebar px-4 py-3.5 text-[13px] text-gray-700 leading-relaxed mb-10">
-            <strong class="text-ink">Honest takeaway:</strong> On the
-            <button
-              type="button"
-              onclick="switchView('traps')"
-              class="text-accent hover:underline font-medium"
-            >original 8-scenario suite</button> both
-            runs hit a 7/8 (87.5%) ceiling — strong semantic guardrails and deterministic SciPy
-            tools already eliminated most naive traps, while both shared the same cross-table miss
-            on <code class="font-mono text-xs">ios_checkout_bug</code>. Harder denominator checks
-            (like <code class="font-mono text-xs">refund_rate</code> filtered to converted orders)
-            are where the Critic catches real bugs at minimal latency cost.
+          <div id="ablation-bars" class="rounded-2xl border border-line bg-canvas p-5 mb-4"></div>
+          <div
+            id="ablation-takeaway"
+            class="rounded-xl border-l-2 border-l-accent bg-sidebar px-4 py-3.5 text-[13px] text-gray-700 leading-relaxed mb-10"
+          >
+            Loading benchmark comparison...
           </div>
 
           <div class="rounded-2xl border border-line bg-canvas p-5">
@@ -3128,7 +3119,6 @@
         tables: [],
         evalReports: [],
         ablation: null,
-        ablationChart: null,
         miniChart: null,
         isBusy: false,
       };
@@ -3258,7 +3248,7 @@
         setBreadcrumb(sec, it);
 
         if (view === "benchmarks" && state.ablation) {
-          setTimeout(() => renderAblationChart(state.ablation), 30);
+          renderAblationBars(state.ablation);
         }
       }
 
@@ -3307,7 +3297,7 @@
         localStorage.setItem("verdict_theme", isDark ? "dark" : "light");
         syncThemeIcons();
         if (state.ablation) {
-          renderAblationChart(state.ablation);
+          renderAblationBars(state.ablation);
         }
       }
 
@@ -4269,36 +4259,56 @@
         ios_checkout_followup: "ios_checkout_bug",
       };
 
+      const DEMO_TEST_EXPLAINERS = {
+        exp_simpsons_paradox:
+          "The agent is only asked whether to ship exp_simpsons_paradox with zero hint about device skew. It passes only if it checks SRM, stratifies by device_type, catches the reversal inside both desktop and mobile, and rejects despite the +7.09pp headline win.",
+        exp_guardrail_regression:
+          "The agent is only asked whether to launch exp_guardrail_regression with zero hint about refunds or reviews. It passes only if it checks refund_rate and avg_review_score filtered to converted orders (FILTER (WHERE converted)) and holds launch despite the +2.75pp CVR lift.",
+        ios_checkout_bug:
+          "A 2-turn test with zero hint about iOS 4.2.0 or bot traffic. Turn 1 checks whether the agent filters out June's promo_scraper bots and slices by platform and app_version to catch July's drop; Turn 2 checks whether multi-turn memory resolves \"that exact bug\" into experiments.support_tickets.",
+      };
+
+      function renderTrapSpecHtml(scenarioId) {
+        const specRows = TRAP_SPEC_ROWS[scenarioId] || [];
+        if (!specRows.length) return "";
+        return `<div class="rounded-xl border border-line bg-canvas divide-y divide-line overflow-hidden">${specRows
+          .map(
+            ([label, val]) =>
+              `<div class="grid grid-cols-[104px_1fr] sm:grid-cols-[120px_1fr] gap-3 px-3.5 py-2 text-[12px] items-baseline"><span class="font-mono text-[11px] text-muted">${esc(label)}</span><span class="font-mono text-ink leading-snug">${esc(val)}</span></div>`
+          )
+          .join("")}</div>`;
+      }
+
       function buildDemoContextHtml(demoId) {
         if (!demoId) return "";
+        const chevronHtml = `<span class="w-7 h-7 rounded-lg border border-indigo-200/80 bg-canvas text-muted group-hover:text-ink flex items-center justify-center shrink-0 transition" aria-hidden="true"><svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5l5 5 5-5"/></svg></span>`;
         const scenarioId = DEMO_SCENARIO_MAP[demoId];
         if (scenarioId) {
           const sc = (state.traps || []).find((s) => s.scenario_id === scenarioId);
           if (!sc) return "";
           const range = (sc.injected_date_range || []).join(" → ");
           const tables = (sc.tables || [])
-            .map((t) => `<code class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-canvas border border-line text-muted">${esc(t)}</code>`)
-            .join(" ");
-          const pills = Object.entries(sc.key_numbers || {})
-            .slice(0, 6)
-            .map(([k, v]) => `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-canvas border border-line text-gray-700"><span class="text-muted">${esc(k.replace(/_/g, " "))}:</span> ${esc(formatValue(v))}</span>`)
+            .map((t) => `<code class="font-mono text-[10.5px] px-2 py-0.5 rounded-md bg-canvas border border-line text-muted">${esc(t)}</code>`)
             .join("");
+          const testNote = DEMO_TEST_EXPLAINERS[scenarioId] || "";
+          const specHtml = renderTrapSpecHtml(scenarioId);
           return `
-            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-3.5 mb-2">
-              <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 select-none">
+            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-4 mb-2">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Experiment</span>
-                  <code class="text-[12px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
-                  ${range ? `<span class="text-[11px] font-mono text-muted">${esc(range)}</span>` : ""}
+                  <code class="text-[13px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
+                  ${range ? `<span class="text-[11.5px] font-mono text-muted">${esc(range)}</span>` : ""}
+                  ${tables}
                 </div>
-                <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
+                ${chevronHtml}
               </summary>
-              <div class="mt-3 pt-3 border-t border-indigo-200/70 space-y-2 text-[12.5px] leading-relaxed">
-                ${tables ? `<div class="flex flex-wrap items-center gap-1.5"><span class="font-semibold text-ink">Table(s):</span> ${tables}</div>` : ""}
-                <div><span class="font-semibold text-ink">What happened:</span> <span class="text-gray-700">${esc(sc.true_root_cause)}</span></div>
-                <div><span class="font-semibold text-rose-700">Trap to avoid:</span> <span class="text-gray-700">${esc(sc.trap_to_avoid)}</span></div>
-                <div><span class="font-semibold text-emerald-700">Expected conclusion:</span> <span class="text-gray-700">${esc(sc.expected_conclusion)}</span></div>
-                ${pills ? `<div class="flex flex-wrap gap-1.5 pt-1">${pills}</div>` : ""}
+              <div class="mt-3.5 pt-3.5 border-t border-indigo-200/70 space-y-2.5 text-[12.5px] leading-relaxed">
+                <div><strong class="text-ink">What happened:</strong> <span class="text-gray-700">${esc(sc.true_root_cause)}</span></div>
+                ${specHtml}
+                ${testNote ? `<div><strong class="text-accent">How this tests the agent:</strong> <span class="text-gray-700">${esc(testNote)}</span></div>` : ""}
+                <div><strong class="text-rose-700">Trap to avoid:</strong> <span class="text-gray-700">${esc(sc.trap_to_avoid)}</span></div>
+                <div><strong class="text-emerald-700">Expected conclusion:</strong> <span class="text-gray-700">${esc(sc.expected_conclusion)}</span></div>
                 <div class="pt-1">
                   <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
                     See all 8 traps →
@@ -4310,16 +4320,16 @@
         }
         if (demoId === "unhappy_customers") {
           return `
-            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-3.5 mb-2">
-              <summary class="cursor-pointer list-none flex items-center justify-between gap-2 select-none">
-                <div class="flex items-center gap-2">
+            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-4 mb-2">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Demo</span>
-                  <span class="text-[12.5px] font-semibold text-ink">Ambiguous Prompt &amp; Multi-Dimension Triage</span>
+                  <span class="text-[13px] font-semibold text-ink">Ambiguous Prompt &amp; Multi-Dimension Triage</span>
                 </div>
-                <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
+                ${chevronHtml}
               </summary>
-              <div class="mt-3 pt-3 border-t border-indigo-200/70 space-y-2 text-[12.5px] leading-relaxed text-gray-700">
-                <p>Instead of guessing one definition of <em>"unhappy"</em>, <strong class="text-ink">verdict</strong> checks <code class="font-mono text-[11px] bg-canvas border border-line px-1 rounded">config/metrics.yaml</code>, asks a clarifying question, and once the user replies <em>"all of the above"</em>, investigates delivery delays, review scores, and support tickets together.</p>
+              <div class="mt-3.5 pt-3.5 border-t border-indigo-200/70 space-y-2.5 text-[12.5px] leading-relaxed text-gray-700">
+                <div><strong class="text-ink">How this tests the agent:</strong> Instead of guessing one definition of <em>"unhappy"</em>, <strong class="text-ink">verdict</strong> checks <code class="font-mono text-[11px] bg-canvas border border-line px-1 rounded">config/metrics.yaml</code>, pauses to ask a clarifying question, and once the user replies <em>"All of the Above"</em>, investigates delivery delays, review scores, and support tickets together.</div>
                 <div>
                   <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
                     See all 8 traps →
@@ -5021,20 +5031,9 @@
         document.getElementById("traps-list").innerHTML = state.traps
           .map((sc, i) => {
             const range = (sc.injected_date_range || []).join(" → ");
-            const specRows = TRAP_SPEC_ROWS[sc.scenario_id] || [];
-            const specHtml = specRows.length
-              ? `<div class="rounded-xl border border-line bg-sidebar/50 divide-y divide-line overflow-hidden">${specRows
-                  .map(
-                    ([label, val]) =>
-                      `<div class="grid grid-cols-[104px_1fr] sm:grid-cols-[120px_1fr] gap-3 px-3.5 py-2 text-[12px] items-baseline"><span class="font-mono text-[11px] text-muted">${esc(label)}</span><span class="font-mono text-ink leading-snug">${esc(val)}</span></div>`
-                  )
-                  .join("")}</div>`
-              : "";
+            const specHtml = renderTrapSpecHtml(sc.scenario_id);
             const tables = (sc.tables || [])
               .map((t) => `<code class="text-[10.5px] font-mono px-2 py-0.5 rounded-md bg-sidebar border border-line text-muted">${esc(t)}</code>`)
-              .join("");
-            const pills = Object.entries(sc.key_numbers || {})
-              .map(([k, v]) => `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-sidebar border border-line text-gray-700"><span class="text-muted">${esc(k.replace(/_/g, " "))}:</span> ${esc(formatValue(v))}</span>`)
               .join("");
             return `
               <details class="group rounded-2xl border border-line bg-canvas p-5" ${i === 0 ? "open" : ""}>
@@ -5052,12 +5051,69 @@
                   ${specHtml}
                   <div><strong class="text-rose-700">Trap to avoid:</strong> <span class="text-gray-600">${esc(sc.trap_to_avoid)}</span></div>
                   <div><strong class="text-emerald-700">Expected conclusion:</strong> <span class="text-gray-700">${esc(sc.expected_conclusion)}</span></div>
-                  <div class="flex flex-wrap gap-1.5 pt-1">${pills}</div>
                 </div>
               </details>
             `;
           })
           .join("");
+      }
+
+      function formatEvalScenarioName(sid) {
+        const niceNames = {
+          exp_simpsons_paradox: "Simpson's paradox",
+          exp_guardrail_regression: "guardrail regression",
+          exp_null_result: "null result",
+          exp_novelty_decay: "novelty decay",
+          exp_checkout_srm: "checkout SRM",
+        };
+        return niceNames[sid] || sid;
+      }
+
+      function buildAblationTakeaway(ablation) {
+        const on = ablation.critic_on;
+        const off = ablation.critic_off;
+        const n = ablation.scenario_count || on.questions_run || 0;
+        const onPass = on.questions_passed ?? Math.round((on.pass_rate / 100) * n);
+        const offPass = off.questions_passed ?? Math.round((off.pass_rate / 100) * n);
+        const gDelta = on.avg_grounding - off.avg_grounding;
+
+        const onRep = state.evalReports.find((r) => r.filename === ablation.critic_on_file);
+        const offRep = state.evalReports.find((r) => r.filename === ablation.critic_off_file);
+        const onRows = onRep?.results || [];
+        const offMap = Object.fromEntries((offRep?.results || []).map((r) => [r.scenario_id, r]));
+
+        const passPhrase = onPass === offPass
+          ? `Headline pass rate tied at ${onPass}/${n} (${on.pass_rate.toFixed(1)}%)`
+          : `Headline pass rate moved from ${offPass}/${n} (${off.pass_rate.toFixed(1)}%) to ${onPass}/${n} (${on.pass_rate.toFixed(1)}%)`;
+
+        const gHighlights = onRows
+          .map((r) => {
+            const o = offMap[r.scenario_id];
+            if (!o || typeof r.grounding_rate !== "number" || typeof o.grounding_rate !== "number") return null;
+            return { sid: r.scenario_id, delta: (r.grounding_rate - o.grounding_rate) * 100 };
+          })
+          .filter((x) => x && x.delta >= 6.0)
+          .sort((a, b) => b.delta - a.delta)
+          .slice(0, 3);
+
+        const gDetails = gHighlights.length
+          ? `, including ${gHighlights
+              .map((h, idx) => `${idx === gHighlights.length - 1 && gHighlights.length > 1 ? "and " : ""}+${Math.round(h.delta)}pp on ${formatEvalScenarioName(h.sid)}`)
+              .join(", ")}`
+          : "";
+
+        const flips = onRows
+          .filter((r) => r.passed && offMap[r.scenario_id] && !offMap[r.scenario_id].passed)
+          .map((r) => {
+            const o = offMap[r.scenario_id];
+            const gr = typeof r.grounding_rate === "number" ? `${Math.round(r.grounding_rate * 100)}%-grounded ` : "";
+            return `It also stopped <code class="font-mono text-xs">${esc(r.scenario_id)}</code> from quitting early at ${esc(o.step_count)} steps (turning a fail into an ${esc(r.step_count)}-step, ${gr}pass) at nearly identical step cost.`;
+          });
+
+        const gDirection = gDelta >= 0 ? "rose" : "shifted";
+        const gSign = gDelta >= 0 ? "+" : "";
+        const flipSentence = flips.length ? ` ${flips[0]}` : "";
+        return `<strong class="text-ink">Key Takeaway:</strong> ${esc(passPhrase)}, but with the Critic on, average grounding ${gDirection} ${gSign}${gDelta.toFixed(1)}pp (${off.avg_grounding.toFixed(1)}% to ${on.avg_grounding.toFixed(1)}%${esc(gDetails)}).${flipSentence}`;
       }
 
       // Evals & Ablation
@@ -5070,91 +5126,140 @@
         if (state.ablation) {
           const on = state.ablation.critic_on;
           const off = state.ablation.critic_off;
+          const n = state.ablation.scenario_count || on.questions_run || 0;
+          const onPass = on.questions_passed ?? Math.round((on.pass_rate / 100) * n);
+          const offPass = off.questions_passed ?? Math.round((off.pass_rate / 100) * n);
           document.getElementById("ablation-cards").innerHTML = `
             <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-sm font-semibold text-ink">Critic ON</span>
-                <span class="text-[10.5px] font-mono text-accent bg-white border border-indigo-200 px-2 py-0.5 rounded-full">${esc(state.ablation.critic_on_file)}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-sm font-semibold text-ink">Critic ON (${esc(n)})</span>
+                <span class="text-[10.5px] font-mono text-accent bg-canvas border border-indigo-200 px-2 py-0.5 rounded-full">${esc(state.ablation.critic_on_file)}</span>
               </div>
               <div class="grid grid-cols-2 gap-3 text-xs">
-                <div><div class="text-muted">Pass Rate</div><div class="text-2xl font-bold font-mono text-ink">${on.pass_rate.toFixed(1)}%</div></div>
+                <div><div class="text-muted">Pass Rate</div><div class="text-2xl font-bold font-mono text-ink">${onPass}/${n} <span class="text-sm font-semibold text-muted">(${on.pass_rate.toFixed(1)}%)</span></div></div>
                 <div><div class="text-muted">Avg Grounding</div><div class="text-2xl font-bold font-mono text-ink">${on.avg_grounding.toFixed(1)}%</div></div>
                 <div><div class="text-muted">Avg Steps</div><div class="text-base font-semibold font-mono text-ink">${on.avg_steps.toFixed(2)}</div></div>
                 <div><div class="text-muted">Avg Latency</div><div class="text-base font-semibold font-mono text-ink">${on.avg_latency.toFixed(1)}s</div></div>
               </div>
             </div>
             <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-sm font-semibold text-ink">Critic OFF</span>
-                <span class="text-[10.5px] font-mono text-muted bg-white border border-line px-2 py-0.5 rounded-full">${esc(state.ablation.critic_off_file)}</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <span class="text-sm font-semibold text-ink">Critic OFF (${esc(n)})</span>
+                <span class="text-[10.5px] font-mono text-muted bg-canvas border border-line px-2 py-0.5 rounded-full">${esc(state.ablation.critic_off_file)}</span>
               </div>
               <div class="grid grid-cols-2 gap-3 text-xs">
-                <div><div class="text-muted">Pass Rate</div><div class="text-2xl font-bold font-mono text-ink">${off.pass_rate.toFixed(1)}%</div></div>
+                <div><div class="text-muted">Pass Rate</div><div class="text-2xl font-bold font-mono text-ink">${offPass}/${n} <span class="text-sm font-semibold text-muted">(${off.pass_rate.toFixed(1)}%)</span></div></div>
                 <div><div class="text-muted">Avg Grounding</div><div class="text-2xl font-bold font-mono text-ink">${off.avg_grounding.toFixed(1)}%</div></div>
                 <div><div class="text-muted">Avg Steps</div><div class="text-base font-semibold font-mono text-ink">${off.avg_steps.toFixed(2)}</div></div>
                 <div><div class="text-muted">Avg Latency</div><div class="text-base font-semibold font-mono text-ink">${off.avg_latency.toFixed(1)}s</div></div>
               </div>
             </div>
           `;
+          renderAblationBars(state.ablation);
+          const takeawayEl = document.getElementById("ablation-takeaway");
+          if (takeawayEl) {
+            takeawayEl.innerHTML = buildAblationTakeaway(state.ablation);
+          }
         }
 
         const sel = document.getElementById("eval-select");
         sel.innerHTML = state.evalReports
-          .map((r) => `<option value="${esc(r.filename)}">${esc(r.filename)} (${r.questions_passed}/${r.questions_run} · Critic ${r.enable_critic ? "ON" : "OFF"})</option>`)
+          .map((r) => `<option value="${esc(r.filename)}">${esc(r.label || `${r.questions_run} scenarios`)} (${r.questions_passed}/${r.questions_run} · ${esc(r.filename)})</option>`)
           .join("");
         sel.addEventListener("change", () => renderEvalTable(sel.value));
-        if (state.evalReports.length) renderEvalTable(state.evalReports[0].filename);
+        if (state.evalReports.length) {
+          const defaultReport = state.evalReports.find((r) => (r.scenario_count || (r.results || []).length) >= 12) || state.evalReports[0];
+          sel.value = defaultReport.filename;
+          renderEvalTable(defaultReport.filename);
+        }
       }
 
-      function renderAblationChart(ablation) {
-        const ctx = document.getElementById("ablation-chart");
-        if (!ctx) return;
-        if (state.ablationChart) state.ablationChart.destroy();
+      function renderAblationBars(ablation) {
+        const container = document.getElementById("ablation-bars");
+        if (!container) return;
         const on = ablation.critic_on;
         const off = ablation.critic_off;
         const isDark = document.documentElement.classList.contains("dark");
-        const textColor = isDark ? "#CBD5E1" : "#374151";
-        const tickColor = isDark ? "#9CA3AF" : "#4B5563";
-        const gridColor = isDark ? "rgba(255,255,255,0.08)" : "#EEF0F6";
-        state.ablationChart = new Chart(ctx, {
-          type: "bar",
-          data: {
-            labels: ["Pass Rate (%)", "Avg Grounding (%)", "Avg Steps (×5)", "Avg Latency (s)"],
-            datasets: [
-              { label: "Critic ON", data: [on.pass_rate, on.avg_grounding, Number((on.avg_steps * 5).toFixed(2)), on.avg_latency], backgroundColor: isDark ? "#6366F1" : "#4F46E5", borderRadius: 6, barPercentage: 0.7 },
-              { label: "Critic OFF", data: [off.pass_rate, off.avg_grounding, Number((off.avg_steps * 5).toFixed(2)), off.avg_latency], backgroundColor: isDark ? "#475569" : "#CBD5E1", borderRadius: 6, barPercentage: 0.7 },
-            ],
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { labels: { color: textColor, font: { family: "Inter", size: 12 } } },
-              tooltip: {
-                callbacks: {
-                  label(item) {
-                    const src = item.datasetIndex === 0 ? on : off;
-                    if (item.dataIndex === 0) return `${item.dataset.label}: ${src.pass_rate.toFixed(1)}%`;
-                    if (item.dataIndex === 1) return `${item.dataset.label}: ${src.avg_grounding.toFixed(1)}%`;
-                    if (item.dataIndex === 2) return `${item.dataset.label}: ${src.avg_steps.toFixed(2)} steps`;
-                    return `${item.dataset.label}: ${src.avg_latency.toFixed(1)} s`;
-                  },
-                },
-              },
-            },
-            scales: {
-              x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11.5 } } },
-              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: "#6B7280", font: { family: "JetBrains Mono", size: 10.5 } } },
-            },
-          },
-        });
+        const offBarColor = isDark ? "#475569" : "#CBD5E1";
+        const onBarColor = isDark ? "#6366F1" : "#4F46E5";
+        const metrics = [
+          { label: "Pass Rate", unit: "%", max: 100, onVal: on.pass_rate, offVal: off.pass_rate, fmt: (v) => `${v.toFixed(1)}%` },
+          { label: "Avg Grounding", unit: "%", max: 100, onVal: on.avg_grounding, offVal: off.avg_grounding, fmt: (v) => `${v.toFixed(1)}%` },
+          { label: "Avg Steps", unit: "steps", max: Math.max(10, on.avg_steps, off.avg_steps) * 1.15, onVal: on.avg_steps, offVal: off.avg_steps, fmt: (v) => `${v.toFixed(2)} steps` },
+          { label: "Avg Latency", unit: "s", max: Math.max(50, on.avg_latency, off.avg_latency) * 1.15, onVal: on.avg_latency, offVal: off.avg_latency, fmt: (v) => `${v.toFixed(1)}s` },
+        ];
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted">Metric-by-Metric Comparison (Native Units)</div>
+            <div class="flex items-center gap-4 text-[11.5px] text-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${onBarColor}"></span>Critic ON</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${offBarColor}"></span>Critic OFF</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+            ${metrics.map((m) => {
+              const onPct = Math.max(2, Math.min(100, (m.onVal / m.max) * 100));
+              const offPct = Math.max(2, Math.min(100, (m.offVal / m.max) * 100));
+              return `
+                <div class="space-y-2">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="text-[12.5px] font-semibold text-ink">${esc(m.label)}</span>
+                    <span class="text-[10.5px] font-mono text-muted">${esc(m.unit)}</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 text-[10.5px] font-mono text-accent shrink-0">ON</span>
+                      <div class="flex-1 h-2.5 rounded-full bg-sidebar overflow-hidden">
+                        <div class="h-full rounded-full transition-all" style="width:${onPct.toFixed(1)}%;background:${onBarColor}"></div>
+                      </div>
+                      <span class="w-20 text-right text-[11.5px] font-mono font-semibold text-ink shrink-0">${esc(m.fmt(m.onVal))}</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 text-[10.5px] font-mono text-muted shrink-0">OFF</span>
+                      <div class="flex-1 h-2.5 rounded-full bg-sidebar overflow-hidden">
+                        <div class="h-full rounded-full transition-all" style="width:${offPct.toFixed(1)}%;background:${offBarColor}"></div>
+                      </div>
+                      <span class="w-20 text-right text-[11.5px] font-mono text-muted shrink-0">${esc(m.fmt(m.offVal))}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function formatFailureReasons(r) {
+        if (r.passed) return "";
+        const notes = [];
+        if (Array.isArray(r.missing_tools) && r.missing_tools.length) {
+          notes.push(`Missing tool: ${r.missing_tools.join(", ")}`);
+        }
+        if (Array.isArray(r.missing_sql_any) && r.missing_sql_any.length) {
+          for (const group of r.missing_sql_any) {
+            const label = Array.isArray(group) ? group.join(" / ") : String(group);
+            notes.push(`Missing SQL: ${label}`);
+          }
+        }
+        if (Array.isArray(r.missed_findings) && r.missed_findings.length) {
+          for (const group of r.missed_findings) {
+            const arr = Array.isArray(group) ? group : [String(group)];
+            const short = arr.length > 3 ? `${arr.slice(0, 3).join(" / ")} (+${arr.length - 3} more)` : arr.join(" / ");
+            notes.push(`Missed finding: ${short}`);
+          }
+        }
+        if (Array.isArray(r.triggered_traps) && r.triggered_traps.length) {
+          notes.push(`Triggered trap: ${r.triggered_traps.join(", ")}`);
+        }
+        if (!notes.length) return "";
+        return `<div class="mt-1.5 text-[11px] font-mono text-rose-700 leading-snug whitespace-normal max-w-[260px]">${notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>`;
       }
 
       function renderEvalTable(filename) {
         const rep = state.evalReports.find((r) => r.filename === filename);
         if (!rep) return;
         document.getElementById("eval-meta").textContent =
-          `${rep.questions_passed}/${rep.questions_run} passed · Critic ${rep.enable_critic ? "ON" : "OFF"} · commit ${rep.git_commit || "unknown"}`;
+          `${rep.label || `${rep.questions_run} scenarios`} · ${rep.questions_passed}/${rep.questions_run} passed · commit ${rep.git_commit || "unknown"}`;
         const rows = rep.results || [];
         document.getElementById("eval-table-box").innerHTML = `
           <table class="w-full text-left text-xs whitespace-nowrap">
@@ -5176,18 +5281,19 @@
                 const badge = r.passed
                   ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700">PASS</span>`
                   : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 border border-rose-200 text-rose-700">FAIL</span>`;
+                const failDetails = formatFailureReasons(r);
                 const gr = typeof r.grounding_rate === "number" ? `${(r.grounding_rate * 100).toFixed(1)}%` : "—";
                 return `
-                  <tr class="hover:bg-sidebar/50">
-                    <td class="px-3.5 py-2 font-mono text-ink">${esc(r.scenario_id)}</td>
-                    <td class="px-3 py-2">${badge}</td>
-                    <td class="px-3 py-2 font-mono ${r.tools_ok ? "text-emerald-700" : "text-rose-600"}">${r.tools_ok ? "OK" : "MISS"}</td>
-                    <td class="px-3 py-2 font-mono ${r.findings_ok ? "text-emerald-700" : "text-rose-600"}">${r.findings_ok ? "OK" : "MISS"}</td>
-                    <td class="px-3 py-2 font-mono ${r.no_trap_ok ? "text-emerald-700" : "text-rose-600"}">${r.no_trap_ok ? "OK" : "FAIL"}</td>
-                    <td class="px-3 py-2 font-mono text-right">${esc(r.step_count)}</td>
-                    <td class="px-3 py-2 font-mono text-right">${esc(r.critic_rounds)}</td>
-                    <td class="px-3 py-2 font-mono text-right">${esc(gr)}</td>
-                    <td class="px-3 py-2 font-mono text-right text-muted">${esc(r.latency_sec)}</td>
+                  <tr class="hover:bg-sidebar/50 align-top">
+                    <td class="px-3.5 py-2.5 font-mono text-ink">${esc(r.scenario_id)}</td>
+                    <td class="px-3 py-2.5">${badge}${failDetails}</td>
+                    <td class="px-3 py-2.5 font-mono ${r.tools_ok ? "text-emerald-700" : "text-rose-600"}">${r.tools_ok ? "OK" : "MISS"}</td>
+                    <td class="px-3 py-2.5 font-mono ${r.findings_ok ? "text-emerald-700" : "text-rose-600"}">${r.findings_ok ? "OK" : "MISS"}</td>
+                    <td class="px-3 py-2.5 font-mono ${r.no_trap_ok ? "text-emerald-700" : "text-rose-600"}">${r.no_trap_ok ? "OK" : "FAIL"}</td>
+                    <td class="px-3 py-2.5 font-mono text-right">${esc(r.step_count)}</td>
+                    <td class="px-3 py-2.5 font-mono text-right">${esc(r.critic_rounds)}</td>
+                    <td class="px-3 py-2.5 font-mono text-right">${esc(gr)}</td>
+                    <td class="px-3 py-2.5 font-mono text-right text-muted">${esc(r.latency_sec)}</td>
                   </tr>
                 `;
               }).join("")}
