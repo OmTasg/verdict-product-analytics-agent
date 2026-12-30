@@ -2696,6 +2696,21 @@
                 class="bg-sidebar border border-line rounded-lg px-3 py-1.5 text-xs font-mono text-ink focus:outline-none focus:border-indigo-400"
               ></select>
             </div>
+            <div class="rounded-xl border border-line bg-sidebar/60 px-4 py-3 mb-4">
+              <div class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-muted mb-2">
+                How to Read This Scorecard
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-[11.5px] text-muted leading-snug">
+                <div><strong class="text-ink">PASS:</strong> Earned only when <code class="font-mono text-[10.5px]">Tools</code>, <code class="font-mono text-[10.5px]">Findings</code>, and <code class="font-mono text-[10.5px]">Trap</code> are all <code class="font-mono text-[10.5px]">OK</code>.</div>
+                <div><strong class="text-ink">Steps:</strong> Tool-calling rounds executed before finalizing (max 10, plus a small Critic fix-up cushion).</div>
+                <div><strong class="text-ink">Tools:</strong> Called the required DuckDB/SciPy tools (e.g., <code class="font-mono text-[10.5px]">check_srm</code>, <code class="font-mono text-[10.5px]">two_proportion_ztest</code>, <code class="font-mono text-[10.5px]">pareto_breakdown</code>).</div>
+                <div><strong class="text-ink">Critic:</strong> Number of adversarial review rounds run (<code class="font-mono text-[10.5px]">0</code> when Critic is OFF, <code class="font-mono text-[10.5px]">1-2</code> when ON).</div>
+                <div><strong class="text-ink">Findings:</strong> Memo reported the true root cause and verified numbers from the answer key.</div>
+                <div><strong class="text-ink">Grounding:</strong> Share of numbers in the memo verified directly against raw tool outputs (anti-hallucination check).</div>
+                <div><strong class="text-ink">Trap:</strong> Avoided misleading claims (e.g., declaring a winner on a null result or shipping an SRM test).</div>
+                <div><strong class="text-ink">Sec:</strong> Total runtime in seconds.</div>
+              </div>
+            </div>
             <div id="eval-table-box" class="overflow-x-auto rounded-xl border border-line"></div>
           </div>
         </section>
@@ -5266,14 +5281,14 @@
             <thead class="bg-sidebar border-b border-line text-muted">
               <tr>
                 <th class="px-3.5 py-2.5 font-medium">Scenario</th>
-                <th class="px-3 py-2.5 font-medium">Status</th>
-                <th class="px-3 py-2.5 font-medium">Tools</th>
-                <th class="px-3 py-2.5 font-medium">Findings</th>
-                <th class="px-3 py-2.5 font-medium">Trap</th>
-                <th class="px-3 py-2.5 font-medium text-right">Steps</th>
-                <th class="px-3 py-2.5 font-medium text-right">Critic</th>
-                <th class="px-3 py-2.5 font-medium text-right">Grounding</th>
-                <th class="px-3 py-2.5 font-medium text-right">Sec</th>
+                <th class="px-3 py-2.5 font-medium cursor-help" title="Earned only when Tools, Findings, and Trap are all OK.">Status</th>
+                <th class="px-3 py-2.5 font-medium cursor-help" title="Called the required DuckDB/SciPy tools (e.g., check_srm, two_proportion_ztest, pareto_breakdown).">Tools</th>
+                <th class="px-3 py-2.5 font-medium cursor-help" title="Memo reported the true root cause and verified numbers from the answer key.">Findings</th>
+                <th class="px-3 py-2.5 font-medium cursor-help" title="Avoided misleading claims (e.g., declaring a winner on a null result or shipping an SRM test).">Trap</th>
+                <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Tool-calling rounds executed before finalizing (max 10, plus a small Critic fix-up cushion).">Steps</th>
+                <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Number of adversarial review rounds run (0 when Critic is OFF, 1-2 when ON).">Critic</th>
+                <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Share of numbers in the memo verified directly against raw tool outputs (anti-hallucination check).">Grounding</th>
+                <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Total runtime in seconds.">Sec</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100 text-gray-800">
