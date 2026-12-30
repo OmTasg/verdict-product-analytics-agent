@@ -1064,32 +1064,88 @@
       }
 
       /* Editorial-engineering system for interior views (Stripe / Vercel / Hex) */
+      .ed-canvas {
+        background-color: #f6f7fa;
+        background-image: radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px);
+        background-size: 24px 24px;
+        padding-bottom: 3.5rem;
+      }
+      html.dark .ed-canvas {
+        background-color: #0b0d14;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      }
       .ed-header {
         position: relative;
         overflow: hidden;
-        background: #f8f9fc;
-        border-bottom: 1px solid var(--line);
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 2rem;
       }
       .ed-header::before {
         content: "";
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background-image: radial-gradient(rgba(17, 24, 39, 0.085) 1px, transparent 1px);
-        background-size: 22px 22px;
+        background-image:
+          radial-gradient(640px 260px at 88% 0%, rgba(79, 70, 229, 0.06), transparent 70%),
+          radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+        background-size: 100% 100%, 24px 24px;
         z-index: 0;
+      }
+      .ed-hero-ambient::before {
+        background-image:
+          radial-gradient(720px 340px at 14% 24%, rgba(79, 70, 229, 0.085), transparent 68%),
+          radial-gradient(560px 280px at 90% 80%, rgba(99, 102, 241, 0.06), transparent 70%),
+          radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 24px 24px;
       }
       .ed-header > * {
         position: relative;
         z-index: 1;
       }
-      .ed-band {
-        background: var(--bg);
-        border-bottom: 1px solid var(--line);
+      /* Separated white panels resting on the tinted dot-grid canvas */
+      .ed-band,
+      .ed-band-muted,
+      .ed-console {
+        background: transparent;
+        border: none;
+        padding: 0 1.5rem;
+        margin-bottom: 2rem;
       }
-      .ed-band-muted {
-        background: #f8f9fc;
-        border-bottom: 1px solid var(--line);
+      @media (min-width: 1024px) {
+        .ed-band,
+        .ed-band-muted,
+        .ed-console {
+          padding: 0 2.5rem;
+        }
+      }
+      .ed-band > div,
+      .ed-band-muted > div,
+      .ed-console > div {
+        max-width: 1040px;
+        margin-left: auto;
+        margin-right: auto;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      .ed-band-flush > div {
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 0 !important;
+      }
+      .ed-pipeline-band > div {
+        background-color: #ffffff;
+        background-image: repeating-linear-gradient(
+          -45deg,
+          rgba(15, 23, 42, 0.018) 0px,
+          rgba(15, 23, 42, 0.018) 1px,
+          transparent 1px,
+          transparent 10px
+        );
       }
       .ed-eyebrow {
         font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -1100,30 +1156,66 @@
         color: var(--muted);
       }
       .ed-console {
-        background: #0f1117;
-        color: #e5e7eb;
-        border-top: 1px solid #1e2430;
-        border-bottom: 1px solid #1e2430;
+        color: var(--ink);
+      }
+      .ed-console-frame {
+        background: #f8f9fc;
+        border: 1px solid #e5e7eb;
       }
       .ed-console-header {
-        background: #141822;
-        border-bottom: 1px solid #1e2430;
+        background: #f1f3f8;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .ed-console-dot {
+        background: #cbd5e1;
+      }
+      .ed-console-code {
+        color: #1f2937;
       }
       .ed-console-tab {
         padding: 0.7rem 0.25rem;
         font-family: "JetBrains Mono", ui-monospace, monospace;
         font-size: 0.75rem;
         font-weight: 500;
-        color: #9ca3af;
+        color: var(--muted);
         border-bottom: 2px solid transparent;
         transition: color 140ms ease, border-color 140ms ease;
       }
       .ed-console-tab:hover {
-        color: #f3f4f6;
+        color: var(--ink);
       }
       .ed-console-tab.active {
-        color: #f9fafb;
-        border-bottom-color: #6366f1;
+        color: var(--ink);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+      }
+      /* Ablation panels & Key Takeaway strip */
+      .ed-ablation-panel-on {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-top: 3px solid #4f46e5;
+        border-radius: 14px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+      .ed-ablation-panel-off {
+        background: #fafafc;
+        border: 1px solid #e5e7eb;
+        border-top: 3px solid #cbd5e1;
+        border-radius: 14px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      }
+      .ed-metric-tile {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+      }
+      .ed-takeaway {
+        background: #f3f4ff;
+        border: 1px solid #dce0fa;
+        border-left: 3px solid #4f46e5;
+        border-radius: 12px;
+        color: #374151;
       }
       .ed-ledger-row {
         transition: background-color 120ms ease;
@@ -1155,26 +1247,94 @@
       .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
         border-color: var(--line);
       }
-      html.dark .ed-header,
-      html.dark .ed-band-muted {
-        background: #11151e;
-        border-bottom-color: #242a38;
+      html.dark .ed-header {
+        background: #10131c;
+        border-bottom-color: rgba(255, 255, 255, 0.08);
       }
       html.dark .ed-header::before {
-        background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+        background-image:
+          radial-gradient(640px 260px at 88% 0%, rgba(99, 102, 241, 0.12), transparent 70%),
+          radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+        background-size: 100% 100%, 24px 24px;
       }
-      html.dark .ed-band {
-        background: #0d1017;
-        border-bottom-color: #242a38;
+      html.dark .ed-hero-ambient::before {
+        background-image:
+          radial-gradient(720px 340px at 14% 24%, rgba(99, 102, 241, 0.16), transparent 68%),
+          radial-gradient(560px 280px at 90% 80%, rgba(79, 70, 229, 0.1), transparent 70%),
+          radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 24px 24px;
+      }
+      html.dark .ed-band > div,
+      html.dark .ed-band-muted > div,
+      html.dark .ed-console > div {
+        background: #12151f;
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+      html.dark .ed-band-flush > div {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+      html.dark .ed-pipeline-band > div {
+        background-color: #12151f;
+        background-image: repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.022) 0px,
+          rgba(255, 255, 255, 0.022) 1px,
+          transparent 1px,
+          transparent 10px
+        );
       }
       html.dark .ed-console {
-        background: #07090e;
-        border-top-color: #242a38;
-        border-bottom-color: #242a38;
+        color: #e5e7eb;
+      }
+      html.dark .ed-console-frame {
+        background: #0b0e14;
+        border-color: rgba(255, 255, 255, 0.08);
       }
       html.dark .ed-console-header {
-        background: #0d111a;
-        border-bottom-color: #242a38;
+        background: #171b27;
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+      }
+      html.dark .ed-console-dot {
+        background: #3f4556;
+      }
+      html.dark .ed-console-code {
+        color: #d1d5db;
+      }
+      html.dark .ed-console-tab {
+        color: #9ca3af;
+      }
+      html.dark .ed-console-tab:hover {
+        color: #f3f4f6;
+      }
+      html.dark .ed-console-tab.active {
+        color: #f9fafb;
+        border-bottom-color: #6366f1;
+      }
+      html.dark .ed-ablation-panel-on {
+        background: #12151f;
+        border-color: rgba(255, 255, 255, 0.08);
+        border-top-color: #6366f1;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+      html.dark .ed-ablation-panel-off {
+        background: #0f121a;
+        border-color: rgba(255, 255, 255, 0.08);
+        border-top-color: #475569;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+      html.dark .ed-metric-tile {
+        background: #12151f;
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+      }
+      html.dark .ed-takeaway {
+        background: rgba(79, 70, 229, 0.1);
+        border-color: rgba(129, 140, 248, 0.28);
+        border-left-color: #6366f1;
+        color: #d1d5db;
       }
       html.dark .ed-ledger-row:hover {
         background-color: rgba(255, 255, 255, 0.03);
@@ -2086,7 +2246,7 @@
         </section>
 
         <!-- VIEW: HOW IT WORKS (01 / ARCHITECTURE) -->
-        <section id="view-overview" class="app-view hidden fade-in overflow-y-auto w-full">
+        <section id="view-overview" class="app-view ed-canvas hidden fade-in overflow-y-auto w-full">
           <!-- Full-width dot-grid editorial header band -->
           <header class="ed-header interactive-grid">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
@@ -2137,7 +2297,7 @@
           </div>
 
           <!-- Horizontal System Pipeline (equal heights, crisp hairline connectors) -->
-          <div class="ed-band-muted">
+          <div class="ed-band-muted ed-pipeline-band">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
               <div class="ed-eyebrow mb-5">System Pipeline</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-y-4 lg:gap-y-0 items-stretch">
@@ -2344,50 +2504,50 @@
             </div>
           </div>
 
-          <!-- Dark Code-Console Frame (real live previews from GET /api/semantic-layer) -->
+          <!-- Live Semantic Layer Code-Console Frame (light/dark adaptive) -->
           <div class="ed-console">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
               <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400">
+                <div class="ed-eyebrow">
                   Live Semantic Layer Inspection
                 </div>
-                <div class="font-mono text-[11.5px] text-gray-400">
-                  Served directly from the repository via <code class="text-indigo-300">GET /api/semantic-layer</code>
+                <div class="font-mono text-[11.5px] text-muted">
+                  Served directly from the repository via <code class="text-accent">GET /api/semantic-layer</code>
                 </div>
               </div>
-              <div class="rounded-xl border border-[#242a38] overflow-hidden bg-[#0b0e14]">
+              <div class="ed-console-frame rounded-xl overflow-hidden">
                 <div class="ed-console-header px-4 flex items-center justify-between gap-4">
                   <div class="flex items-center gap-5 overflow-x-auto">
                     <div class="flex items-center gap-1.5 shrink-0 py-3" aria-hidden="true">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#3f4556]"></span>
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#3f4556]"></span>
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#3f4556]"></span>
+                      <span class="ed-console-dot w-2.5 h-2.5 rounded-full"></span>
+                      <span class="ed-console-dot w-2.5 h-2.5 rounded-full"></span>
+                      <span class="ed-console-dot w-2.5 h-2.5 rounded-full"></span>
                     </div>
                     <button
                       type="button"
                       class="ed-console-tab active"
                       data-console-tab="yaml"
                     >
-                      config/metrics.yaml <span id="sl-counts" class="text-[10.5px] text-gray-500 ml-1"></span>
+                      config/metrics.yaml <span id="sl-counts" class="text-[10.5px] text-muted ml-1"></span>
                     </button>
                     <button
                       type="button"
                       class="ed-console-tab"
                       data-console-tab="schema"
                     >
-                      get_schema() <span id="sl-schema-badge" class="text-[10.5px] text-gray-500 ml-1"></span>
+                      get_schema() <span id="sl-schema-badge" class="text-[10.5px] text-muted ml-1"></span>
                     </button>
                   </div>
                 </div>
                 <pre
                   id="sl-yaml-preview"
                   data-console-panel="yaml"
-                  class="max-h-[380px] overflow-auto p-5 text-[11.5px] font-mono text-[#d1d5db] leading-[1.65] whitespace-pre"
+                  class="ed-console-code max-h-[380px] overflow-auto p-5 text-[11.5px] font-mono leading-[1.65] whitespace-pre"
                 >Loading config/metrics.yaml...</pre>
                 <pre
                   id="sl-schema-preview"
                   data-console-panel="schema"
-                  class="hidden max-h-[380px] overflow-auto p-5 text-[11.5px] font-mono text-[#d1d5db] leading-[1.65] whitespace-pre"
+                  class="ed-console-code hidden max-h-[380px] overflow-auto p-5 text-[11.5px] font-mono leading-[1.65] whitespace-pre"
                 >Loading schema preview...</pre>
               </div>
             </div>
@@ -2432,7 +2592,7 @@
               <div>
                 <div class="flex items-center justify-between mb-4">
                   <div class="ed-eyebrow">Design Choices &amp; Why</div>
-                  <button onclick="switchView('investigate')" class="text-[12.5px] font-medium text-accent hover:underline">
+                  <button type="button" onclick="setMode('replay'); document.getElementById('demos-list')?.classList.remove('hidden'); if (state.demos.length) { loadDemoTrace(state.demos[0].id); } else { switchView('investigate'); }" class="text-[12.5px] font-medium text-accent hover:underline">
                     Explore saved investigations →
                   </button>
                 </div>
@@ -2478,7 +2638,7 @@
         </section>
 
         <!-- VIEW: DATASET (02 / DATASET) -->
-        <section id="view-warehouse" class="app-view hidden fade-in overflow-y-auto w-full">
+        <section id="view-warehouse" class="app-view ed-canvas hidden fade-in overflow-y-auto w-full">
           <!-- Header band -->
           <header class="ed-header interactive-grid">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
@@ -2666,9 +2826,9 @@
             </div>
           </div>
 
-          <!-- Interactive Table Explorer (notebook toolbar + flush edge-to-edge preview) -->
+          <!-- Interactive Table Explorer (aligned notebook toolbar + table preview) -->
           <div class="ed-band">
-            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-6">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
               <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-3">
@@ -2693,23 +2853,23 @@
                 </div>
               </div>
 
-              <!-- Flat notebook tab bar -->
-              <div id="table-switcher" class="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line"></div>
+              <!-- Flat notebook tab bar (one clean row per schema, no orphaned labels) -->
+              <div id="table-switcher" class="divide-y divide-gray-100 border-t border-b border-line"></div>
 
               <!-- Quiet inline metadata line -->
               <div id="table-meta-pills" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-[11.5px] font-mono text-muted"></div>
-            </div>
 
-            <!-- Flush edge-to-edge monospace table preview -->
-            <div id="table-preview-box" class="h-[420px] max-h-[60vh] overflow-auto overscroll-contain border-t border-b border-line bg-canvas">
-              <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-4 text-xs text-muted">Select a table to preview rows.</div>
+              <!-- Aligned monospace table preview -->
+              <div id="table-preview-box" class="h-[420px] max-h-[60vh] overflow-auto overscroll-contain rounded-lg border border-line bg-canvas">
+                <div class="p-4 text-xs text-muted">Select a table to preview rows.</div>
+              </div>
+              <div id="table-preview-footer" class="pt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted"></div>
             </div>
-            <div id="table-preview-footer" class="max-w-[1040px] mx-auto px-8 lg:px-12 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted"></div>
           </div>
         </section>
 
         <!-- VIEW: THE 8 TRAPS (03 / BENCHMARK SUITE) -->
-        <section id="view-traps" class="app-view hidden fade-in overflow-y-auto w-full">
+        <section id="view-traps" class="app-view ed-canvas hidden fade-in overflow-y-auto w-full">
           <!-- Header band -->
           <header class="ed-header interactive-grid">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
@@ -2779,7 +2939,7 @@
         </section>
 
         <!-- VIEW: BENCHMARKS & EVALS (04 / EVALUATION) -->
-        <section id="view-benchmarks" class="app-view hidden fade-in overflow-y-auto w-full">
+        <section id="view-benchmarks" class="app-view ed-canvas hidden fade-in overflow-y-auto w-full">
           <!-- Header band -->
           <header class="ed-header interactive-grid">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
@@ -2794,15 +2954,15 @@
             </div>
           </header>
 
-          <!-- Giant unboxed tabular comparison headlines + native-unit bars -->
-          <div class="ed-band">
-            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
-              <div class="ed-eyebrow mb-5">Critic ON vs. OFF Ablation Study</div>
-              <div id="ablation-cards" class="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-gray-100 pb-8 border-b border-line"></div>
-              <div id="ablation-bars" class="py-8 border-b border-line"></div>
+          <!-- Separated Critic ON/OFF panels, 2x2 metric tiles, and indigo Key Takeaway -->
+          <div class="ed-band ed-band-flush">
+            <div class="max-w-[1040px] mx-auto space-y-6">
+              <div class="ed-eyebrow">Critic ON vs. OFF Ablation Study</div>
+              <div id="ablation-cards" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"></div>
+              <div id="ablation-bars" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
               <div
                 id="ablation-takeaway"
-                class="mt-6 border-l-2 border-l-accent pl-4 py-1 text-[13.5px] text-muted leading-relaxed max-w-4xl"
+                class="ed-takeaway p-5 text-[13.5px] leading-relaxed"
               >
                 Loading benchmark comparison...
               </div>
@@ -2901,9 +3061,9 @@
         </section>
 
         <!-- VIEW: ABOUT OM (05 / PROFILE) -->
-        <section id="view-about" class="app-view hidden fade-in overflow-y-auto w-full">
+        <section id="view-about" class="app-view ed-canvas hidden fade-in overflow-y-auto w-full">
           <!-- Unboxed magazine-style hero directly on .ed-header dot-grid band -->
-          <header class="ed-header interactive-grid">
+          <header class="ed-header ed-hero-ambient interactive-grid">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-10">
               <div class="ed-eyebrow mb-5">05 / PROFILE</div>
               <div class="flex flex-col sm:flex-row sm:items-center gap-6 md:gap-8">
@@ -5044,7 +5204,7 @@
         ].filter((g) => g.items.length);
 
         wrap.innerHTML = groups
-          .map((g, gi) => {
+          .map((g) => {
             const tabs = g.items
               .map((t) => {
                 const shortName = t.name.includes(".") ? t.name.split(".")[1] : t.name;
@@ -5052,8 +5212,12 @@
                 return `<button type="button" data-table-pill="${esc(t.name)}" title="${esc(t.name)}: ${esc(t.description || "")}" class="ed-tab-pill ${active ? "active" : ""}">${esc(shortName)}</button>`;
               })
               .join("");
-            const divider = gi > 0 ? `<span class="hidden sm:inline-block h-4 w-px mx-1" style="background:var(--line)" aria-hidden="true"></span>` : "";
-            return `${divider}<span class="text-[10px] font-mono uppercase tracking-wider text-muted py-2">${esc(g.label)}</span>${tabs}`;
+            return `
+              <div class="flex flex-wrap items-center gap-x-5 gap-y-0.5">
+                <span class="w-[104px] shrink-0 text-[10px] font-mono uppercase tracking-wider text-muted py-2">${esc(g.label)}</span>
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-0.5 flex-1 min-w-0">${tabs}</div>
+              </div>
+            `;
           })
           .join("");
 
@@ -5104,14 +5268,14 @@
 
         const box = document.getElementById("table-preview-box");
         const footer = document.getElementById("table-preview-footer");
-        box.innerHTML = `<div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-4 text-xs font-mono text-muted">Loading ${esc(name)}...</div>`;
+        box.innerHTML = `<div class="p-4 text-xs font-mono text-muted">Loading ${esc(name)}...</div>`;
         if (footer) footer.textContent = "";
 
         const res = await fetch(`/api/tables/${encodeURIComponent(name)}?limit=${limit}`);
         const data = await res.json();
         if (state.activeTableName !== name) return; // ignore stale response
         if (!data.ok) {
-          box.innerHTML = `<div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-4 text-xs text-amber-800 bg-amber-50">${esc(data.error || "Unavailable")}</div>`;
+          box.innerHTML = `<div class="p-4 text-xs text-amber-800 bg-amber-50">${esc(data.error || "Unavailable")}</div>`;
           return;
         }
         const cols = data.columns || [];
@@ -5323,49 +5487,49 @@
           const gDelta = on.avg_grounding - off.avg_grounding;
           const gDeltaLabel = `${gDelta >= 0 ? "+" : ""}${gDelta.toFixed(1)}pp`;
           document.getElementById("ablation-cards").innerHTML = `
-            <div class="pb-8 md:pb-0 md:pr-10">
-              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+            <div class="ed-ablation-panel-on p-6 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-line">
                 <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">Critic ON · ${esc(n)} scenarios</span>
                 <span class="font-mono text-[11px] text-muted">${esc(state.ablation.critic_on_file)}</span>
               </div>
-              <div class="flex flex-wrap items-baseline gap-x-8 gap-y-4">
-                <div>
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Pass</div>
-                  <div class="text-[44px] font-semibold font-mono tracking-[-0.04em] leading-none text-ink tabular-nums">${onPass}<span class="text-[26px] text-muted font-normal"> / ${n}</span></div>
-                  <div class="text-[12px] font-mono text-muted mt-1.5">${on.pass_rate.toFixed(1)}%</div>
+              <div class="grid grid-cols-3 gap-4 items-start">
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-2 leading-none">Pass</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] leading-none text-ink tabular-nums whitespace-nowrap">${onPass}<span class="text-[20px] text-muted font-normal">/${n}</span></div>
+                  <div class="text-[11.5px] font-mono text-muted mt-2 tabular-nums">${on.pass_rate.toFixed(1)}%</div>
                 </div>
-                <div>
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Grounding</div>
-                  <div class="text-[36px] font-semibold font-mono tracking-[-0.03em] leading-none text-ink tabular-nums">${on.avg_grounding.toFixed(1)}%</div>
-                  <div class="text-[12px] font-mono text-emerald-700 font-medium mt-1.5">${gDeltaLabel} vs. OFF</div>
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-2 leading-none">Grounding</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] leading-none text-ink tabular-nums whitespace-nowrap">${on.avg_grounding.toFixed(1)}%</div>
+                  <div class="text-[11.5px] font-mono text-emerald-700 font-medium mt-2 tabular-nums">${gDeltaLabel} vs. OFF</div>
                 </div>
-                <div>
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Latency / Steps</div>
-                  <div class="text-[24px] font-semibold font-mono tracking-[-0.02em] leading-none text-ink tabular-nums">${on.avg_latency.toFixed(1)}s</div>
-                  <div class="text-[12px] font-mono text-muted mt-2">${on.avg_steps.toFixed(2)} avg steps</div>
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-2 leading-none">Latency</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] leading-none text-ink tabular-nums whitespace-nowrap">${on.avg_latency.toFixed(1)}s</div>
+                  <div class="text-[11.5px] font-mono text-muted mt-2 tabular-nums">${on.avg_steps.toFixed(2)} avg steps</div>
                 </div>
               </div>
             </div>
-            <div class="pt-8 md:pt-0 md:pl-10 border-t md:border-t-0 border-line">
-              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+            <div class="ed-ablation-panel-off p-6 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-line">
                 <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Critic OFF · ${esc(n)} scenarios</span>
                 <span class="font-mono text-[11px] text-muted">${esc(state.ablation.critic_off_file)}</span>
               </div>
-              <div class="flex flex-wrap items-baseline gap-x-8 gap-y-4">
-                <div>
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Pass</div>
-                  <div class="text-[44px] font-semibold font-mono tracking-[-0.04em] leading-none text-ink tabular-nums">${offPass}<span class="text-[26px] text-muted font-normal"> / ${n}</span></div>
-                  <div class="text-[12px] font-mono text-muted mt-1.5">${off.pass_rate.toFixed(1)}%</div>
+              <div class="grid grid-cols-3 gap-4 items-start">
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-2 leading-none">Pass</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] leading-none text-ink tabular-nums whitespace-nowrap">${offPass}<span class="text-[20px] text-muted font-normal">/${n}</span></div>
+                  <div class="text-[11.5px] font-mono text-muted mt-2 tabular-nums">${off.pass_rate.toFixed(1)}%</div>
                 </div>
-                <div>
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Grounding</div>
-                  <div class="text-[36px] font-semibold font-mono tracking-[-0.03em] leading-none text-muted tabular-nums">${off.avg_grounding.toFixed(1)}%</div>
-                  <div class="text-[12px] font-mono text-muted mt-1.5">baseline</div>
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-2 leading-none">Grounding</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] leading-none text-muted tabular-nums whitespace-nowrap">${off.avg_grounding.toFixed(1)}%</div>
+                  <div class="text-[11.5px] font-mono text-muted mt-2">baseline</div>
                 </div>
-                <div>
-                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Latency / Steps</div>
-                  <div class="text-[24px] font-semibold font-mono tracking-[-0.02em] leading-none text-muted tabular-nums">${off.avg_latency.toFixed(1)}s</div>
-                  <div class="text-[12px] font-mono text-muted mt-2">${off.avg_steps.toFixed(2)} avg steps</div>
+                <div class="min-w-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-2 leading-none">Latency</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] leading-none text-muted tabular-nums whitespace-nowrap">${off.avg_latency.toFixed(1)}s</div>
+                  <div class="text-[11.5px] font-mono text-muted mt-2 tabular-nums">${off.avg_steps.toFixed(2)} avg steps</div>
                 </div>
               </div>
             </div>
@@ -5403,45 +5567,34 @@
           { label: "Avg Steps", unit: "steps", max: Math.max(10, on.avg_steps, off.avg_steps) * 1.15, onVal: on.avg_steps, offVal: off.avg_steps, fmt: (v) => `${v.toFixed(2)} steps` },
           { label: "Avg Latency", unit: "s", max: Math.max(50, on.avg_latency, off.avg_latency) * 1.15, onVal: on.avg_latency, offVal: off.avg_latency, fmt: (v) => `${v.toFixed(1)}s` },
         ];
-        container.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted">Metric-by-Metric Comparison (Native Units)</div>
-            <div class="flex items-center gap-4 text-[11.5px] text-muted">
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${onBarColor}"></span>Critic ON</span>
-              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${offBarColor}"></span>Critic OFF</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
-            ${metrics.map((m) => {
-              const onPct = Math.max(2, Math.min(100, (m.onVal / m.max) * 100));
-              const offPct = Math.max(2, Math.min(100, (m.offVal / m.max) * 100));
-              return `
-                <div class="space-y-2">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <span class="text-[12.5px] font-semibold text-ink">${esc(m.label)}</span>
-                    <span class="text-[10.5px] font-mono text-muted">${esc(m.unit)}</span>
+        container.innerHTML = metrics.map((m) => {
+          const onPct = Math.max(2, Math.min(100, (m.onVal / m.max) * 100));
+          const offPct = Math.max(2, Math.min(100, (m.offVal / m.max) * 100));
+          return `
+            <div class="ed-metric-tile p-5 space-y-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-[13px] font-semibold text-ink">${esc(m.label)}</span>
+                <span class="text-[10.5px] font-mono uppercase tracking-wider text-muted">${esc(m.unit)}</span>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 text-[10.5px] font-mono font-semibold text-accent shrink-0">ON</span>
+                  <div class="flex-1 h-2.5 rounded-full bg-sidebar overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${onPct.toFixed(1)}%;background:${onBarColor}"></div>
                   </div>
-                  <div class="space-y-1.5">
-                    <div class="flex items-center gap-2.5">
-                      <span class="w-8 text-[10.5px] font-mono text-accent shrink-0">ON</span>
-                      <div class="flex-1 h-2.5 rounded-full bg-sidebar overflow-hidden">
-                        <div class="h-full rounded-full transition-all" style="width:${onPct.toFixed(1)}%;background:${onBarColor}"></div>
-                      </div>
-                      <span class="w-20 text-right text-[11.5px] font-mono font-semibold text-ink shrink-0">${esc(m.fmt(m.onVal))}</span>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                      <span class="w-8 text-[10.5px] font-mono text-muted shrink-0">OFF</span>
-                      <div class="flex-1 h-2.5 rounded-full bg-sidebar overflow-hidden">
-                        <div class="h-full rounded-full transition-all" style="width:${offPct.toFixed(1)}%;background:${offBarColor}"></div>
-                      </div>
-                      <span class="w-20 text-right text-[11.5px] font-mono text-muted shrink-0">${esc(m.fmt(m.offVal))}</span>
-                    </div>
-                  </div>
+                  <span class="w-[74px] text-right text-[12px] font-mono font-semibold text-ink tabular-nums shrink-0">${esc(m.fmt(m.onVal))}</span>
                 </div>
-              `;
-            }).join("")}
-          </div>
-        `;
+                <div class="flex items-center gap-3">
+                  <span class="w-8 text-[10.5px] font-mono text-muted shrink-0">OFF</span>
+                  <div class="flex-1 h-2.5 rounded-full bg-sidebar overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width:${offPct.toFixed(1)}%;background:${offBarColor}"></div>
+                  </div>
+                  <span class="w-[74px] text-right text-[12px] font-mono text-muted tabular-nums shrink-0">${esc(m.fmt(m.offVal))}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
 
       function formatFailureReasons(r) {
