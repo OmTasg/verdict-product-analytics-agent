@@ -1062,6 +1062,140 @@
       html.dark .ring-white {
         --tw-ring-color: #0d1017 !important;
       }
+
+      /* Editorial-engineering system for interior views (Stripe / Vercel / Hex) */
+      .ed-header {
+        position: relative;
+        overflow: hidden;
+        background: #f8f9fc;
+        border-bottom: 1px solid var(--line);
+      }
+      .ed-header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(rgba(17, 24, 39, 0.085) 1px, transparent 1px);
+        background-size: 22px 22px;
+        z-index: 0;
+      }
+      .ed-header > * {
+        position: relative;
+        z-index: 1;
+      }
+      .ed-band {
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .ed-band-muted {
+        background: #f8f9fc;
+        border-bottom: 1px solid var(--line);
+      }
+      .ed-eyebrow {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .ed-console {
+        background: #0f1117;
+        color: #e5e7eb;
+        border-top: 1px solid #1e2430;
+        border-bottom: 1px solid #1e2430;
+      }
+      .ed-console-header {
+        background: #141822;
+        border-bottom: 1px solid #1e2430;
+      }
+      .ed-console-tab {
+        padding: 0.7rem 0.25rem;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #9ca3af;
+        border-bottom: 2px solid transparent;
+        transition: color 140ms ease, border-color 140ms ease;
+      }
+      .ed-console-tab:hover {
+        color: #f3f4f6;
+      }
+      .ed-console-tab.active {
+        color: #f9fafb;
+        border-bottom-color: #6366f1;
+      }
+      .ed-ledger-row {
+        transition: background-color 120ms ease;
+      }
+      .ed-ledger-row:hover {
+        background-color: #f6f7fb;
+      }
+      .ed-tab-pill {
+        padding: 0.5rem 0.15rem;
+        font-size: 0.74rem;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-weight: 500;
+        color: var(--muted);
+        border-bottom: 2px solid transparent;
+        transition: color 120ms ease, border-color 120ms ease;
+        white-space: nowrap;
+      }
+      .ed-tab-pill:hover {
+        color: var(--ink);
+      }
+      .ed-tab-pill.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+      }
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+      .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+        border-color: var(--line);
+      }
+      html.dark .ed-header,
+      html.dark .ed-band-muted {
+        background: #11151e;
+        border-bottom-color: #242a38;
+      }
+      html.dark .ed-header::before {
+        background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+      }
+      html.dark .ed-band {
+        background: #0d1017;
+        border-bottom-color: #242a38;
+      }
+      html.dark .ed-console {
+        background: #07090e;
+        border-top-color: #242a38;
+        border-bottom-color: #242a38;
+      }
+      html.dark .ed-console-header {
+        background: #0d111a;
+        border-bottom-color: #242a38;
+      }
+      html.dark .ed-ledger-row:hover {
+        background-color: rgba(255, 255, 255, 0.03);
+      }
+      html.dark .ed-tab-pill.active {
+        color: #818cf8;
+        border-bottom-color: #818cf8;
+      }
+      details.trap-row[open] > summary .trap-chevron {
+        transform: rotate(90deg);
+        color: var(--accent);
+      }
+      details.trap-row[open] {
+        background: rgba(246, 247, 251, 0.7);
+      }
+      html.dark details.trap-row[open] {
+        background: rgba(255, 255, 255, 0.025);
+      }
+      html.dark details.trap-row[open] > summary .trap-chevron {
+        color: #818cf8;
+      }
     </style>
     <script>
       if (localStorage.getItem("verdict_theme") === "dark") {
@@ -1951,994 +2085,1025 @@
           </div>
         </section>
 
-        <!-- VIEW: HOW IT WORKS -->
-        <section id="view-overview" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
-          <div class="interactive-grid pb-6 mb-4">
-            <div class="inline-block text-[11px] font-semibold uppercase tracking-wider text-accent bg-indigo-50 px-3 py-1 rounded-full mb-4">
-              Autonomous Product Analytics Agent
+        <!-- VIEW: HOW IT WORKS (01 / ARCHITECTURE) -->
+        <section id="view-overview" class="app-view hidden fade-in overflow-y-auto w-full">
+          <!-- Full-width dot-grid editorial header band -->
+          <header class="ed-header interactive-grid">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
+              <div class="ed-eyebrow mb-3">01 / ARCHITECTURE</div>
+              <h1 class="text-[38px] md:text-[42px] font-semibold tracking-[-0.04em] leading-[1.08] text-ink mb-3">
+                How It Works
+              </h1>
+              <p class="hero-subtitle text-[16px] leading-relaxed max-w-2xl">
+                verdict investigates messy marketplace data using read-only DuckDB SQL, deterministic
+                SciPy statistics, an adversarial Critic loop, and real benchmarks, never guessing from
+                a single query.
+              </p>
             </div>
-            <h1 class="text-4xl font-bold tracking-tight text-ink leading-[1.15] mb-1.5">
-              How It Works
-            </h1>
-            <p class="text-[13.5px] font-medium text-accent mb-3">
-              Autonomous product analytics, audited.
-            </p>
-            <p class="text-[16px] text-muted leading-relaxed max-w-2xl">
-              verdict investigates messy marketplace data using read-only DuckDB SQL, deterministic
-              SciPy statistics, an adversarial Critic loop, and real benchmarks, never guessing from
-              a single query.
-            </p>
-          </div>
+          </header>
 
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Olist Orders</div>
-              <div class="text-3xl font-bold font-mono text-ink">99,441</div>
-              <div class="text-xs text-muted mt-1">Zero fan-out star schema</div>
-            </div>
-            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Planted Traps</div>
-              <div class="text-3xl font-bold font-mono text-ink">8</div>
-              <div class="text-xs mt-1">
-                <button
-                  type="button"
-                  onclick="switchView('traps')"
-                  class="text-accent hover:underline font-medium"
-                >A/B pitfalls, bugs, bots &amp; SLA</button>
-              </div>
-            </div>
-            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Read-Only SQL</div>
-              <div class="text-3xl font-bold font-mono text-ink">100%</div>
-              <div class="text-xs text-muted mt-1">Validated DuckDB guardrails</div>
-            </div>
-            <div class="elevated-card rounded-2xl border border-line bg-sidebar/60 p-5 hover:border-indigo-200">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Strict Eval</div>
-              <div class="text-3xl font-bold font-mono text-ink">7/8</div>
-              <div class="text-xs text-muted mt-1">87.5% · zero LLM judge</div>
-            </div>
-          </div>
-
-          <div class="mb-10">
-            <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
-              System Pipeline
-            </div>
-            <div class="rounded-2xl border border-line bg-canvas p-5 flex flex-wrap lg:flex-nowrap items-stretch justify-between gap-2">
-              <div class="flex-1 min-w-[120px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
-                <div class="text-[10px] font-mono text-muted">01</div>
-                <div class="text-sm font-semibold text-ink">Raw CSVs</div>
-                <div class="text-[11.5px] text-muted">9 Olist tables</div>
-              </div>
-              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
-              <div class="flex-1 min-w-[140px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
-                <div class="text-[10px] font-mono text-muted">02</div>
-                <div class="text-sm font-semibold text-ink">DuckDB Star Schema</div>
-                <div class="text-[11.5px] text-muted">analytics.* + seed=42</div>
-              </div>
-              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
-              <div class="flex-1 min-w-[125px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
-                <div class="text-[10px] font-mono text-muted">03</div>
-                <div class="text-sm font-semibold text-ink">Tools &amp; YAML</div>
-                <div class="text-[11.5px] text-muted">SQL + SciPy + Metrics</div>
-              </div>
-              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
-              <div class="flex-1 min-w-[130px] h-full flex flex-col justify-center rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-3">
-                <div class="text-[10px] font-mono text-accent">04</div>
-                <div class="text-sm font-semibold text-ink">LangGraph Agent</div>
-                <div class="text-[11.5px] text-muted">Critic + Grounding</div>
-              </div>
-              <span class="hidden lg:flex items-center self-center text-gray-300 font-mono shrink-0">→</span>
-              <div class="flex-1 min-w-[110px] h-full flex flex-col justify-center rounded-xl bg-sidebar border border-line px-3.5 py-3">
-                <div class="text-[10px] font-mono text-muted">05</div>
-                <div class="text-sm font-semibold text-ink">Evals</div>
-                <div class="text-[11.5px] text-muted">Ablation tests</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Expanded 5-Step Agent Walkthrough -->
-          <div class="mb-10">
-            <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
-              Under the Hood — The 5-Step Agent Loop
-            </div>
-
-            <!-- 5-Step Horizontal Strip -->
-            <div class="rounded-2xl border border-line bg-canvas p-5 mb-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex-1 min-w-[115px] rounded-xl bg-sidebar border border-line px-3 py-2.5 text-center">
-                  <div class="text-[10px] font-mono text-muted">STEP 1</div>
-                  <div class="text-[13px] font-semibold text-ink">Clarify</div>
+          <!-- Flush stitched 4-column metric bar -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12">
+              <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-100">
+                <div class="py-6 pr-6 lg:px-6 lg:first:pl-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-1.5">Olist Orders</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] text-ink tabular-nums leading-none">99,441</div>
+                  <div class="text-[12px] text-muted mt-2">Zero fan-out star schema</div>
                 </div>
-                <span class="text-gray-300 font-mono">→</span>
-                <div class="flex-1 min-w-[115px] rounded-xl bg-sidebar border border-line px-3 py-2.5 text-center">
-                  <div class="text-[10px] font-mono text-muted">STEP 2</div>
-                  <div class="text-[13px] font-semibold text-ink">Hypothesize</div>
-                </div>
-                <span class="text-gray-300 font-mono">→</span>
-                <div class="flex-1 min-w-[140px] rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2.5 text-center">
-                  <div class="text-[10px] font-mono text-accent">STEP 3</div>
-                  <div class="text-[13px] font-semibold text-ink">Investigate ⇄ Tools</div>
-                </div>
-                <span class="text-gray-300 font-mono">→</span>
-                <div class="flex-1 min-w-[115px] rounded-xl bg-sidebar border border-line px-3 py-2.5 text-center">
-                  <div class="text-[10px] font-mono text-muted">STEP 4</div>
-                  <div class="text-[13px] font-semibold text-ink">Critic</div>
-                </div>
-                <span class="text-gray-300 font-mono">→</span>
-                <div class="flex-1 min-w-[130px] rounded-xl bg-sidebar border border-line px-3 py-2.5 text-center">
-                  <div class="text-[10px] font-mono text-muted">STEP 5</div>
-                  <div class="text-[13px] font-semibold text-ink">Memo &amp; Charts</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 5-Card Step-by-Step Breakdown -->
-            <div class="space-y-3 mb-5">
-              <div class="rounded-2xl border border-line bg-canvas p-5 flex items-start gap-4">
-                <div class="w-7 h-7 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</div>
-                <div>
-                  <h3 class="text-[14.5px] font-semibold text-ink mb-1">Clarify</h3>
-                  <p class="text-[13px] text-muted leading-relaxed">
-                    Checks <code class="font-mono text-xs bg-gray-100 px-1 py-0.5 rounded">config/metrics.yaml</code>
-                    for ambiguous words (<code class="font-mono text-xs">"unhappy"</code>,
-                    <code class="font-mono text-xs">"late"</code>, <code class="font-mono text-xs">"active"</code>).
-                    Minor ambiguity → states explicit assumptions and proceeds. Truly open-ended →
-                    pauses to ask the user 1 concise clarifying question.
-                  </p>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-line bg-canvas p-5 flex items-start gap-4">
-                <div class="w-7 h-7 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</div>
-                <div>
-                  <h3 class="text-[14.5px] font-semibold text-ink mb-1">Hypothesize</h3>
-                  <p class="text-[13px] text-muted leading-relaxed">
-                    Reads the compact star-schema summary (tables, columns, types, and semantic
-                    rules) and writes 2–4 testable guesses before running a single query.
-                  </p>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-indigo-200 bg-indigo-50/25 p-5 flex items-start gap-4">
-                <div class="w-7 h-7 rounded-full bg-accent text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</div>
-                <div>
-                  <h3 class="text-[14.5px] font-semibold text-ink mb-1">Investigate ⇄ Tools</h3>
-                  <p class="text-[13px] text-gray-700 leading-relaxed">
-                    The real agent loop: Gemini picks a tool (<code class="font-mono text-xs bg-white border border-line px-1 rounded">run_sql</code>,
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">check_srm</code>,
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">two_proportion_ztest</code>,
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">bootstrap_diff_ci</code>,
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">mann_whitney_test</code>,
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">pareto_breakdown</code>,
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">pre_post_did</code>,
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">plot_chart</code>),
-                    Python executes it locally and feeds JSON back, repeating up to
-                    <code class="font-mono text-xs bg-white border border-line px-1 rounded">max_steps = 10</code>
-                    (plus a small Critic fix-up cushion).
-                  </p>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-line bg-canvas p-5 flex items-start gap-4">
-                <div class="w-7 h-7 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</div>
-                <div>
-                  <h3 class="text-[14.5px] font-semibold text-ink mb-1">Adversarial Critic</h3>
-                  <p class="text-[13px] text-muted leading-relaxed">
-                    A separate structured-output reviewer (<code class="font-mono text-xs bg-gray-100 px-1 rounded">passed</code>,
-                    <code class="font-mono text-xs bg-gray-100 px-1 rounded">issues</code>,
-                    <code class="font-mono text-xs bg-gray-100 px-1 rounded">required_next_checks</code>)
-                    checking denominators (e.g., <code class="font-mono text-xs">FILTER (WHERE converted)</code>),
-                    real math tool calls, confounders (SRM, novelty, Simpson's paradox, bots), and
-                    null-result humility. Loops back to <em>Investigate</em> if weak (capped at
-                    <code class="font-mono text-xs bg-gray-100 px-1 rounded">max_critic_rounds = 2</code>).
-                  </p>
-                </div>
-              </div>
-
-              <div class="rounded-2xl border border-line bg-canvas p-5 flex items-start gap-4">
-                <div class="w-7 h-7 rounded-full bg-indigo-50 text-accent font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">5</div>
-                <div>
-                  <h3 class="text-[14.5px] font-semibold text-ink mb-1">Synthesize &amp; Grounding</h3>
-                  <p class="text-[13px] text-muted leading-relaxed">
-                    Writes a crisp executive memo (no raw SQL walls, clean tables &amp; rounded
-                    stats, inline chart if helpful), then runs a <strong>pure-Python grounding
-                    checker</strong> verifying every number appears in real tool outputs.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- How the Agent Understands the Data -->
-            <div class="mb-7">
-              <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
-                How the Agent Understands the Data
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                <div class="rounded-2xl border border-line bg-canvas p-5">
-                  <div class="text-[10.5px] font-mono font-semibold text-accent mb-1">1. LIVE SCHEMA MAP</div>
-                  <h3 class="text-[14px] font-semibold text-ink mb-1.5">
-                    <code class="font-mono text-[12.5px]">get_schema()</code>
-                  </h3>
-                  <p class="text-[12.5px] text-muted leading-relaxed">
-                    Before answering, Python queries DuckDB's <code class="font-mono text-[11px]">information_schema</code>
-                    and hands Gemini a compact list of every table, view, column, and type in
-                    <code class="font-mono text-[11px]">analytics.*</code> and
-                    <code class="font-mono text-[11px]">experiments.*</code>. Raw tables stay
-                    hidden by default so the model avoids join fan-out.
-                  </p>
-                </div>
-                <div class="rounded-2xl border border-line bg-canvas p-5">
-                  <div class="text-[10.5px] font-mono font-semibold text-accent mb-1">2. SEMANTIC LAYER</div>
-                  <h3 class="text-[14px] font-semibold text-ink mb-1.5">
-                    <code class="font-mono text-[12.5px]">config/metrics.yaml</code>
-                  </h3>
-                  <p class="text-[12.5px] text-muted leading-relaxed">
-                    Plain-English business rules injected into the system prompt and callable via
-                    <code class="font-mono text-[11px]">get_metric_def()</code>. Gives exact SQL
-                    formulas (<code class="font-mono text-[11px]">FILTER (WHERE converted)</code>
-                    for <code class="font-mono text-[11px]">refund_rate</code>,
-                    <code class="font-mono text-[11px]">customer_unique_id</code> for
-                    <code class="font-mono text-[11px]">repeat_buyer_rate</code>), ambiguous
-                    terms (<code class="font-mono text-[11px]">"unhappy"</code>,
-                    <code class="font-mono text-[11px]">"late"</code>), and known caveats.
-                  </p>
-                </div>
-                <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5">
-                  <div class="text-[10.5px] font-mono font-semibold text-emerald-700 mb-1">3. ZERO LEAKAGE</div>
-                  <h3 class="text-[14px] font-semibold text-ink mb-1.5">No Answer Key in Context</h3>
-                  <p class="text-[12.5px] text-gray-700 leading-relaxed">
-                    The traps only exist inside the synthetic data rows. The agent never sees
-                    <code class="font-mono text-[11px]">evals/ground_truth.json</code> and gets no
-                    context, labels, or hints saying "this is a bug". It has to figure out every
-                    trap (SRM, Simpson's paradox, iOS 4.2.0,
-                    <code class="font-mono text-[11px]">promo_scraper</code> bots) purely by
-                    querying the data and running SciPy tests.
-                  </p>
-                </div>
-              </div>
-
-              <!-- Collapsible live previews from GET /api/semantic-layer -->
-              <div class="space-y-2.5 mb-4">
-                <details class="group rounded-2xl border border-line bg-canvas overflow-hidden">
-                  <summary class="cursor-pointer list-none px-5 py-3 flex items-center justify-between gap-3 hover:bg-sidebar/50 transition select-none">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-[13px] font-semibold text-ink">View <code class="font-mono text-xs text-accent">config/metrics.yaml</code></span>
-                      <span id="sl-counts" class="text-[11px] font-mono text-muted"></span>
-                    </div>
-                    <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
-                  </summary>
-                  <div class="border-t border-line bg-sidebar/50 p-4">
-                    <pre id="sl-yaml-preview" class="max-h-[380px] overflow-auto rounded-xl bg-canvas border border-line p-3.5 text-[11px] font-mono text-ink leading-relaxed whitespace-pre">Loading config/metrics.yaml...</pre>
+                <div class="py-6 pl-6 lg:px-6">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-1.5">Synthetic Traps</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] text-ink tabular-nums leading-none">8</div>
+                  <div class="text-[12px] mt-2">
+                    <button
+                      type="button"
+                      onclick="switchView('traps')"
+                      class="text-accent hover:underline font-medium"
+                    >A/B pitfalls, bugs, bots &amp; SLA</button>
                   </div>
-                </details>
+                </div>
+                <div class="py-6 pr-6 lg:px-6">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-1.5">Read-Only SQL</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] text-ink tabular-nums leading-none">100%</div>
+                  <div class="text-[12px] text-muted mt-2">Validated DuckDB guardrails</div>
+                </div>
+                <div class="py-6 pl-6 lg:px-6 lg:last:pr-0">
+                  <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-1.5">Strict Eval</div>
+                  <div class="text-[30px] font-semibold font-mono tracking-[-0.03em] text-ink tabular-nums leading-none">10/12</div>
+                  <div class="text-[12px] text-muted mt-2">83.3% · zero LLM judge</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-                <details class="group rounded-2xl border border-line bg-canvas overflow-hidden">
-                  <summary class="cursor-pointer list-none px-5 py-3 flex items-center justify-between gap-3 hover:bg-sidebar/50 transition select-none">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-[13px] font-semibold text-ink">What <code class="font-mono text-xs text-accent">get_schema()</code> hands Gemini</span>
-                      <span id="sl-schema-badge" class="text-[10.5px] font-mono text-muted"></span>
+          <!-- Horizontal System Pipeline (equal heights, crisp hairline connectors) -->
+          <div class="ed-band-muted">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
+              <div class="ed-eyebrow mb-5">System Pipeline</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-y-4 lg:gap-y-0 items-stretch">
+                <div class="relative flex items-stretch lg:pr-4">
+                  <div class="flex-1 flex flex-col justify-between border-t-2 border-line pt-3.5 pr-2">
+                    <div>
+                      <div class="text-[10.5px] font-mono text-muted mb-1">01</div>
+                      <div class="text-[14px] font-semibold text-ink leading-snug">Raw CSVs</div>
                     </div>
-                    <span class="text-muted text-xs transition-transform group-open:rotate-180">▾</span>
-                  </summary>
-                  <div class="border-t border-line bg-sidebar/50 p-4">
-                    <pre id="sl-schema-preview" class="max-h-[300px] overflow-auto rounded-xl bg-canvas border border-line p-3.5 text-[11px] font-mono text-ink leading-relaxed whitespace-pre">Loading schema preview...</pre>
+                    <div class="text-[12px] text-muted mt-2">9 Olist source tables</div>
                   </div>
-                </details>
-              </div>
-
-              <!-- Short Project Context card -->
-              <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-1.5">
-                  Project Context
+                  <span class="hidden lg:flex items-center absolute right-0 top-[14px] w-4 h-px" style="background:var(--line)" aria-hidden="true"></span>
                 </div>
-                <p class="text-[13px] text-gray-700 leading-relaxed">
-                  Real Olist marketplace orders and synthetic <code class="font-mono text-[11px]">experiments.*</code>
-                  tables live together inside one DuckDB file so every business and A/B question
-                  runs on authentic, messy relational data. Read-only SQL and deterministic Python
-                  statistics replace guesswork with verifiable numbers, while Replay Mode and BYOK
-                  Live Mode let anyone inspect the entire stack safely from the browser.
-                </p>
-              </div>
-            </div>
-
-            <!-- What Gemini Does vs What Python Does -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <div class="rounded-2xl border border-indigo-200 bg-indigo-50/35 p-5">
-                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-accent mb-2">
-                  What Gemini Does
+                <div class="relative flex items-stretch lg:pr-4">
+                  <div class="flex-1 flex flex-col justify-between border-t-2 border-line pt-3.5 pr-2">
+                    <div>
+                      <div class="text-[10.5px] font-mono text-muted mb-1">02</div>
+                      <div class="text-[14px] font-semibold text-ink leading-snug">DuckDB Star Schema</div>
+                    </div>
+                    <div class="text-[12px] text-muted mt-2">analytics.* + seed=42</div>
+                  </div>
+                  <span class="hidden lg:flex items-center absolute right-0 top-[14px] w-4 h-px" style="background:var(--line)" aria-hidden="true"></span>
                 </div>
-                <ul class="space-y-1.5 text-[13.5px] text-gray-700 list-disc pl-4 leading-relaxed">
-                  <li>Spots ambiguous questions and states assumptions clearly</li>
-                  <li>Plans testable hypotheses from the schema</li>
-                  <li>Picks which SQL query or stats tool to run next</li>
-                  <li>Writes a crisp, plain-English executive memo</li>
-                </ul>
-              </div>
-              <div class="rounded-2xl border border-line bg-sidebar/70 p-5">
-                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-gray-700 mb-2">
-                  What Python Does
+                <div class="relative flex items-stretch lg:pr-4">
+                  <div class="flex-1 flex flex-col justify-between border-t-2 border-line pt-3.5 pr-2">
+                    <div>
+                      <div class="text-[10.5px] font-mono text-muted mb-1">03</div>
+                      <div class="text-[14px] font-semibold text-ink leading-snug">Tools &amp; YAML</div>
+                    </div>
+                    <div class="text-[12px] text-muted mt-2">SQL + SciPy + Metrics</div>
+                  </div>
+                  <span class="hidden lg:flex items-center absolute right-0 top-[14px] w-4 h-px" style="background:var(--line)" aria-hidden="true"></span>
                 </div>
-                <ul class="space-y-1.5 text-[13.5px] text-gray-700 list-disc pl-4 leading-relaxed">
-                  <li>Enforces safe, read-only SQL against DuckDB</li>
-                  <li>Computes exact p-values, CIs, SRM, and Pareto shares</li>
-                  <li>Renders clean charts saved to <code class="font-mono text-xs bg-white border border-line px-1 rounded">outputs/charts/</code></li>
-                  <li>Verifies every number in the memo against real tool output</li>
-                </ul>
-              </div>
-            </div>
-
-            <!-- Safety & Reliability Layer (3 cards) -->
-            <div class="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
-              Safety &amp; Reliability Layer
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-                <div class="text-[10.5px] font-mono text-emerald-700 font-semibold mb-1">GUARDRAILS</div>
-                <h3 class="text-[14px] font-semibold text-ink mb-1.5">Read-Only SQL Guardrails</h3>
-                <p class="text-[12.5px] text-muted leading-relaxed">
-                  Blocks <code class="font-mono text-[11px]">DROP</code> /
-                  <code class="font-mono text-[11px]">DELETE</code> /
-                  <code class="font-mono text-[11px]">INSERT</code> /
-                  <code class="font-mono text-[11px]">UPDATE</code> / multi-statement injection,
-                  opens DuckDB in <code class="font-mono text-[11px]">read_only=True</code> mode,
-                  and caps rows at 30.
-                </p>
-              </div>
-              <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-                <div class="text-[10.5px] font-mono text-accent font-semibold mb-1">OBSERVABILITY</div>
-                <h3 class="text-[14px] font-semibold text-ink mb-1.5">Live Trace Streaming (SSE)</h3>
-                <p class="text-[12.5px] text-muted leading-relaxed">
-                  Streams every node and tool call from LangGraph's
-                  <code class="font-mono text-[11px]">graph.stream()</code> straight into the
-                  browser trace panel in real time.
-                </p>
-              </div>
-              <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-                <div class="text-[10.5px] font-mono text-gray-600 font-semibold mb-1">STATEFULNESS</div>
-                <h3 class="text-[14px] font-semibold text-ink mb-1.5">Multi-Turn SQLite Memory</h3>
-                <p class="text-[12.5px] text-muted leading-relaxed">
-                  Stores compact turn summaries (<code class="font-mono text-[11px]">outputs/sessions.db</code>)
-                  keyed by <code class="font-mono text-[11px]">thread_id</code> so follow-ups
-                  resolve cleanly without blowing up token cost.
-                </p>
+                <div class="relative flex items-stretch lg:pr-4">
+                  <div class="flex-1 flex flex-col justify-between border-t-2 border-accent pt-3.5 pr-2">
+                    <div>
+                      <div class="text-[10.5px] font-mono text-accent font-semibold mb-1">04</div>
+                      <div class="text-[14px] font-semibold text-ink leading-snug">LangGraph Agent</div>
+                    </div>
+                    <div class="text-[12px] text-muted mt-2">Critic + Grounding</div>
+                  </div>
+                  <span class="hidden lg:flex items-center absolute right-0 top-[14px] w-4 h-px" style="background:var(--line)" aria-hidden="true"></span>
+                </div>
+                <div class="relative flex items-stretch">
+                  <div class="flex-1 flex flex-col justify-between border-t-2 border-line pt-3.5">
+                    <div>
+                      <div class="text-[10.5px] font-mono text-muted mb-1">05</div>
+                      <div class="text-[14px] font-semibold text-ink leading-snug">Evals</div>
+                    </div>
+                    <div class="text-[12px] text-muted mt-2">12-scenario ablation</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center justify-between mb-3.5">
-            <h2 class="text-lg font-semibold text-ink">Design Choices &amp; Why</h2>
-            <button onclick="switchView('investigate')" class="text-xs font-semibold text-accent hover:underline">
-              Explore saved investigations →
-            </button>
+          <!-- Notebook-style 2-column vertical walkthrough -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-12">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+                <div class="ed-eyebrow">The 5-Step Agent Loop</div>
+                <div class="text-[12px] font-mono text-muted">
+                  Clarify → Hypothesize → Investigate ⇄ Tools → Critic → Synthesize
+                </div>
+              </div>
+
+              <div class="divide-y divide-gray-100 border-t border-b border-line">
+                <div class="py-6 grid grid-cols-1 md:grid-cols-[230px_1fr] gap-3 md:gap-8 items-start">
+                  <div>
+                    <span class="font-mono text-[11px] text-muted block mb-1">STEP 01</span>
+                    <h3 class="text-[16px] font-semibold text-ink tracking-[-0.015em]">Clarify</h3>
+                  </div>
+                  <div class="space-y-2.5 text-[14px] text-muted leading-relaxed">
+                    <p>
+                      Checks <code class="font-mono text-[12px] text-ink">config/metrics.yaml</code>
+                      for ambiguous terms (<code class="font-mono text-[12px]">"unhappy"</code>,
+                      <code class="font-mono text-[12px]">"late"</code>, <code class="font-mono text-[12px]">"active"</code>).
+                      Minor ambiguity states explicit assumptions and proceeds; truly open-ended prompts
+                      pause to ask one concise clarifying question.
+                    </p>
+                    <div class="flex flex-wrap gap-x-5 gap-y-1 text-[11.5px] font-mono pt-0.5">
+                      <span><strong class="text-accent">GEMINI</strong> classifies genuine ambiguity</span>
+                      <span><strong class="text-ink">PYTHON</strong> loads YAML terms &amp; routes <code class="text-[11px]">auto_clarify</code></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="py-6 grid grid-cols-1 md:grid-cols-[230px_1fr] gap-3 md:gap-8 items-start">
+                  <div>
+                    <span class="font-mono text-[11px] text-muted block mb-1">STEP 02</span>
+                    <h3 class="text-[16px] font-semibold text-ink tracking-[-0.015em]">Hypothesize</h3>
+                  </div>
+                  <div class="space-y-2.5 text-[14px] text-muted leading-relaxed">
+                    <p>
+                      Reads the compact star-schema summary (tables, columns, types, and semantic
+                      rules) and writes 2 to 4 testable hypotheses before running a single query.
+                    </p>
+                    <div class="flex flex-wrap gap-x-5 gap-y-1 text-[11.5px] font-mono pt-0.5">
+                      <span><strong class="text-accent">GEMINI</strong> plans hypotheses from schema</span>
+                      <span><strong class="text-ink">PYTHON</strong> injects schema &amp; parses clean bullets</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="py-6 grid grid-cols-1 md:grid-cols-[230px_1fr] gap-3 md:gap-8 items-start">
+                  <div>
+                    <span class="font-mono text-[11px] text-accent font-semibold block mb-1">STEP 03 · LOOP</span>
+                    <h3 class="text-[16px] font-semibold text-ink tracking-[-0.015em]">Investigate ⇄ Tools</h3>
+                  </div>
+                  <div class="space-y-2.5 text-[14px] text-muted leading-relaxed">
+                    <p>
+                      The core agent loop. Gemini selects a tool (<code class="font-mono text-[12px] text-ink">run_sql</code>,
+                      <code class="font-mono text-[12px] text-ink">check_srm</code>,
+                      <code class="font-mono text-[12px] text-ink">two_proportion_ztest</code>,
+                      <code class="font-mono text-[12px] text-ink">bootstrap_diff_ci</code>,
+                      <code class="font-mono text-[12px] text-ink">mann_whitney_test</code>,
+                      <code class="font-mono text-[12px] text-ink">pareto_breakdown</code>,
+                      <code class="font-mono text-[12px] text-ink">pre_post_did</code>,
+                      <code class="font-mono text-[12px] text-ink">plot_chart</code>), Python executes it
+                      locally and feeds JSON back, up to <code class="font-mono text-[12px] text-ink">max_steps = 10</code>.
+                    </p>
+                    <div class="flex flex-wrap gap-x-5 gap-y-1 text-[11.5px] font-mono pt-0.5">
+                      <span><strong class="text-accent">GEMINI</strong> chooses next SQL query or test</span>
+                      <span><strong class="text-ink">PYTHON</strong> executes safely, caps at 30 rows, logs ms</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="py-6 grid grid-cols-1 md:grid-cols-[230px_1fr] gap-3 md:gap-8 items-start">
+                  <div>
+                    <span class="font-mono text-[11px] text-muted block mb-1">STEP 04</span>
+                    <h3 class="text-[16px] font-semibold text-ink tracking-[-0.015em]">Adversarial Critic</h3>
+                  </div>
+                  <div class="space-y-2.5 text-[14px] text-muted leading-relaxed">
+                    <p>
+                      A separate structured-output reviewer checks denominators (such as
+                      <code class="font-mono text-[12px] text-ink">FILTER (WHERE converted)</code>),
+                      required statistical calls, confounders (SRM, novelty, Simpson's paradox, bots),
+                      and null-result humility. Loops back to Investigate when checks are missing, capped
+                      at <code class="font-mono text-[12px] text-ink">max_critic_rounds = 2</code>.
+                    </p>
+                    <div class="flex flex-wrap gap-x-5 gap-y-1 text-[11.5px] font-mono pt-0.5">
+                      <span><strong class="text-accent">GEMINI</strong> audits evidence &amp; logic</span>
+                      <span><strong class="text-ink">PYTHON</strong> enforces <code class="text-[11px]">CriticVerdict</code> &amp; step budget</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="py-6 grid grid-cols-1 md:grid-cols-[230px_1fr] gap-3 md:gap-8 items-start">
+                  <div>
+                    <span class="font-mono text-[11px] text-muted block mb-1">STEP 05</span>
+                    <h3 class="text-[16px] font-semibold text-ink tracking-[-0.015em]">Synthesize &amp; Ground</h3>
+                  </div>
+                  <div class="space-y-2.5 text-[14px] text-muted leading-relaxed">
+                    <p>
+                      Writes a crisp executive memo with rounded numbers, clean comparison tables, and
+                      optional inline charts (raw SQL stays inside the trace drawer). A pure-Python
+                      grounding checker then verifies numeric claims directly against real tool outputs.
+                    </p>
+                    <div class="flex flex-wrap gap-x-5 gap-y-1 text-[11.5px] font-mono pt-0.5">
+                      <span><strong class="text-accent">GEMINI</strong> drafts concise executive memo</span>
+                      <span><strong class="text-ink">PYTHON</strong> verifies numbers against <code class="text-[11px]">tool_log</code></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="rounded-2xl border border-line bg-canvas p-5">
-              <div class="text-[10.5px] font-mono text-accent mb-1">STORAGE</div>
-              <h3 class="text-[15px] font-semibold text-ink mb-1.5">DuckDB over Postgres</h3>
-              <p class="text-[13.5px] text-muted leading-relaxed">
-                Zero server setup, single-file reproducibility, and millisecond columnar SQL. Opened
-                in <code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">read_only=True</code>
-                mode so exploratory queries can never mutate state.
-              </p>
+
+          <!-- How the Agent Understands the Data (stitched 3-col hairline strip) -->
+          <div class="ed-band-muted">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
+              <div class="ed-eyebrow mb-5">How the Agent Understands the Data</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-line divide-y md:divide-y-0 md:divide-x divide-gray-100">
+                <div class="py-6 md:pr-7">
+                  <div class="text-[10.5px] font-mono font-semibold text-accent mb-1.5">01 / LIVE SCHEMA MAP</div>
+                  <h3 class="text-[14.5px] font-semibold font-mono text-ink mb-2">get_schema()</h3>
+                  <p class="text-[13px] text-muted leading-relaxed">
+                    Before answering, Python queries DuckDB's <code class="font-mono text-[11.5px] text-ink">information_schema</code>
+                    and hands Gemini every view, table, column, and type in <code class="font-mono text-[11.5px]">analytics.*</code>
+                    and <code class="font-mono text-[11.5px]">experiments.*</code>. Raw tables stay hidden by default to prevent join fan-out.
+                  </p>
+                </div>
+                <div class="py-6 md:px-7">
+                  <div class="text-[10.5px] font-mono font-semibold text-accent mb-1.5">02 / SEMANTIC LAYER</div>
+                  <h3 class="text-[14.5px] font-semibold font-mono text-ink mb-2">config/metrics.yaml</h3>
+                  <p class="text-[13px] text-muted leading-relaxed">
+                    Pre-injects canonical SQL formulas for all 8 defined metrics right into Turn 0
+                    (<code class="font-mono text-[11.5px] text-ink">FILTER (WHERE converted)</code>,
+                    <code class="font-mono text-[11.5px] text-ink">customer_unique_id</code>), plus
+                    ambiguous terms and caveats, cutting wasted tool calls.
+                  </p>
+                </div>
+                <div class="py-6 md:pl-7">
+                  <div class="text-[10.5px] font-mono font-semibold text-emerald-700 mb-1.5">03 / ZERO LEAKAGE</div>
+                  <h3 class="text-[14.5px] font-semibold text-ink mb-2">No Answer Key in Context</h3>
+                  <p class="text-[13px] text-muted leading-relaxed">
+                    The traps exist only inside the synthetic data rows. The agent never sees
+                    <code class="font-mono text-[11.5px] text-ink">evals/ground_truth.json</code> and receives zero labels or hints.
+                    It uncovers every bug, bot spike, and paradox strictly through SQL and SciPy.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div class="rounded-2xl border border-line bg-canvas p-5">
-              <div class="text-[10.5px] font-mono text-accent mb-1">DATA MODELING</div>
-              <h3 class="text-[15px] font-semibold text-ink mb-1.5">Star schema anti-fan-out</h3>
-              <p class="text-[13.5px] text-muted leading-relaxed">
-                Raw Olist tables explode rows on naive joins (112k items, 103k payments, duplicate
-                reviews, 1M zip pings). <code class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">analytics.fct_orders</code>
-                guarantees 1 row per order (99,441 == 99,441).
-              </p>
+          </div>
+
+          <!-- Dark Code-Console Frame (real live previews from GET /api/semantic-layer) -->
+          <div class="ed-console">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-400">
+                  Live Semantic Layer Inspection
+                </div>
+                <div class="font-mono text-[11.5px] text-gray-400">
+                  Served directly from the repository via <code class="text-indigo-300">GET /api/semantic-layer</code>
+                </div>
+              </div>
+              <div class="rounded-xl border border-[#242a38] overflow-hidden bg-[#0b0e14]">
+                <div class="ed-console-header px-4 flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-5 overflow-x-auto">
+                    <div class="flex items-center gap-1.5 shrink-0 py-3" aria-hidden="true">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#3f4556]"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#3f4556]"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#3f4556]"></span>
+                    </div>
+                    <button
+                      type="button"
+                      class="ed-console-tab active"
+                      data-console-tab="yaml"
+                    >
+                      config/metrics.yaml <span id="sl-counts" class="text-[10.5px] text-gray-500 ml-1"></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="ed-console-tab"
+                      data-console-tab="schema"
+                    >
+                      get_schema() <span id="sl-schema-badge" class="text-[10.5px] text-gray-500 ml-1"></span>
+                    </button>
+                  </div>
+                </div>
+                <pre
+                  id="sl-yaml-preview"
+                  data-console-panel="yaml"
+                  class="max-h-[380px] overflow-auto p-5 text-[11.5px] font-mono text-[#d1d5db] leading-[1.65] whitespace-pre"
+                >Loading config/metrics.yaml...</pre>
+                <pre
+                  id="sl-schema-preview"
+                  data-console-panel="schema"
+                  class="hidden max-h-[380px] overflow-auto p-5 text-[11.5px] font-mono text-[#d1d5db] leading-[1.65] whitespace-pre"
+                >Loading schema preview...</pre>
+              </div>
             </div>
-            <div class="rounded-2xl border border-line bg-canvas p-5">
-              <div class="text-[10.5px] font-mono text-accent mb-1">STATISTICS</div>
-              <h3 class="text-[15px] font-semibold text-ink mb-1.5">SciPy tools instead of LLM math</h3>
-              <p class="text-[13.5px] text-muted leading-relaxed">
-                LLMs hallucinate p-values and CIs. SRM checks, two-proportion z-tests, bootstrap
-                CIs, Mann-Whitney U, Pareto breakdowns, and DiD all execute in pure Python.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-line bg-canvas p-5">
-              <div class="text-[10.5px] font-mono text-accent mb-1">EVALUATION</div>
-              <h3 class="text-[15px] font-semibold text-ink mb-1.5">Honest ablation study</h3>
-              <p class="text-[13.5px] text-muted leading-relaxed">
-                I ran a controlled Critic ON vs. OFF benchmark on identical scenarios rather than
-                assuming extra LLM calls improved accuracy — measuring pass rate, grounding, and
-                latency side by side.
-              </p>
+          </div>
+
+          <!-- Safety, Reliability & Design Choices (flat stitched grids) -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-12 space-y-12">
+              <!-- Safety & Reliability 3-col strip -->
+              <div>
+                <div class="ed-eyebrow mb-4">Safety &amp; Reliability Layer</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-line divide-y md:divide-y-0 md:divide-x divide-gray-100">
+                  <div class="py-5 md:pr-6">
+                    <div class="text-[10.5px] font-mono text-emerald-700 font-semibold mb-1">GUARDRAILS</div>
+                    <h3 class="text-[14px] font-semibold text-ink mb-1.5">Read-Only SQL Validation</h3>
+                    <p class="text-[12.5px] text-muted leading-relaxed">
+                      Blocks <code class="font-mono text-[11px] text-ink">DROP</code>, <code class="font-mono text-[11px] text-ink">DELETE</code>,
+                      <code class="font-mono text-[11px] text-ink">INSERT</code>, <code class="font-mono text-[11px] text-ink">UPDATE</code>,
+                      and multi-statement queries. Opens DuckDB with <code class="font-mono text-[11px]">read_only=True</code> and caps rows at 30.
+                    </p>
+                  </div>
+                  <div class="py-5 md:px-6">
+                    <div class="text-[10.5px] font-mono text-accent font-semibold mb-1">OBSERVABILITY</div>
+                    <h3 class="text-[14px] font-semibold text-ink mb-1.5">Live Trace Streaming (SSE)</h3>
+                    <p class="text-[12.5px] text-muted leading-relaxed">
+                      Streams every LangGraph node and tool execution via
+                      <code class="font-mono text-[11px] text-ink">graph.stream()</code> directly into the browser trace panel in real time.
+                    </p>
+                  </div>
+                  <div class="py-5 md:pl-6">
+                    <div class="text-[10.5px] font-mono text-muted font-semibold mb-1">STATEFULNESS</div>
+                    <h3 class="text-[14px] font-semibold text-ink mb-1.5">Multi-Turn SQLite Memory</h3>
+                    <p class="text-[12.5px] text-muted leading-relaxed">
+                      Stores compact turn summaries in <code class="font-mono text-[11px] text-ink">outputs/sessions.db</code>
+                      keyed by <code class="font-mono text-[11px]">thread_id</code> so follow-ups resolve cleanly without token bloat.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Design Choices & Why (stitched 2x2 hairline grid) -->
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="ed-eyebrow">Design Choices &amp; Why</div>
+                  <button onclick="switchView('investigate')" class="text-[12.5px] font-medium text-accent hover:underline">
+                    Explore saved investigations →
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 border-t border-b border-line divide-y md:divide-y-0 divide-gray-100">
+                  <div class="py-6 md:pr-8 md:border-r md:border-b border-line">
+                    <div class="text-[10.5px] font-mono text-accent mb-1">STORAGE</div>
+                    <h3 class="text-[15px] font-semibold text-ink mb-1.5">DuckDB over Postgres</h3>
+                    <p class="text-[13.5px] text-muted leading-relaxed">
+                      Zero server setup, single-file reproducibility, and millisecond columnar SQL. Opened
+                      in <code class="font-mono text-[12px] text-ink">read_only=True</code> mode so exploratory queries can never mutate state.
+                    </p>
+                  </div>
+                  <div class="py-6 md:pl-8 md:border-b border-line">
+                    <div class="text-[10.5px] font-mono text-accent mb-1">DATA MODELING</div>
+                    <h3 class="text-[15px] font-semibold text-ink mb-1.5">Star schema anti-fan-out</h3>
+                    <p class="text-[13.5px] text-muted leading-relaxed">
+                      Raw Olist tables explode rows on naive joins (112k items, 103k payments, duplicate
+                      reviews, 1M zip pings). <code class="font-mono text-[12px] text-ink">analytics.fct_orders</code>
+                      guarantees 1 row per order (99,441 == 99,441).
+                    </p>
+                  </div>
+                  <div class="py-6 md:pr-8 md:border-r border-line">
+                    <div class="text-[10.5px] font-mono text-accent mb-1">STATISTICS</div>
+                    <h3 class="text-[15px] font-semibold text-ink mb-1.5">SciPy tools instead of LLM math</h3>
+                    <p class="text-[13.5px] text-muted leading-relaxed">
+                      LLMs hallucinate p-values and CIs. SRM checks, two-proportion z-tests, bootstrap
+                      CIs, Mann-Whitney U, Pareto breakdowns, and DiD all execute in pure Python.
+                    </p>
+                  </div>
+                  <div class="py-6 md:pl-8">
+                    <div class="text-[10.5px] font-mono text-accent mb-1">EVALUATION</div>
+                    <h3 class="text-[15px] font-semibold text-ink mb-1.5">Honest ablation study</h3>
+                    <p class="text-[13.5px] text-muted leading-relaxed">
+                      I ran a controlled Critic ON vs. OFF benchmark on 12 identical scenarios rather than
+                      assuming extra LLM calls improved accuracy, measuring pass rate, grounding, and
+                      latency side by side.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- VIEW: DATASET -->
-        <section id="view-warehouse" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
-          <h1 class="text-3xl font-bold tracking-tight text-ink mb-1.5">Dataset</h1>
-          <p class="text-sm text-muted mb-7">
-            Three clean DuckDB schemas built deterministically and validated by automated pytest
-            data-quality checks.
-          </p>
+        <!-- VIEW: DATASET (02 / DATASET) -->
+        <section id="view-warehouse" class="app-view hidden fade-in overflow-y-auto w-full">
+          <!-- Header band -->
+          <header class="ed-header interactive-grid">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
+              <div class="ed-eyebrow mb-3">02 / DATASET</div>
+              <h1 class="text-[38px] md:text-[42px] font-semibold tracking-[-0.04em] leading-[1.08] text-ink mb-3">
+                Dataset
+              </h1>
+              <p class="hero-subtitle text-[16px] leading-relaxed max-w-2xl">
+                Three DuckDB schemas built deterministically from real Olist e-commerce logs plus a
+                seeded synthetic experiment layer, validated by automated pytest data-quality checks.
+              </p>
+            </div>
+          </header>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-              <div class="text-[10.5px] font-mono text-muted mb-1">LAYER 1 · SOURCE</div>
-              <div class="text-[15px] font-semibold font-mono text-ink mb-1.5">raw.*</div>
-              <p class="text-xs text-muted leading-relaxed">
-                9 untouched Olist Kaggle CSV tables loaded idempotently by
-                <code class="font-mono text-gray-800">ingest_olist.py</code>.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-              <div class="text-[10.5px] font-mono text-accent mb-1">LAYER 2 · STAR SCHEMA</div>
-              <div class="text-[15px] font-semibold font-mono text-ink mb-1.5">analytics.*</div>
-              <p class="text-xs text-muted leading-relaxed">
-                6 zero-fan-out views: <code class="font-mono text-gray-800">fct_orders</code>
-                (99,441), <code class="font-mono text-gray-800">fct_order_items</code> (112,650),
-                plus deduplicated dimensions.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-              <div class="text-[10.5px] font-mono text-muted mb-1">LAYER 3 · SEED=42</div>
-              <div class="text-[15px] font-semibold font-mono text-ink mb-1.5">experiments.*</div>
-              <p class="text-xs text-muted leading-relaxed">
-                3 deterministic synthetic tables with the
-                <button
-                  type="button"
-                  onclick="switchView('traps')"
-                  class="text-accent hover:underline font-medium"
-                >8 statistical &amp; operational traps</button>
-                built into the data (with no hints given to the agent).
-              </p>
+          <!-- Stitched 3-column schema architecture strip + quiet DQ line -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-8">
+              <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-line divide-y md:divide-y-0 md:divide-x divide-gray-100">
+                <div class="py-5 md:pr-6">
+                  <div class="text-[10.5px] font-mono text-muted mb-1">LAYER 1 · SOURCE</div>
+                  <div class="text-[16px] font-semibold font-mono text-ink mb-1.5">raw.*</div>
+                  <p class="text-[12.5px] text-muted leading-relaxed">
+                    9 untouched Olist Kaggle CSV tables loaded idempotently by
+                    <code class="font-mono text-ink">ingest_olist.py</code>.
+                  </p>
+                </div>
+                <div class="py-5 md:px-6">
+                  <div class="text-[10.5px] font-mono text-accent mb-1">LAYER 2 · STAR SCHEMA</div>
+                  <div class="text-[16px] font-semibold font-mono text-ink mb-1.5">analytics.*</div>
+                  <p class="text-[12.5px] text-muted leading-relaxed">
+                    6 zero-fan-out views: <code class="font-mono text-ink">fct_orders</code> (99,441),
+                    <code class="font-mono text-ink">fct_order_items</code> (112,650), and deduplicated dimensions.
+                  </p>
+                </div>
+                <div class="py-5 md:pl-6">
+                  <div class="text-[10.5px] font-mono text-muted mb-1">LAYER 3 · SEED=42</div>
+                  <div class="text-[16px] font-semibold font-mono text-ink mb-1.5">experiments.*</div>
+                  <p class="text-[12.5px] text-muted leading-relaxed">
+                    3 synthetic tables with the
+                    <button
+                      type="button"
+                      onclick="switchView('traps')"
+                      class="text-accent hover:underline font-medium"
+                    >8 statistical &amp; operational traps</button>
+                    built into the rows (zero hints given to the agent).
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-4 text-[11.5px] font-mono text-muted">
+                <span class="text-emerald-700 font-medium">✓ Zero fan-out (99,441 == 99,441)</span>
+                <span class="text-emerald-700 font-medium">✓ 6/6 unique PKs</span>
+                <span class="text-emerald-700 font-medium">✓ 4/4 clean FKs</span>
+                <span>seed=42</span>
+                <span class="hidden sm:inline text-gray-300">|</span>
+                <span class="text-muted">raw.* → analytics.* → experiments.*</span>
+              </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 mb-7">
-            <span class="text-[11.5px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">✓ Zero Fan-Out (99,441 == 99,441)</span>
-            <span class="text-[11.5px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">✓ 6/6 Unique PKs</span>
-            <span class="text-[11.5px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">✓ 4/4 Clean FKs</span>
-            <span class="text-[11.5px] font-mono px-2.5 py-1 rounded-full bg-sidebar border border-line text-muted">seed=42</span>
-          </div>
+          <!-- Stripe-style flat ledger tables (Real Olist + Synthetic) -->
+          <div class="ed-band-muted">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10 space-y-10">
+              <div>
+                <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                  <h2 class="text-[16px] font-semibold text-ink tracking-[-0.015em]">All 9 Real Olist Tables</h2>
+                  <span class="text-[11px] font-mono text-muted">raw.* schema · Sep 2016 to Oct 2018 · 1.45M+ rows</span>
+                </div>
+                <p class="text-[13.5px] text-muted leading-relaxed max-w-3xl mb-5">
+                  <strong class="text-ink">Olist</strong> is a Brazilian e-commerce marketplace connecting small sellers
+                  to shoppers across Brazil. Source: public Kaggle dataset
+                  <a
+                    href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-mono text-[12px] text-accent hover:underline"
+                  >olistbr/brazilian-ecommerce ↗</a>
+                  (9 raw CSVs, 6 clean star-schema views, 3 synthetic test tables).
+                </p>
+                <div class="overflow-x-auto border-t border-b border-line">
+                  <table class="w-full text-left text-[12.5px] border-collapse">
+                    <thead class="border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
+                      <tr>
+                        <th class="py-2.5 pr-4 font-medium whitespace-nowrap">Table</th>
+                        <th class="py-2.5 px-4 font-medium text-right whitespace-nowrap">Rows</th>
+                        <th class="py-2.5 px-4 font-medium">What 1 Row Represents</th>
+                        <th class="py-2.5 pl-4 font-medium">Key Messy Catch / Caveat</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-ink">
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.orders</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">99,441</td>
+                        <td class="py-2.5 px-4 text-muted">1 customer order (status, purchase &amp; delivery timestamps)</td>
+                        <td class="py-2.5 pl-4 text-muted">3.0% missing delivery dates (canceled/undelivered); 8 delivered missing timestamp, 6 non-delivered with one.</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.order_items</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">112,650</td>
+                        <td class="py-2.5 px-4 text-muted">1 line item inside an order (product, seller, price, freight)</td>
+                        <td class="py-2.5 pl-4 text-muted">Multi-item orders; joining directly to orders inflates revenue (fan-out).</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.order_payments</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">103,886</td>
+                        <td class="py-2.5 px-4 text-muted">1 payment method used (card, voucher, boleto, installments)</td>
+                        <td class="py-2.5 pl-4 text-muted">Split payments create a join fan-out trap if not pre-aggregated.</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.order_reviews</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">99,224</td>
+                        <td class="py-2.5 px-4 text-muted">1 customer review (1 to 5 stars, comment, timestamps)</td>
+                        <td class="py-2.5 pl-4 text-muted">551 duplicate <code class="font-mono text-[11px] text-ink">order_id</code> reviews; 88.3% NULL comment titles.</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.customers</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">99,441</td>
+                        <td class="py-2.5 px-4 text-muted">1 order-level customer ID + city/state/zip</td>
+                        <td class="py-2.5 pl-4 text-muted">Assigns a new <code class="font-mono text-[11px] text-ink">customer_id</code> per order. Repeat buyers must use <code class="font-mono text-[11px] text-ink">customer_unique_id</code> (96,096 real people).</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.sellers</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">3,095</td>
+                        <td class="py-2.5 px-4 text-muted">1 merchant/seller with city/state/zip</td>
+                        <td class="py-2.5 pl-4 text-muted">Clean reference table for seller-level bottlenecks.</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.products</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">32,951</td>
+                        <td class="py-2.5 px-4 text-muted">1 SKU with dimensions, weight &amp; Portuguese category</td>
+                        <td class="py-2.5 pl-4 text-muted">Original CSV has <code class="font-mono text-[11px] text-ink">lenght</code> typos; 610 products (1.9%) missing category, coalesced to <code class="font-mono text-[11px] text-ink">'unknown'</code>.</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.category_translation</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">71</td>
+                        <td class="py-2.5 px-4 text-muted">1 Portuguese to English category mapping</td>
+                        <td class="py-2.5 pl-4 text-muted">2 Portuguese categories lack English translations (preserved cleanly).</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] whitespace-nowrap">raw.geolocation</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap tabular-nums">1,000,163</td>
+                        <td class="py-2.5 px-4 text-muted">1 GPS sample for a zip code prefix</td>
+                        <td class="py-2.5 pl-4 text-muted">Duplicate zip rows collapsed to 19,015 unique zip prefixes in <code class="font-mono text-[11px] text-ink">dim_geolocation</code>.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
-          <!-- Full Data Documentation (moved from Background) -->
-          <div class="mb-9">
-            <h2 class="text-base font-semibold text-ink mb-3">The Data (Plain English)</h2>
-
-            <!-- Source & Context Header Strip -->
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5 mb-4">
-              <p class="text-[13.5px] text-gray-700 leading-relaxed mb-3">
-                <strong class="text-ink">Olist</strong> is a real Brazilian e-commerce marketplace
-                connecting small sellers to shoppers across Brazil (an Etsy/Amazon hybrid). This
-                warehouse uses the public Kaggle dataset
-                <a
-                  href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-mono text-xs text-accent hover:underline"
-                >olistbr/brazilian-ecommerce ↗</a>,
-                covering <strong class="text-ink">Sep 2016 – Oct 2018</strong>,
-                <strong class="text-ink">1.45M+ raw rows</strong>, and
-                <strong class="text-ink">99,441 real orders</strong>.
-              </p>
-              <div class="flex flex-wrap gap-2">
-                <span class="text-[11.5px] font-mono font-medium px-2.5 py-1 rounded-full bg-white border border-line text-ink">9 Raw CSVs</span>
-                <span class="text-[11.5px] font-mono font-medium px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">6 Clean Star-Schema Views</span>
-                <span class="text-[11.5px] font-mono font-medium px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-accent">3 Synthetic Test Tables</span>
+              <!-- Synthetic Layer flat ledger table -->
+              <div>
+                <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                  <h2 class="text-[16px] font-semibold text-ink tracking-[-0.015em]">
+                    Why I Also Added a Synthetic Layer (<code class="font-mono text-[14px] text-accent">experiments.*</code>)
+                  </h2>
+                  <span class="text-[11px] font-mono text-muted">seed=42 · zero hints to agent</span>
+                </div>
+                <p class="text-[13.5px] text-muted leading-relaxed max-w-3xl mb-4">
+                  Real Olist data has authentic operational messes, but no A/B test logs, mobile app telemetry,
+                  or support ticket history. I added 3 deterministic synthetic tables with 8 traps baked into
+                  the rows themselves. I did not give the agent any context or labels about these traps; it
+                  has to figure them out purely from the data.
+                </p>
+                <div class="overflow-x-auto border-t border-b border-line">
+                  <table class="w-full text-left text-[12.5px] border-collapse">
+                    <tbody class="divide-y divide-gray-100">
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] text-ink whitespace-nowrap">experiments.exp_assignments</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap text-ink tabular-nums">35,000 rows</td>
+                        <td class="py-2.5 pl-4 text-muted">5 A/B tests (SRM, novelty decay, Simpson's paradox, guardrail regression, null result)</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] text-ink whitespace-nowrap">experiments.app_events</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap text-ink tabular-nums">27,420 rows</td>
+                        <td class="py-2.5 pl-4 text-muted">Apr to Aug 2018 checkout funnel events (iOS 4.2.0 crash + 6,000 <code class="font-mono text-[11px] text-ink">promo_scraper</code> bot rows)</td>
+                      </tr>
+                      <tr class="ed-ledger-row">
+                        <td class="py-2.5 pr-4 font-mono text-[12px] text-ink whitespace-nowrap">experiments.support_tickets</td>
+                        <td class="py-2.5 px-4 font-mono text-[12px] text-right whitespace-nowrap text-ink tabular-nums">15,970 rows</td>
+                        <td class="py-2.5 pl-4 text-muted">Customer support volume &amp; resolution hours (RJ May 2018 carrier outage + <code class="font-mono text-[11px] text-ink">checkout_error</code> surge)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
+          </div>
 
-            <!-- All 9 Real Olist Tables -->
-            <div class="rounded-2xl border border-line bg-canvas overflow-hidden mb-5">
-              <div class="px-5 py-3 border-b border-line bg-sidebar/40 flex items-center justify-between gap-2">
-                <span class="text-[13px] font-semibold text-ink">All 9 Real Olist Tables</span>
-                <span class="text-[11px] font-mono text-muted">raw.* schema</span>
+          <!-- Interactive Table Explorer (notebook toolbar + flush edge-to-edge preview) -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-6">
+              <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-[18px] font-semibold tracking-[-0.02em] text-ink">Interactive Table Explorer</h2>
+                    <span
+                      id="table-row-count-badge"
+                      class="hidden text-[11.5px] font-mono font-semibold text-emerald-700 tabular-nums"
+                    ></span>
+                  </div>
+                  <p id="table-desc" class="text-[13px] text-muted mt-0.5">Loading schema...</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <label for="table-limit-select" class="text-[11px] font-mono uppercase tracking-wider text-muted">Sample</label>
+                  <select
+                    id="table-limit-select"
+                    class="bg-sidebar border border-line rounded-md px-2.5 py-1 text-xs font-mono text-ink focus:outline-none focus:border-indigo-400"
+                  >
+                    <option value="25">25 rows</option>
+                    <option value="50" selected>50 rows</option>
+                    <option value="100">100 rows</option>
+                  </select>
+                </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[12.5px]">
-                  <thead class="bg-sidebar/60 border-b border-line text-[11px] uppercase tracking-wider text-muted">
+
+              <!-- Flat notebook tab bar -->
+              <div id="table-switcher" class="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line"></div>
+
+              <!-- Quiet inline metadata line -->
+              <div id="table-meta-pills" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-[11.5px] font-mono text-muted"></div>
+            </div>
+
+            <!-- Flush edge-to-edge monospace table preview -->
+            <div id="table-preview-box" class="h-[420px] max-h-[60vh] overflow-auto overscroll-contain border-t border-b border-line bg-canvas">
+              <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-4 text-xs text-muted">Select a table to preview rows.</div>
+            </div>
+            <div id="table-preview-footer" class="max-w-[1040px] mx-auto px-8 lg:px-12 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: THE 8 TRAPS (03 / BENCHMARK SUITE) -->
+        <section id="view-traps" class="app-view hidden fade-in overflow-y-auto w-full">
+          <!-- Header band -->
+          <header class="ed-header interactive-grid">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
+              <div class="ed-eyebrow mb-3">03 / BENCHMARK SUITE</div>
+              <h1 class="text-[38px] md:text-[42px] font-semibold tracking-[-0.04em] leading-[1.08] text-ink mb-3">
+                The 8 Traps
+              </h1>
+              <p class="hero-subtitle text-[16px] leading-relaxed max-w-2xl">
+                Built directly into the synthetic <code class="font-mono text-[14px] text-ink">experiments.*</code>
+                tables (<code class="font-mono text-[14px] text-ink">seed=42</code>). The agent never sees
+                <code class="font-mono text-[14px] text-ink">evals/ground_truth.json</code> and receives zero
+                context or hints about these traps.
+              </p>
+            </div>
+          </header>
+
+          <!-- 2-column editorial lead (left: 2 sentences, right: compact 5-term mono glossary ledger) -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-10 border-b border-line">
+                <div class="lg:col-span-5">
+                  <div class="ed-eyebrow mb-2.5">What Are These Experiments?</div>
+                  <p class="text-[14.5px] text-muted leading-relaxed">
+                    Real Olist data has authentic operational messes, but no A/B test logs or app crash
+                    telemetry. I only added synthetic data (<code class="font-mono text-[12px] text-ink">seed=42</code>)
+                    with 8 classic traps baked into the rows and zero hints to the agent, so I can grade
+                    objectively whether it finds real issues instead of guessing.
+                  </p>
+                </div>
+                <div class="lg:col-span-7 divide-y divide-gray-100 border-t border-b border-line text-[12.5px]">
+                  <div class="py-2 grid grid-cols-[108px_1fr] gap-4 items-baseline">
+                    <span class="font-mono font-medium text-ink">A/B Test</span>
+                    <span class="text-muted">Randomly splits users into Control vs. Treatment to isolate a feature's effect.</span>
+                  </div>
+                  <div class="py-2 grid grid-cols-[108px_1fr] gap-4 items-baseline">
+                    <span class="font-mono font-medium text-ink">CVR</span>
+                    <span class="text-muted">Conversion rate: share of assigned users who completed the target action.</span>
+                  </div>
+                  <div class="py-2 grid grid-cols-[108px_1fr] gap-4 items-baseline">
+                    <span class="font-mono font-medium text-ink">pp</span>
+                    <span class="text-muted">Percentage points: plain subtraction (<code class="font-mono text-[11px] text-ink">13% - 10% = +3pp</code>, not +3%).</span>
+                  </div>
+                  <div class="py-2 grid grid-cols-[108px_1fr] gap-4 items-baseline">
+                    <span class="font-mono font-medium text-ink">p-value</span>
+                    <span class="text-muted">Probability a gap occurred by chance; under <code class="font-mono text-[11px] text-ink">0.05</code> suggests real signal.</span>
+                  </div>
+                  <div class="py-2 grid grid-cols-[108px_1fr] gap-4 items-baseline">
+                    <span class="font-mono font-medium text-ink">Guardrail</span>
+                    <span class="text-muted">Safety metric (like <code class="font-mono text-[11px] text-ink">refund_rate</code> or reviews) verifying a win caused no harm.</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact editorial accordion ledger -->
+              <div class="pt-8">
+                <div class="hidden sm:grid sm:grid-cols-[44px_1fr_140px_170px_28px] gap-4 px-2 pb-2.5 border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
+                  <span>#</span>
+                  <span>Scenario</span>
+                  <span>Category</span>
+                  <span class="text-right">Key Signal</span>
+                  <span></span>
+                </div>
+                <div id="traps-list" class="divide-y divide-gray-100 border-b border-line"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: BENCHMARKS & EVALS (04 / EVALUATION) -->
+        <section id="view-benchmarks" class="app-view hidden fade-in overflow-y-auto w-full">
+          <!-- Header band -->
+          <header class="ed-header interactive-grid">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-8">
+              <div class="ed-eyebrow mb-3">04 / EVALUATION</div>
+              <h1 class="text-[38px] md:text-[42px] font-semibold tracking-[-0.04em] leading-[1.08] text-ink mb-3">
+                Benchmarks &amp; Evals
+              </h1>
+              <p class="hero-subtitle text-[16px] leading-relaxed max-w-2xl">
+                How the 5 LangGraph nodes divide responsibility between Gemini and deterministic Python,
+                plus my controlled 12-scenario Critic ablation study.
+              </p>
+            </div>
+          </header>
+
+          <!-- Giant unboxed tabular comparison headlines + native-unit bars -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
+              <div class="ed-eyebrow mb-5">Critic ON vs. OFF Ablation Study</div>
+              <div id="ablation-cards" class="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-gray-100 pb-8 border-b border-line"></div>
+              <div id="ablation-bars" class="py-8 border-b border-line"></div>
+              <div
+                id="ablation-takeaway"
+                class="mt-6 border-l-2 border-l-accent pl-4 py-1 text-[13.5px] text-muted leading-relaxed max-w-4xl"
+              >
+                Loading benchmark comparison...
+              </div>
+            </div>
+          </div>
+
+          <!-- Clean 3-column hairline table: Node | Gemini | Python -->
+          <div class="ed-band-muted">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
+              <div class="ed-eyebrow mb-4">Responsibility Split (Gemini vs. Python)</div>
+              <div class="overflow-x-auto border-t border-b border-line">
+                <table class="w-full text-left text-[13px] border-collapse">
+                  <thead class="border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
                     <tr>
-                      <th class="px-4 py-2.5 font-semibold whitespace-nowrap">Table</th>
-                      <th class="px-4 py-2.5 font-semibold text-right whitespace-nowrap">Rows</th>
-                      <th class="px-4 py-2.5 font-semibold">What 1 Row Represents</th>
-                      <th class="px-4 py-2.5 font-semibold">Key Messy Catch / Caveat</th>
+                      <th class="py-2.5 pr-6 font-medium whitespace-nowrap w-[210px]">Node</th>
+                      <th class="py-2.5 px-4 font-medium text-accent">Gemini</th>
+                      <th class="py-2.5 pl-4 font-medium text-ink">Python</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-gray-100 text-gray-700">
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.orders</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">99,441</td>
-                      <td class="px-4 py-2.5">1 customer order (status, purchase &amp; delivery timestamps)</td>
-                      <td class="px-4 py-2.5 text-muted">3.0% missing delivery dates (canceled/undelivered); 8 delivered missing timestamp, 6 non-delivered with one.</td>
+                  <tbody class="divide-y divide-gray-100">
+                    <tr class="ed-ledger-row">
+                      <td class="py-3.5 pr-6 font-semibold text-ink whitespace-nowrap">
+                        <span class="font-mono text-[11px] text-muted mr-2.5">01</span>Clarify
+                      </td>
+                      <td class="py-3.5 px-4 text-muted leading-relaxed">Decides whether ambiguity is genuine and asks 1 concise clarifying question when needed.</td>
+                      <td class="py-3.5 pl-4 text-muted leading-relaxed">Loads <code class="font-mono text-[11.5px] text-ink">ambiguous_terms</code> from YAML and enforces <code class="font-mono text-[11.5px] text-ink">auto_clarify</code> routing.</td>
                     </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.order_items</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">112,650</td>
-                      <td class="px-4 py-2.5">1 line item inside an order (product, seller, price, freight)</td>
-                      <td class="px-4 py-2.5 text-muted">Multi-item orders — joining directly to orders inflates revenue (fan-out!).</td>
+                    <tr class="ed-ledger-row">
+                      <td class="py-3.5 pr-6 font-semibold text-ink whitespace-nowrap">
+                        <span class="font-mono text-[11px] text-muted mr-2.5">02</span>Hypothesize
+                      </td>
+                      <td class="py-3.5 px-4 text-muted leading-relaxed">Proposes 2 to 4 concise, testable hypotheses tailored to the schema and prior thread.</td>
+                      <td class="py-3.5 pl-4 text-muted leading-relaxed">Injects compact schema context and parses bullets cleanly without line splits.</td>
                     </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.order_payments</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">103,886</td>
-                      <td class="px-4 py-2.5">1 payment method used (card, voucher, boleto, installments)</td>
-                      <td class="px-4 py-2.5 text-muted">Split payments — another join fan-out trap if not pre-aggregated.</td>
+                    <tr class="ed-ledger-row">
+                      <td class="py-3.5 pr-6 font-semibold text-ink whitespace-nowrap">
+                        <span class="font-mono text-[11px] text-accent mr-2.5">03</span>Investigate ⇄ Tools
+                      </td>
+                      <td class="py-3.5 px-4 text-muted leading-relaxed">Selects SQL queries, metric lookups, SciPy tests, and chart calls iteratively.</td>
+                      <td class="py-3.5 pl-4 text-muted leading-relaxed">Blocks DDL/DML SQL, caps rows at 30, runs SciPy math, and logs latency.</td>
                     </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.order_reviews</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">99,224</td>
-                      <td class="px-4 py-2.5">1 customer review (1–5 stars, comment, timestamps)</td>
-                      <td class="px-4 py-2.5 text-muted">551 duplicate <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">order_id</code> reviews; 88.3% NULL comment titles.</td>
+                    <tr class="ed-ledger-row">
+                      <td class="py-3.5 pr-6 font-semibold text-ink whitespace-nowrap">
+                        <span class="font-mono text-[11px] text-muted mr-2.5">04</span>Adversarial Critic
+                      </td>
+                      <td class="py-3.5 px-4 text-muted leading-relaxed">Checks denominators, SRM, confounders, bot filters, and null-result humility.</td>
+                      <td class="py-3.5 pl-4 text-muted leading-relaxed">Enforces structured <code class="font-mono text-[11.5px] text-ink">CriticVerdict</code> and hard caps (<code class="font-mono text-[11.5px] text-ink">max_steps + 4</code>).</td>
                     </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.customers</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">99,441</td>
-                      <td class="px-4 py-2.5">1 order-level customer ID + city/state/zip</td>
-                      <td class="px-4 py-2.5 text-muted">Assigns a NEW <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">customer_id</code> per order! Repeat buyers MUST use <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">customer_unique_id</code> (96,096 real people).</td>
-                    </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.sellers</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">3,095</td>
-                      <td class="px-4 py-2.5">1 merchant/seller with city/state/zip</td>
-                      <td class="px-4 py-2.5 text-muted">Clean reference table for seller-level bottlenecks.</td>
-                    </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.products</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">32,951</td>
-                      <td class="px-4 py-2.5">1 SKU with dimensions, weight &amp; Portuguese category</td>
-                      <td class="px-4 py-2.5 text-muted">Original CSV has <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">lenght</code> typos; 610 products (1.9%) missing category → coalesced to <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">'unknown'</code>.</td>
-                    </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.category_translation</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">71</td>
-                      <td class="px-4 py-2.5">1 Portuguese → English category mapping</td>
-                      <td class="px-4 py-2.5 text-muted">2 Portuguese categories lack English translations (preserved cleanly).</td>
-                    </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">raw.geolocation</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">1,000,163</td>
-                      <td class="px-4 py-2.5">1 GPS sample for a zip code prefix</td>
-                      <td class="px-4 py-2.5 text-muted">Massive duplicate zip rows — collapsed to 19,015 unique zip prefixes in <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">dim_geolocation</code>.</td>
+                    <tr class="ed-ledger-row">
+                      <td class="py-3.5 pr-6 font-semibold text-ink whitespace-nowrap">
+                        <span class="font-mono text-[11px] text-muted mr-2.5">05</span>Synthesize &amp; Ground
+                      </td>
+                      <td class="py-3.5 px-4 text-muted leading-relaxed">Writes a crisp executive memo with compact tables and zero raw SQL walls.</td>
+                      <td class="py-3.5 pl-4 text-muted leading-relaxed">Verifies extracted numeric claims directly against <code class="font-mono text-[11.5px] text-ink">tool_log</code> values.</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-
-            <!-- Why I Also Added a Synthetic Layer -->
-            <div class="rounded-2xl border border-line bg-canvas overflow-hidden mb-4">
-              <div class="px-5 py-3.5 border-b border-line bg-sidebar/40">
-                <div class="text-[13px] font-semibold text-ink mb-1">
-                  Why I Also Added a Synthetic Layer (<code class="font-mono text-xs text-accent">experiments.*</code>)
-                </div>
-                <p class="text-[12.5px] text-muted leading-relaxed">
-                  Real Olist data has authentic operational messes, but no A/B test logs, mobile
-                  app telemetry, or support ticket history — so I added 3 deterministic synthetic
-                  tables (<code class="font-mono text-[11px] bg-white border border-line px-1 rounded">seed=42</code>)
-                  with 8 traps baked into the rows themselves. I did not give the agent any context
-                  or labels about these traps; it has to figure them out purely from the data.
-                </p>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[12.5px]">
-                  <tbody class="divide-y divide-gray-100 text-gray-700">
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">experiments.exp_assignments</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">35,000 rows</td>
-                      <td class="px-4 py-2.5 text-muted">5 A/B tests (SRM, novelty decay, Simpson's paradox, guardrail regression, null result)</td>
-                    </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">experiments.app_events</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">27,420 rows</td>
-                      <td class="px-4 py-2.5 text-muted">Apr–Aug 2018 checkout funnel events (iOS 4.2.0 crash + 6,000 <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">promo_scraper</code> bot rows)</td>
-                    </tr>
-                    <tr class="hover:bg-sidebar/40">
-                      <td class="px-4 py-2.5 font-mono text-xs text-ink whitespace-nowrap">experiments.support_tickets</td>
-                      <td class="px-4 py-2.5 font-mono text-xs text-right whitespace-nowrap text-ink">15,970 rows</td>
-                      <td class="px-4 py-2.5 text-muted">Customer support volume &amp; resolution hours (RJ May 2018 carrier outage + <code class="font-mono text-[11px] bg-gray-100 px-1 rounded">checkout_error</code> surge)</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- One-Line Visual Callout -->
-            <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 px-4 py-3 text-center text-[12.5px] font-mono text-ink">
-              <span>raw.*</span> <span class="text-muted">(untouched CSVs)</span>
-              <span class="mx-2 text-accent font-semibold">→</span>
-              <span>analytics.*</span> <span class="text-muted">(pre-aggregated, zero fan-out views)</span>
-              <span class="mx-2 text-accent font-semibold">→</span>
-              <span>experiments.*</span> <span class="text-muted">(synthetic testbed, zero hints to agent)</span>
             </div>
           </div>
 
-          <div class="rounded-2xl border border-line bg-canvas p-5">
-            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <h2 class="text-base font-semibold text-ink">Interactive Table Explorer</h2>
-                  <span
-                    id="table-row-count-badge"
-                    class="hidden text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700"
-                  ></span>
+          <!-- Sleek flat Per-Scenario Eval Scorecard -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
+              <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+                <div>
+                  <h2 class="text-[18px] font-semibold tracking-[-0.02em] text-ink">Per-Scenario Eval Scorecard</h2>
+                  <p id="eval-meta" class="text-[12.5px] font-mono text-muted mt-0.5">Loading reports...</p>
                 </div>
-                <p id="table-desc" class="text-xs text-muted mt-0.5">Loading schema...</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <label for="table-limit-select" class="text-[11px] font-medium text-muted">Sample</label>
                 <select
-                  id="table-limit-select"
-                  class="bg-sidebar border border-line rounded-lg px-2.5 py-1 text-xs font-mono text-ink focus:outline-none focus:border-indigo-400"
-                >
-                  <option value="25">25 rows</option>
-                  <option value="50" selected>50 rows</option>
-                  <option value="100">100 rows</option>
-                </select>
+                  id="eval-select"
+                  class="bg-sidebar border border-line rounded-md px-3 py-1.5 text-xs font-mono text-ink focus:outline-none focus:border-indigo-400"
+                ></select>
               </div>
+
+              <!-- Compact column legend strip (flat border-t / border-b) -->
+              <div class="border-t border-b border-line py-3.5 mb-6">
+                <div class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-muted mb-2">
+                  How to Read This Scorecard
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-[11.5px] text-muted leading-snug">
+                  <div><strong class="text-ink">PASS:</strong> Earned only when <code class="font-mono text-[10.5px]">Tools</code>, <code class="font-mono text-[10.5px]">Findings</code>, and <code class="font-mono text-[10.5px]">Trap</code> are all <code class="font-mono text-[10.5px]">OK</code>.</div>
+                  <div><strong class="text-ink">Steps:</strong> Tool-calling rounds executed before finalizing (max 10, plus a small Critic fix-up cushion).</div>
+                  <div><strong class="text-ink">Tools:</strong> Called the required DuckDB/SciPy tools (e.g., <code class="font-mono text-[10.5px]">check_srm</code>, <code class="font-mono text-[10.5px]">two_proportion_ztest</code>, <code class="font-mono text-[10.5px]">pareto_breakdown</code>).</div>
+                  <div><strong class="text-ink">Critic:</strong> Number of adversarial review rounds run (<code class="font-mono text-[10.5px]">0</code> when Critic is OFF, <code class="font-mono text-[10.5px]">1-2</code> when ON).</div>
+                  <div><strong class="text-ink">Findings:</strong> Memo reported the true root cause and verified numbers from the answer key.</div>
+                  <div><strong class="text-ink">Grounding:</strong> Share of numbers in the memo verified directly against raw tool outputs (anti-hallucination check).</div>
+                  <div><strong class="text-ink">Trap:</strong> Avoided misleading claims (e.g., declaring a winner on a null result or shipping an SRM test).</div>
+                  <div><strong class="text-ink">Sec:</strong> Total runtime in seconds.</div>
+                </div>
+              </div>
+
+              <div id="eval-table-box" class="overflow-x-auto border-t border-b border-line"></div>
             </div>
-
-            <!-- One-click grouped table switcher pills -->
-            <div id="table-switcher" class="space-y-2 mb-4 pb-4 border-b border-line"></div>
-
-            <!-- Selected table stats: Total Rows, Grain, PK, Columns -->
-            <div id="table-meta-pills" class="flex flex-wrap items-center gap-2 mb-3.5"></div>
-
-            <div id="table-preview-box" class="h-[420px] max-h-[60vh] overflow-auto overscroll-contain rounded-xl border border-line bg-canvas">
-              <div class="p-4 text-xs text-muted">Select a table to preview rows.</div>
-            </div>
-            <div id="table-preview-footer" class="mt-2.5 flex items-center justify-between text-[11px] font-mono text-muted"></div>
           </div>
         </section>
 
-        <!-- VIEW: THE 8 TRAPS -->
-        <section id="view-traps" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
-          <h1 class="text-3xl font-bold tracking-tight text-ink mb-1.5">The 8 Planted Traps</h1>
-          <p class="text-sm text-muted mb-6">
-            Built directly into the synthetic <code class="font-mono text-gray-800">experiments.*</code>
-            tables (<code class="font-mono text-gray-800">seed=42</code>). The agent never sees
-            <code class="font-mono text-gray-800">evals/ground_truth.json</code> and receives zero
-            context or hints about these traps.
-          </p>
+        <!-- VIEW: ABOUT OM (05 / PROFILE) -->
+        <section id="view-about" class="app-view hidden fade-in overflow-y-auto w-full">
+          <!-- Unboxed magazine-style hero directly on .ed-header dot-grid band -->
+          <header class="ed-header interactive-grid">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 pt-10 pb-10">
+              <div class="ed-eyebrow mb-5">05 / PROFILE</div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-6 md:gap-8">
+                <img
+                  src="/static/om.jpg"
+                  alt="Om Tasgaonkar"
+                  class="w-[132px] h-[132px] rounded-2xl object-cover object-top shrink-0 border border-line"
+                />
+                <div class="min-w-0">
+                  <h1 class="text-[38px] md:text-[44px] font-semibold tracking-[-0.04em] leading-[1.06] text-ink">
+                    Om Tasgaonkar
+                  </h1>
+                  <p class="hero-subtitle text-[14.5px] mt-2 max-w-xl leading-relaxed">
+                    Georgia Tech · B.S. Industrial &amp; Systems Engineering (Analytics &amp; Data
+                    Science) · May 2028
+                  </p>
+                  <div class="text-[11.5px] font-mono text-accent mt-2 tracking-wide">
+                    Data · Product · Applied AI
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-[13px]">
+                    <a
+                      href="https://linkedin.com/in/om-tasgaonkar/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-semibold text-accent hover:underline"
+                    >
+                      LinkedIn ↗
+                    </a>
+                    <a
+                      href="mailto:om.tasgaonkar@gmail.com"
+                      class="font-mono text-[12.5px] text-ink hover:text-accent transition"
+                    >
+                      om.tasgaonkar@gmail.com
+                    </a>
+                    <a
+                      href="https://github.com/OmTasg"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-medium text-ink hover:text-accent transition"
+                    >
+                      GitHub ↗
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </header>
 
-          <!-- Plain-English Primer -->
-          <div class="rounded-2xl border border-line bg-sidebar/60 p-5 mb-7">
-            <div>
-              <h2 class="text-[15px] font-semibold text-ink mb-1.5">What Are These Experiments?</h2>
-              <p class="text-[13.5px] text-gray-700 leading-relaxed max-w-3xl">
-                Real Olist data has authentic operational messes, but no A/B test logs or app crash
-                telemetry. I only added synthetic data (<code class="font-mono text-[11.5px] bg-white border border-line px-1 rounded">seed=42</code>)
-                with 8 classic product-data traps built directly into the rows. I did not give the
-                agent any context, labels, or hints about these traps — it has to figure them out
-                purely from the data, letting me objectively grade whether it catches real issues
-                instead of guessing.
+          <!-- Clean narrow editorial reading column (zero box) -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-12">
+              <div class="ed-eyebrow mb-4">Why I Built verdict</div>
+              <div class="max-w-[68ch] space-y-4 text-[16px] text-gray-700 leading-[1.72]">
+                <p>
+                  I like working on the messy middle between data and product decisions, figuring out
+                  what numbers actually mean and turning that into something useful. While building a
+                  Python and SQL analytics platform with an LLM pipeline at Tesla, I noticed
+                  something that stuck with me. The hard part was never getting the model to give a
+                  good-sounding answer. It was getting it to work with messy data, follow actual
+                  rules, and give output you could actually trust before putting it in front of
+                  leadership.
+                </p>
+                <p>
+                  That made me want to build an AI agent from scratch with those habits baked in from
+                  day one. So I built verdict to work the way a careful analyst does. It asks
+                  clarifying questions when a prompt is vague, queries a cleaned relational database
+                  with read-only SQL, runs real statistical tests instead of guessing math,
+                  double-checks its own logic with a Critic, and gets tested honestly against tricky
+                  failure modes.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experience (flat border-top 2-column horizontal rows) -->
+          <div class="ed-band-muted">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-12">
+              <div class="ed-eyebrow mb-5">Experience</div>
+              <div class="divide-y divide-gray-100 border-t border-b border-line">
+                <div class="py-4 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-1 md:gap-8 items-baseline">
+                  <div>
+                    <span class="text-[15px] font-semibold text-ink">UPS</span>
+                    <span class="text-[12px] font-mono text-accent ml-2">Product Fellow</span>
+                  </div>
+                  <p class="text-[14px] text-muted leading-relaxed">
+                    Competitive intelligence &amp; benchmarking across LATAM markets.
+                  </p>
+                </div>
+                <div class="py-4 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-1 md:gap-8 items-baseline">
+                  <div>
+                    <span class="text-[15px] font-semibold text-ink">Tesla</span>
+                    <span class="text-[12px] font-mono text-accent ml-2">Data / People Analytics Intern</span>
+                  </div>
+                  <p class="text-[14px] text-muted leading-relaxed">
+                    Python/SQL platform analyzing 6M+ records &amp; hybrid rule-based + LLM pipeline.
+                  </p>
+                </div>
+                <div class="py-4 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-1 md:gap-8 items-baseline">
+                  <div>
+                    <span class="text-[15px] font-semibold text-ink">GE Vernova</span>
+                    <span class="text-[12px] font-mono text-accent ml-2">Operations / Lean Discovery</span>
+                  </div>
+                  <p class="text-[14px] text-muted leading-relaxed">
+                    Warehouse root-cause &amp; Pareto analysis for space utilization.
+                  </p>
+                </div>
+                <div class="py-4 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-1 md:gap-8 items-baseline">
+                  <div>
+                    <span class="text-[15px] font-semibold text-ink">GT VIP Sports Performance</span>
+                    <span class="text-[12px] font-mono text-accent ml-2">Undergraduate Researcher</span>
+                  </div>
+                  <p class="text-[14px] text-muted leading-relaxed">
+                    MediaPipe CV pipeline &amp; QA evaluation frameworks.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- From Demo to Production (flat border-t editorial layout) -->
+          <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-12">
+              <div class="ed-eyebrow mb-2">From Demo to Production</div>
+              <p class="text-[14.5px] text-muted leading-relaxed max-w-2xl mb-8">
+                verdict is a working demo of how an audited analytics agent behaves on messy data.
+                Here is how I would harden and scale it for a real company.
               </p>
-            </div>
-          </div>
 
-          <div id="traps-list" class="space-y-3"></div>
-        </section>
-
-        <!-- VIEW: BENCHMARKS & EVALS -->
-        <section id="view-benchmarks" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-5xl w-full mx-auto">
-          <h1 class="text-3xl font-bold tracking-tight text-ink mb-1.5">Benchmarks &amp; Evals</h1>
-          <p class="text-sm text-muted mb-8">
-            How the 5 LangGraph nodes divide responsibility between Gemini and deterministic Python,
-            plus my controlled Critic ablation study.
-          </p>
-
-          <div class="space-y-2.5 mb-10">
-            <div class="rounded-xl border border-line bg-canvas p-4 flex flex-col md:flex-row gap-3">
-              <div class="md:w-48 shrink-0 flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-indigo-50 text-accent text-xs font-mono font-semibold flex items-center justify-center">1</span>
-                <span class="text-sm font-semibold text-ink">Clarify</span>
-              </div>
-              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted leading-relaxed">
-                <div><span class="font-mono text-[10px] font-semibold text-accent bg-indigo-50 px-1.5 py-0.5 rounded mr-1.5">GEMINI</span>Decides whether ambiguity is genuine and asks 1 concise clarifying question when needed.</div>
-                <div><span class="font-mono text-[10px] font-semibold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded mr-1.5">PYTHON</span>Loads <code class="font-mono">ambiguous_terms</code> from YAML and enforces <code class="font-mono">auto_clarify</code> routing.</div>
-              </div>
-            </div>
-            <div class="rounded-xl border border-line bg-canvas p-4 flex flex-col md:flex-row gap-3">
-              <div class="md:w-48 shrink-0 flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-indigo-50 text-accent text-xs font-mono font-semibold flex items-center justify-center">2</span>
-                <span class="text-sm font-semibold text-ink">Hypothesize</span>
-              </div>
-              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted leading-relaxed">
-                <div><span class="font-mono text-[10px] font-semibold text-accent bg-indigo-50 px-1.5 py-0.5 rounded mr-1.5">GEMINI</span>Proposes 2–4 concise, testable hypotheses tailored to the schema and prior thread.</div>
-                <div><span class="font-mono text-[10px] font-semibold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded mr-1.5">PYTHON</span>Injects compact schema context and parses bullets cleanly without line splits.</div>
-              </div>
-            </div>
-            <div class="rounded-xl border border-line bg-canvas p-4 flex flex-col md:flex-row gap-3">
-              <div class="md:w-48 shrink-0 flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-indigo-50 text-accent text-xs font-mono font-semibold flex items-center justify-center">3</span>
-                <span class="text-sm font-semibold text-ink">Investigate ⇄ Tools</span>
-              </div>
-              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted leading-relaxed">
-                <div><span class="font-mono text-[10px] font-semibold text-accent bg-indigo-50 px-1.5 py-0.5 rounded mr-1.5">GEMINI</span>Selects SQL queries, metric lookups, SciPy tests, and chart calls iteratively.</div>
-                <div><span class="font-mono text-[10px] font-semibold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded mr-1.5">PYTHON</span>Blocks DDL/DML SQL, caps rows at 30, runs SciPy math, and logs latency.</div>
-              </div>
-            </div>
-            <div class="rounded-xl border border-line bg-canvas p-4 flex flex-col md:flex-row gap-3">
-              <div class="md:w-48 shrink-0 flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-indigo-50 text-accent text-xs font-mono font-semibold flex items-center justify-center">4</span>
-                <span class="text-sm font-semibold text-ink">Adversarial Critic</span>
-              </div>
-              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted leading-relaxed">
-                <div><span class="font-mono text-[10px] font-semibold text-accent bg-indigo-50 px-1.5 py-0.5 rounded mr-1.5">GEMINI</span>Checks denominators, SRM, confounders, bot filters, and null-result humility.</div>
-                <div><span class="font-mono text-[10px] font-semibold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded mr-1.5">PYTHON</span>Enforces structured <code class="font-mono">CriticVerdict</code> and hard caps (<code class="font-mono">max_steps + 4</code>).</div>
-              </div>
-            </div>
-            <div class="rounded-xl border border-line bg-canvas p-4 flex flex-col md:flex-row gap-3">
-              <div class="md:w-48 shrink-0 flex items-center gap-2.5">
-                <span class="w-6 h-6 rounded-full bg-indigo-50 text-accent text-xs font-mono font-semibold flex items-center justify-center">5</span>
-                <span class="text-sm font-semibold text-ink">Synthesize &amp; Ground</span>
-              </div>
-              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted leading-relaxed">
-                <div><span class="font-mono text-[10px] font-semibold text-accent bg-indigo-50 px-1.5 py-0.5 rounded mr-1.5">GEMINI</span>Writes a crisp executive memo with compact tables and zero raw SQL walls.</div>
-                <div><span class="font-mono text-[10px] font-semibold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded mr-1.5">PYTHON</span>Verifies extracted numeric claims directly against <code class="font-mono">tool_log</code> values.</div>
-              </div>
-            </div>
-          </div>
-
-          <h2 class="text-lg font-semibold text-ink mb-3">Critic ON vs. OFF Ablation Study</h2>
-          <div id="ablation-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"></div>
-          <div id="ablation-bars" class="rounded-2xl border border-line bg-canvas p-5 mb-4"></div>
-          <div
-            id="ablation-takeaway"
-            class="rounded-xl border-l-2 border-l-accent bg-sidebar px-4 py-3.5 text-[13px] text-gray-700 leading-relaxed mb-10"
-          >
-            Loading benchmark comparison...
-          </div>
-
-          <div class="rounded-2xl border border-line bg-canvas p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 class="text-sm font-semibold text-ink">Per-Scenario Eval Scorecard</h2>
-                <p id="eval-meta" class="text-xs text-muted mt-0.5">Loading reports...</p>
-              </div>
-              <select
-                id="eval-select"
-                class="bg-sidebar border border-line rounded-lg px-3 py-1.5 text-xs font-mono text-ink focus:outline-none focus:border-indigo-400"
-              ></select>
-            </div>
-            <div class="rounded-xl border border-line bg-sidebar/60 px-4 py-3 mb-4">
-              <div class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-muted mb-2">
-                How to Read This Scorecard
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 text-[11.5px] text-muted leading-snug">
-                <div><strong class="text-ink">PASS:</strong> Earned only when <code class="font-mono text-[10.5px]">Tools</code>, <code class="font-mono text-[10.5px]">Findings</code>, and <code class="font-mono text-[10.5px]">Trap</code> are all <code class="font-mono text-[10.5px]">OK</code>.</div>
-                <div><strong class="text-ink">Steps:</strong> Tool-calling rounds executed before finalizing (max 10, plus a small Critic fix-up cushion).</div>
-                <div><strong class="text-ink">Tools:</strong> Called the required DuckDB/SciPy tools (e.g., <code class="font-mono text-[10.5px]">check_srm</code>, <code class="font-mono text-[10.5px]">two_proportion_ztest</code>, <code class="font-mono text-[10.5px]">pareto_breakdown</code>).</div>
-                <div><strong class="text-ink">Critic:</strong> Number of adversarial review rounds run (<code class="font-mono text-[10.5px]">0</code> when Critic is OFF, <code class="font-mono text-[10.5px]">1-2</code> when ON).</div>
-                <div><strong class="text-ink">Findings:</strong> Memo reported the true root cause and verified numbers from the answer key.</div>
-                <div><strong class="text-ink">Grounding:</strong> Share of numbers in the memo verified directly against raw tool outputs (anti-hallucination check).</div>
-                <div><strong class="text-ink">Trap:</strong> Avoided misleading claims (e.g., declaring a winner on a null result or shipping an SRM test).</div>
-                <div><strong class="text-ink">Sec:</strong> Total runtime in seconds.</div>
-              </div>
-            </div>
-            <div id="eval-table-box" class="overflow-x-auto rounded-xl border border-line"></div>
-          </div>
-        </section>
-
-        <!-- VIEW: ABOUT OM -->
-        <section id="view-about" class="app-view hidden fade-in overflow-y-auto px-10 py-10 max-w-4xl w-full mx-auto">
-          <!-- Hero Band -->
-          <div class="rounded-2xl border border-line bg-sidebar/60 p-7 mb-8">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-              <img
-                src="/static/om.jpg"
-                alt="Om Tasgaonkar"
-                class="w-[120px] h-[120px] rounded-2xl object-cover object-top shrink-0 border border-line shadow-md"
-              />
-              <div class="flex-1 min-w-0">
-                <h1 class="text-[28px] font-bold tracking-tight text-ink leading-tight">
-                  Om Tasgaonkar
-                </h1>
-                <p class="text-[13.5px] text-muted mt-1">
-                  Georgia Tech · B.S. Industrial &amp; Systems Engineering (Analytics &amp; Data
-                  Science) · May 2028
-                </p>
-                <div class="inline-flex items-center gap-2 mt-2 text-[12px] font-medium text-accent">
-                  <span>Data</span>
-                  <span class="text-indigo-300">·</span>
-                  <span>Product</span>
-                  <span class="text-indigo-300">·</span>
-                  <span>Applied AI</span>
+              <!-- 2-column horizontal rows for Scaling Architecture -->
+              <div class="mb-10">
+                <div class="text-[10.5px] font-mono uppercase tracking-wider text-muted mb-2">
+                  Scaling Architecture
+                </div>
+                <div class="divide-y divide-gray-100 border-t border-b border-line text-[13.5px]">
+                  <div class="py-3.5 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-1 md:gap-8 items-baseline">
+                    <span class="font-medium text-ink">Storage &amp; SQL</span>
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-[12.5px]">
+                      <span class="text-muted">DuckDB (local file)</span>
+                      <span class="text-muted">→</span>
+                      <span class="text-accent font-medium">ClickHouse / Trino</span>
+                    </div>
+                  </div>
+                  <div class="py-3.5 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-1 md:gap-8 items-baseline">
+                    <span class="font-medium text-ink">Ingestion &amp; ETL</span>
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-[12.5px]">
+                      <span class="text-muted">Python CSV scripts</span>
+                      <span class="text-muted">→</span>
+                      <span class="text-accent font-medium">PySpark + partitioned Parquet</span>
+                    </div>
+                  </div>
+                  <div class="py-3.5 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-1 md:gap-8 items-baseline">
+                    <span class="font-medium text-ink">Semantic Layer</span>
+                    <div class="flex flex-wrap items-center gap-2 font-mono text-[12.5px]">
+                      <span class="text-muted">config/metrics.yaml</span>
+                      <span class="text-muted">→</span>
+                      <span class="text-accent font-medium">Unity Catalog / Hive Metastore</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5 mt-5 pt-5 border-t border-line">
-              <a
-                href="https://linkedin.com/in/om-tasgaonkar/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent hover:bg-indigo-700 text-xs font-medium text-white transition shadow-sm"
-              >
-                LinkedIn ↗
-              </a>
-              <a
-                href="mailto:om.tasgaonkar@gmail.com"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-line bg-canvas hover:border-gray-300 text-xs font-medium text-ink transition font-mono"
-              >
-                om.tasgaonkar@gmail.com
-              </a>
-              <a
-                href="https://github.com/OmTasg"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-line bg-canvas hover:border-gray-300 text-xs font-medium text-ink transition"
-              >
-                GitHub ↗
-              </a>
-            </div>
-          </div>
 
-          <!-- Why I Built Verdict -->
-          <div class="mb-9">
-            <h2 class="text-base font-semibold text-ink mb-2.5">Why I Built Verdict</h2>
-            <div class="rounded-2xl border border-line bg-canvas p-6 space-y-3">
-              <p class="text-[14.5px] text-gray-700 leading-[1.7]">
-                I like working on the messy middle between data and product decisions, figuring out
-                what numbers actually mean and turning that into something useful. While building a
-                Python and SQL analytics platform with an LLM pipeline at Tesla, I noticed
-                something that stuck with me. The hard part was never getting the model to give a
-                good-sounding answer. It was getting it to work with messy data, follow actual
-                rules, and give output you could actually trust before putting it in front of
-                leadership.
-              </p>
-              <p class="text-[14.5px] text-gray-700 leading-[1.7]">
-                That made me want to build an AI agent from scratch with those habits baked in from
-                day one. So I built verdict to work the way a careful analyst does. It asks
-                clarifying questions when a prompt is vague, queries a cleaned relational database
-                with read-only SQL, runs real statistical tests instead of guessing math,
-                double-checks its own logic with a Critic, and gets tested honestly against tricky
-                failure modes.
-              </p>
-            </div>
-          </div>
-
-          <!-- Experience Snapshot (4-item vertical timeline) -->
-          <div class="mb-9">
-            <h2 class="text-base font-semibold text-ink mb-3.5">Experience Snapshot</h2>
-            <div class="ml-2 border-l-2 border-line pl-6 space-y-6">
-              <div class="relative">
-                <span class="absolute -left-[31px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent ring-4 ring-white"></span>
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="text-[15px] font-semibold text-ink">UPS</span>
-                  <span class="text-xs font-medium text-accent">Product Fellow</span>
+              <!-- 2-column flat layout (border-t dividers only) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="pt-4 border-t border-line">
+                  <h3 class="text-[13px] font-semibold text-ink mb-3">
+                    Field Notes (Bugs Caught)
+                  </h3>
+                  <ul class="space-y-3 text-[13.5px] text-muted leading-relaxed">
+                    <li>
+                      <strong class="text-ink font-medium">Hallucinated <code class="font-mono text-[12px] text-ink">db_path</code>:</strong>
+                      Wrapped tool signatures to hide internal paths and pre-injected schema on Turn 0.
+                    </li>
+                    <li>
+                      <strong class="text-ink font-medium">Fake Mann-Whitney sample:</strong>
+                      Blocked synthetic input arrays in prompts and tightened the Critic to catch missing
+                      <code class="font-mono text-[12px] text-ink">converted</code> filters.
+                    </li>
+                    <li>
+                      <strong class="text-ink font-medium">Repeated metric lookups:</strong>
+                      Pre-injected all 8 formulas as a 10-line cheat sheet, cutting wasted steps and API calls.
+                    </li>
+                  </ul>
                 </div>
-                <p class="text-[13.5px] text-muted mt-1 leading-relaxed">
-                  Competitive intelligence &amp; benchmarking across LATAM markets.
-                </p>
-              </div>
-              <div class="relative">
-                <span class="absolute -left-[31px] top-1.5 w-2.5 h-2.5 rounded-full bg-indigo-400 ring-4 ring-white"></span>
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="text-[15px] font-semibold text-ink">Tesla</span>
-                  <span class="text-xs font-medium text-accent">Data / People Analytics Intern</span>
+
+                <div class="pt-4 border-t border-line">
+                  <h3 class="text-[13px] font-semibold text-ink mb-3">
+                    Next Up on the Roadmap
+                  </h3>
+                  <ul class="space-y-3 text-[13.5px] text-muted leading-relaxed">
+                    <li>
+                      Read-only <strong class="text-ink font-medium">Postgres / BigQuery</strong> connector for live company warehouses.
+                    </li>
+                    <li>
+                      <strong class="text-ink font-medium">Scheduled anomaly checks</strong> that ping Slack when key metrics drift.
+                    </li>
+                    <li>
+                      <strong class="text-ink font-medium">One-click stakeholder exports</strong> (clean PDF/slide summary without opening the trace).
+                    </li>
+                  </ul>
                 </div>
-                <p class="text-[13.5px] text-muted mt-1 leading-relaxed">
-                  Python/SQL platform analyzing 6M+ records &amp; hybrid rule-based + LLM pipeline.
-                </p>
-              </div>
-              <div class="relative">
-                <span class="absolute -left-[31px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300 ring-4 ring-white"></span>
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="text-[15px] font-semibold text-ink">GE Vernova</span>
-                  <span class="text-xs font-medium text-accent">Operations / Lean Discovery</span>
-                </div>
-                <p class="text-[13.5px] text-muted mt-1 leading-relaxed">
-                  Warehouse root-cause &amp; Pareto analysis for space utilization.
-                </p>
-              </div>
-              <div class="relative">
-                <span class="absolute -left-[31px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-300 ring-4 ring-white"></span>
-                <div class="flex flex-wrap items-baseline gap-2">
-                  <span class="text-[15px] font-semibold text-ink">GT VIP Sports Performance</span>
-                  <span class="text-xs font-medium text-accent">Undergraduate Researcher</span>
-                </div>
-                <p class="text-[13.5px] text-muted mt-1 leading-relaxed">
-                  MediaPipe CV pipeline &amp; QA evaluation frameworks.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- From Demo to Production -->
-          <div class="pt-6 border-t border-line">
-            <h2 class="text-base font-semibold text-ink mb-1.5">
-              From Demo to Production
-            </h2>
-            <p class="text-[13.5px] text-muted leading-relaxed max-w-2xl mb-6">
-              verdict is a working demo of how an audited analytics agent behaves on messy data.
-              Here is how I would harden and scale it for a real company.
-            </p>
-
-            <!-- Compact 3-row Scaling Architecture table -->
-            <div class="overflow-x-auto mb-8">
-              <div class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-muted mb-2.5">
-                Scaling Architecture
-              </div>
-              <table class="w-full text-left border-collapse text-[13px]">
-                <thead>
-                  <tr class="border-b border-line text-[11px] font-mono uppercase tracking-wider text-muted">
-                    <th class="py-2.5 pr-4 font-medium">Layer</th>
-                    <th class="py-2.5 px-4 font-medium">Demo (Today, ~1.5M rows)</th>
-                    <th class="py-2.5 px-2 w-8 text-right font-normal" aria-hidden="true"></th>
-                    <th class="py-2.5 pl-4 font-medium text-ink">Production (1B+ rows)</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                  <tr>
-                    <td class="py-3 pr-4 font-medium text-ink whitespace-nowrap">Storage &amp; SQL</td>
-                    <td class="py-3 px-4 text-muted">
-                      <code class="font-mono text-[12px] text-ink">DuckDB</code> (local file)
-                    </td>
-                    <td class="py-3 px-2 text-right text-muted font-mono text-xs" aria-hidden="true">→</td>
-                    <td class="py-3 pl-4 text-ink">
-                      <code class="font-mono text-[12px] text-accent">ClickHouse</code>
-                      <span class="text-muted mx-1">/</span>
-                      <code class="font-mono text-[12px] text-accent">Trino</code>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="py-3 pr-4 font-medium text-ink whitespace-nowrap">Ingestion &amp; ETL</td>
-                    <td class="py-3 px-4 text-muted">Python CSV scripts</td>
-                    <td class="py-3 px-2 text-right text-muted font-mono text-xs" aria-hidden="true">→</td>
-                    <td class="py-3 pl-4 text-ink">
-                      <code class="font-mono text-[12px] text-accent">PySpark</code> + partitioned
-                      <code class="font-mono text-[12px] text-accent">Parquet</code>
-                    </td>
-                  </tr>
-                  <tr class="border-b border-line">
-                    <td class="py-3 pr-4 font-medium text-ink whitespace-nowrap">Semantic Layer</td>
-                    <td class="py-3 px-4 text-muted">
-                      <code class="font-mono text-[12px] text-ink">config/metrics.yaml</code>
-                    </td>
-                    <td class="py-3 px-2 text-right text-muted font-mono text-xs" aria-hidden="true">→</td>
-                    <td class="py-3 pl-4 text-ink">
-                      <code class="font-mono text-[12px] text-accent">Unity Catalog</code>
-                      <span class="text-muted mx-1">/</span>
-                      <code class="font-mono text-[12px] text-accent">Hive Metastore</code>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- 2-column flat layout (border-t dividers only, no 4-sided card boxes) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div class="pt-4 border-t border-line">
-                <h3 class="text-[13px] font-semibold text-ink mb-3">
-                  Field Notes (Bugs Caught)
-                </h3>
-                <ul class="space-y-3 text-[13px] text-muted leading-relaxed">
-                  <li>
-                    <strong class="text-ink font-medium">Hallucinated <code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">db_path</code>:</strong>
-                    Wrapped tool signatures to hide internal paths and pre-injected schema on Turn 0.
-                  </li>
-                  <li>
-                    <strong class="text-ink font-medium">Fake Mann-Whitney sample:</strong>
-                    Blocked synthetic input arrays in prompts and tightened the Critic to catch missing
-                    <code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">converted</code> filters.
-                  </li>
-                  <li>
-                    <strong class="text-ink font-medium">Repeated metric lookups:</strong>
-                    Pre-injected all 8 formulas as a 10-line cheat sheet, cutting wasted steps and API calls.
-                  </li>
-                </ul>
-              </div>
-
-              <div class="pt-4 border-t border-line">
-                <h3 class="text-[13px] font-semibold text-ink mb-3">
-                  Next Up on the Roadmap
-                </h3>
-                <ul class="space-y-3 text-[13px] text-muted leading-relaxed">
-                  <li>
-                    Read-only <strong class="text-ink font-medium">Postgres / BigQuery</strong> connector for live company warehouses.
-                  </li>
-                  <li>
-                    <strong class="text-ink font-medium">Scheduled anomaly checks</strong> that ping Slack when key metrics drift.
-                  </li>
-                  <li>
-                    <strong class="text-ink font-medium">One-click stakeholder exports</strong> (clean PDF/slide summary without opening the trace).
-                  </li>
-                </ul>
               </div>
             </div>
           </div>
@@ -4286,10 +4451,10 @@
       function renderTrapSpecHtml(scenarioId) {
         const specRows = TRAP_SPEC_ROWS[scenarioId] || [];
         if (!specRows.length) return "";
-        return `<div class="rounded-xl border border-line bg-canvas divide-y divide-line overflow-hidden">${specRows
+        return `<div class="border-t border-b border-line divide-y divide-gray-100">${specRows
           .map(
             ([label, val]) =>
-              `<div class="grid grid-cols-[104px_1fr] sm:grid-cols-[120px_1fr] gap-3 px-3.5 py-2 text-[12px] items-baseline"><span class="font-mono text-[11px] text-muted">${esc(label)}</span><span class="font-mono text-ink leading-snug">${esc(val)}</span></div>`
+              `<div class="grid grid-cols-[104px_1fr] sm:grid-cols-[120px_1fr] gap-3 py-1.5 text-[12px] items-baseline"><span class="font-mono text-[11px] text-muted">${esc(label)}</span><span class="font-mono text-ink leading-snug">${esc(val)}</span></div>`
           )
           .join("")}</div>`;
       }
@@ -4879,23 +5044,16 @@
         ].filter((g) => g.items.length);
 
         wrap.innerHTML = groups
-          .map((g) => {
-            const pills = g.items
+          .map((g, gi) => {
+            const tabs = g.items
               .map((t) => {
                 const shortName = t.name.includes(".") ? t.name.split(".")[1] : t.name;
                 const active = state.activeTableName === t.name;
-                const cls = active
-                  ? "bg-accent text-white border-accent shadow-xs"
-                  : "bg-sidebar border-line text-ink hover:border-indigo-300 hover:text-accent";
-                return `<button type="button" data-table-pill="${esc(t.name)}" title="${esc(t.description || t.name)}" class="px-3 py-1 rounded-full border text-[11.5px] font-mono font-medium transition ${cls}">${esc(shortName)}</button>`;
+                return `<button type="button" data-table-pill="${esc(t.name)}" title="${esc(t.name)}: ${esc(t.description || "")}" class="ed-tab-pill ${active ? "active" : ""}">${esc(shortName)}</button>`;
               })
               .join("");
-            return `
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="w-24 shrink-0 text-[10.5px] font-mono uppercase tracking-wider text-muted">${esc(g.label)}</span>
-                <div class="flex flex-wrap gap-1.5 flex-1 min-w-0">${pills}</div>
-              </div>
-            `;
+            const divider = gi > 0 ? `<span class="hidden sm:inline-block h-4 w-px mx-1" style="background:var(--line)" aria-hidden="true"></span>` : "";
+            return `${divider}<span class="text-[10px] font-mono uppercase tracking-wider text-muted py-2">${esc(g.label)}</span>${tabs}`;
           })
           .join("");
 
@@ -4917,20 +5075,20 @@
         }
         const metaEl = document.getElementById("table-meta-pills");
         if (!metaEl) return;
-        const pills = [];
+        const parts = [];
         if (totalRows !== null && totalRows !== undefined) {
-          pills.push(`<span class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">${Number(totalRows).toLocaleString()} rows</span>`);
+          parts.push(`<span class="text-ink font-medium tabular-nums">${Number(totalRows).toLocaleString()} rows</span>`);
         }
         if (colCount !== null && colCount !== undefined) {
-          pills.push(`<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-sidebar border border-line text-muted">${colCount} columns</span>`);
+          parts.push(`<span>${colCount} columns</span>`);
         }
         if (info?.grain) {
-          pills.push(`<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-sidebar border border-line text-muted">Grain: ${esc(info.grain)}</span>`);
+          parts.push(`<span>grain: <span class="text-ink">${esc(info.grain)}</span></span>`);
         }
         if ((info?.primary_key || []).length) {
-          pills.push(`<span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-accent">PK: ${esc(info.primary_key.join(", "))}</span>`);
+          parts.push(`<span>pk: <span class="text-accent">${esc(info.primary_key.join(", "))}</span></span>`);
         }
-        metaEl.innerHTML = pills.join("");
+        metaEl.innerHTML = parts.join(`<span class="text-gray-300" aria-hidden="true">·</span>`);
       }
 
       async function previewTable(name) {
@@ -4946,14 +5104,14 @@
 
         const box = document.getElementById("table-preview-box");
         const footer = document.getElementById("table-preview-footer");
-        box.innerHTML = `<div class="p-4 text-xs text-muted">Loading ${esc(name)}...</div>`;
+        box.innerHTML = `<div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-4 text-xs font-mono text-muted">Loading ${esc(name)}...</div>`;
         if (footer) footer.textContent = "";
 
         const res = await fetch(`/api/tables/${encodeURIComponent(name)}?limit=${limit}`);
         const data = await res.json();
         if (state.activeTableName !== name) return; // ignore stale response
         if (!data.ok) {
-          box.innerHTML = `<div class="p-4 text-xs text-amber-800 bg-amber-50">${esc(data.error || "Unavailable")}</div>`;
+          box.innerHTML = `<div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-4 text-xs text-amber-800 bg-amber-50">${esc(data.error || "Unavailable")}</div>`;
           return;
         }
         const cols = data.columns || [];
@@ -4965,17 +5123,17 @@
           <table class="w-full text-left text-[11.5px] font-mono whitespace-nowrap border-collapse">
             <thead class="bg-sidebar border-b border-line text-muted sticky top-0 z-20">
               <tr>
-                <th class="sticky left-0 z-30 bg-sidebar px-2.5 py-2 font-medium text-right w-10 border-r border-line">#</th>
-                ${cols.map((c) => `<th class="px-3 py-2 font-medium bg-sidebar">${esc(c)}</th>`).join("")}
+                <th class="sticky left-0 z-30 bg-sidebar px-3 py-2 font-medium text-right w-12 border-r border-line">#</th>
+                ${cols.map((c) => `<th class="px-3.5 py-2 font-medium bg-sidebar">${esc(c)}</th>`).join("")}
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100 text-gray-800">
+            <tbody class="divide-y divide-gray-100 text-ink">
               ${rows
                 .map(
                   (r, i) =>
-                    `<tr class="hover:bg-sidebar/50">
-                      <td class="sticky left-0 z-10 bg-canvas px-2.5 py-1.5 text-right text-muted border-r border-line">${i + 1}</td>
-                      ${r.map((v) => `<td class="px-3 py-1.5 max-w-[220px] truncate" title="${esc(v)}">${esc(v === null ? "NULL" : v)}</td>`).join("")}
+                    `<tr class="ed-ledger-row">
+                      <td class="sticky left-0 z-10 bg-canvas px-3 py-1.5 text-right text-muted border-r border-line tabular-nums">${i + 1}</td>
+                      ${r.map((v) => `<td class="px-3.5 py-1.5 max-w-[240px] truncate" title="${esc(v)}">${esc(v === null ? "NULL" : v)}</td>`).join("")}
                     </tr>`
                 )
                 .join("")}
@@ -5038,34 +5196,52 @@
         ],
       };
 
-      // Traps
+      const TRAP_ROW_META = {
+        exp_checkout_srm: { category: "SRM", signal: "47.3% / 52.7% split" },
+        exp_novelty_decay: { category: "Novelty Decay", signal: "+8.8pp → -1.9pp" },
+        exp_simpsons_paradox: { category: "Simpson's Paradox", signal: "+7.1pp → -1.5pp" },
+        exp_guardrail_regression: { category: "Guardrail", signal: "refund 3.4% → 11.1%" },
+        exp_null_result: { category: "Null Result", signal: "p = 0.7842" },
+        ios_checkout_bug: { category: "Client Bug", signal: "68.1% → 22.4%" },
+        carrier_sla_collapse: { category: "Ops Outage", signal: "1,510 RJ tkts" },
+        bot_outlier_spike: { category: "Bot Traffic", signal: "6,000 sessions" },
+      };
+
+      // Traps (compact editorial accordion ledger)
       async function loadTraps() {
         const res = await fetch("/api/traps");
         const data = await res.json();
         state.traps = data.scenarios || [];
         document.getElementById("traps-list").innerHTML = state.traps
           .map((sc, i) => {
+            const num = String(i + 1).padStart(2, "0");
             const range = (sc.injected_date_range || []).join(" → ");
+            const meta = TRAP_ROW_META[sc.scenario_id] || { category: "Scenario", signal: "" };
             const specHtml = renderTrapSpecHtml(sc.scenario_id);
-            const tables = (sc.tables || [])
-              .map((t) => `<code class="text-[10.5px] font-mono px-2 py-0.5 rounded-md bg-sidebar border border-line text-muted">${esc(t)}</code>`)
-              .join("");
+            const tables = (sc.tables || []).join(", ");
             return `
-              <details class="group rounded-2xl border border-line bg-canvas p-5" ${i === 0 ? "open" : ""}>
-                <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
-                  <div class="flex flex-wrap items-center gap-2 min-w-0">
-                    <span class="w-6 h-6 rounded-full bg-indigo-50 text-accent text-xs font-mono font-semibold flex items-center justify-center shrink-0">${i + 1}</span>
-                    <code class="text-[14px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
-                    <span class="text-xs font-mono text-muted hidden sm:inline">${esc(range)}</span>
-                    ${tables}
+              <details class="trap-row group" ${i === 0 ? "open" : ""}>
+                <summary class="ed-ledger-row cursor-pointer list-none px-2 py-3.5 grid grid-cols-[36px_1fr_24px] sm:grid-cols-[44px_1fr_140px_170px_28px] gap-4 items-center select-none">
+                  <span class="font-mono text-[12px] text-muted tabular-nums">${num}</span>
+                  <div class="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <code class="text-[13.5px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
+                    <span class="text-[11px] font-mono text-muted hidden lg:inline">${esc(range)}</span>
                   </div>
-                  <span class="text-muted text-lg leading-none group-open:rotate-45 transition shrink-0">+</span>
+                  <span class="hidden sm:inline text-[12px] text-muted truncate">${esc(meta.category)}</span>
+                  <span class="hidden sm:inline text-right font-mono text-[12px] font-medium text-ink tabular-nums">${esc(meta.signal)}</span>
+                  <span class="trap-chevron text-muted text-[13px] text-right transition-transform" aria-hidden="true">▸</span>
                 </summary>
-                <div class="mt-4 pt-3.5 border-t border-line space-y-2.5 text-[13px] leading-relaxed">
-                  <div><strong class="text-ink">What happened:</strong> <span class="text-gray-700">${esc(sc.true_root_cause)}</span></div>
-                  ${specHtml}
-                  <div><strong class="text-rose-700">Trap to avoid:</strong> <span class="text-gray-600">${esc(sc.trap_to_avoid)}</span></div>
-                  <div><strong class="text-emerald-700">Expected conclusion:</strong> <span class="text-gray-700">${esc(sc.expected_conclusion)}</span></div>
+                <div class="pl-11 sm:pl-[60px] pr-4 pb-6 pt-1 space-y-3 text-[13px] leading-relaxed">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] font-mono text-muted">
+                    <span>table: <span class="text-ink">${esc(tables)}</span></span>
+                    ${range ? `<span>window: <span class="text-ink">${esc(range)}</span></span>` : ""}
+                  </div>
+                  <p class="text-gray-700 max-w-3xl"><strong class="text-ink">What happened:</strong> ${esc(sc.true_root_cause)}</p>
+                  <div class="max-w-3xl">${specHtml}</div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl pt-1 text-[12.5px]">
+                    <div><strong class="text-rose-700">Trap to avoid:</strong> <span class="text-muted">${esc(sc.trap_to_avoid)}</span></div>
+                    <div><strong class="text-emerald-700">Expected conclusion:</strong> <span class="text-muted">${esc(sc.expected_conclusion)}</span></div>
+                  </div>
                 </div>
               </details>
             `;
@@ -5144,29 +5320,53 @@
           const n = state.ablation.scenario_count || on.questions_run || 0;
           const onPass = on.questions_passed ?? Math.round((on.pass_rate / 100) * n);
           const offPass = off.questions_passed ?? Math.round((off.pass_rate / 100) * n);
+          const gDelta = on.avg_grounding - off.avg_grounding;
+          const gDeltaLabel = `${gDelta >= 0 ? "+" : ""}${gDelta.toFixed(1)}pp`;
           document.getElementById("ablation-cards").innerHTML = `
-            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="text-sm font-semibold text-ink">Critic ON (${esc(n)})</span>
-                <span class="text-[10.5px] font-mono text-accent bg-canvas border border-indigo-200 px-2 py-0.5 rounded-full">${esc(state.ablation.critic_on_file)}</span>
+            <div class="pb-8 md:pb-0 md:pr-10">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">Critic ON · ${esc(n)} scenarios</span>
+                <span class="font-mono text-[11px] text-muted">${esc(state.ablation.critic_on_file)}</span>
               </div>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div><div class="text-muted">Pass Rate</div><div class="text-2xl font-bold font-mono text-ink">${onPass}/${n} <span class="text-sm font-semibold text-muted">(${on.pass_rate.toFixed(1)}%)</span></div></div>
-                <div><div class="text-muted">Avg Grounding</div><div class="text-2xl font-bold font-mono text-ink">${on.avg_grounding.toFixed(1)}%</div></div>
-                <div><div class="text-muted">Avg Steps</div><div class="text-base font-semibold font-mono text-ink">${on.avg_steps.toFixed(2)}</div></div>
-                <div><div class="text-muted">Avg Latency</div><div class="text-base font-semibold font-mono text-ink">${on.avg_latency.toFixed(1)}s</div></div>
+              <div class="flex flex-wrap items-baseline gap-x-8 gap-y-4">
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Pass</div>
+                  <div class="text-[44px] font-semibold font-mono tracking-[-0.04em] leading-none text-ink tabular-nums">${onPass}<span class="text-[26px] text-muted font-normal"> / ${n}</span></div>
+                  <div class="text-[12px] font-mono text-muted mt-1.5">${on.pass_rate.toFixed(1)}%</div>
+                </div>
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Grounding</div>
+                  <div class="text-[36px] font-semibold font-mono tracking-[-0.03em] leading-none text-ink tabular-nums">${on.avg_grounding.toFixed(1)}%</div>
+                  <div class="text-[12px] font-mono text-emerald-700 font-medium mt-1.5">${gDeltaLabel} vs. OFF</div>
+                </div>
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Latency / Steps</div>
+                  <div class="text-[24px] font-semibold font-mono tracking-[-0.02em] leading-none text-ink tabular-nums">${on.avg_latency.toFixed(1)}s</div>
+                  <div class="text-[12px] font-mono text-muted mt-2">${on.avg_steps.toFixed(2)} avg steps</div>
+                </div>
               </div>
             </div>
-            <div class="rounded-2xl border border-line bg-sidebar/60 p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="text-sm font-semibold text-ink">Critic OFF (${esc(n)})</span>
-                <span class="text-[10.5px] font-mono text-muted bg-canvas border border-line px-2 py-0.5 rounded-full">${esc(state.ablation.critic_off_file)}</span>
+            <div class="pt-8 md:pt-0 md:pl-10 border-t md:border-t-0 border-line">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Critic OFF · ${esc(n)} scenarios</span>
+                <span class="font-mono text-[11px] text-muted">${esc(state.ablation.critic_off_file)}</span>
               </div>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div><div class="text-muted">Pass Rate</div><div class="text-2xl font-bold font-mono text-ink">${offPass}/${n} <span class="text-sm font-semibold text-muted">(${off.pass_rate.toFixed(1)}%)</span></div></div>
-                <div><div class="text-muted">Avg Grounding</div><div class="text-2xl font-bold font-mono text-ink">${off.avg_grounding.toFixed(1)}%</div></div>
-                <div><div class="text-muted">Avg Steps</div><div class="text-base font-semibold font-mono text-ink">${off.avg_steps.toFixed(2)}</div></div>
-                <div><div class="text-muted">Avg Latency</div><div class="text-base font-semibold font-mono text-ink">${off.avg_latency.toFixed(1)}s</div></div>
+              <div class="flex flex-wrap items-baseline gap-x-8 gap-y-4">
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Pass</div>
+                  <div class="text-[44px] font-semibold font-mono tracking-[-0.04em] leading-none text-ink tabular-nums">${offPass}<span class="text-[26px] text-muted font-normal"> / ${n}</span></div>
+                  <div class="text-[12px] font-mono text-muted mt-1.5">${off.pass_rate.toFixed(1)}%</div>
+                </div>
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Grounding</div>
+                  <div class="text-[36px] font-semibold font-mono tracking-[-0.03em] leading-none text-muted tabular-nums">${off.avg_grounding.toFixed(1)}%</div>
+                  <div class="text-[12px] font-mono text-muted mt-1.5">baseline</div>
+                </div>
+                <div>
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Latency / Steps</div>
+                  <div class="text-[24px] font-semibold font-mono tracking-[-0.02em] leading-none text-muted tabular-nums">${off.avg_latency.toFixed(1)}s</div>
+                  <div class="text-[12px] font-mono text-muted mt-2">${off.avg_steps.toFixed(2)} avg steps</div>
+                </div>
               </div>
             </div>
           `;
@@ -5277,10 +5477,10 @@
           `${rep.label || `${rep.questions_run} scenarios`} · ${rep.questions_passed}/${rep.questions_run} passed · commit ${rep.git_commit || "unknown"}`;
         const rows = rep.results || [];
         document.getElementById("eval-table-box").innerHTML = `
-          <table class="w-full text-left text-xs whitespace-nowrap">
-            <thead class="bg-sidebar border-b border-line text-muted">
+          <table class="w-full text-left text-xs whitespace-nowrap border-collapse">
+            <thead class="border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
               <tr>
-                <th class="px-3.5 py-2.5 font-medium">Scenario</th>
+                <th class="py-2.5 pr-4 font-medium">Scenario</th>
                 <th class="px-3 py-2.5 font-medium cursor-help" title="Earned only when Tools, Findings, and Trap are all OK.">Status</th>
                 <th class="px-3 py-2.5 font-medium cursor-help" title="Called the required DuckDB/SciPy tools (e.g., check_srm, two_proportion_ztest, pareto_breakdown).">Tools</th>
                 <th class="px-3 py-2.5 font-medium cursor-help" title="Memo reported the true root cause and verified numbers from the answer key.">Findings</th>
@@ -5288,27 +5488,27 @@
                 <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Tool-calling rounds executed before finalizing (max 10, plus a small Critic fix-up cushion).">Steps</th>
                 <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Number of adversarial review rounds run (0 when Critic is OFF, 1-2 when ON).">Critic</th>
                 <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Share of numbers in the memo verified directly against raw tool outputs (anti-hallucination check).">Grounding</th>
-                <th class="px-3 py-2.5 font-medium text-right cursor-help" title="Total runtime in seconds.">Sec</th>
+                <th class="pl-3 py-2.5 font-medium text-right cursor-help" title="Total runtime in seconds.">Sec</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100 text-gray-800">
+            <tbody class="divide-y divide-gray-100 text-ink">
               ${rows.map((r) => {
                 const badge = r.passed
-                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700">PASS</span>`
-                  : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 border border-rose-200 text-rose-700">FAIL</span>`;
+                  ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700">PASS</span>`
+                  : `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-rose-50 border border-rose-200 text-rose-700">FAIL</span>`;
                 const failDetails = formatFailureReasons(r);
-                const gr = typeof r.grounding_rate === "number" ? `${(r.grounding_rate * 100).toFixed(1)}%` : "—";
+                const gr = typeof r.grounding_rate === "number" ? `${(r.grounding_rate * 100).toFixed(1)}%` : "-";
                 return `
-                  <tr class="hover:bg-sidebar/50 align-top">
-                    <td class="px-3.5 py-2.5 font-mono text-ink">${esc(r.scenario_id)}</td>
+                  <tr class="ed-ledger-row align-top">
+                    <td class="py-2.5 pr-4 font-mono text-ink">${esc(r.scenario_id)}</td>
                     <td class="px-3 py-2.5">${badge}${failDetails}</td>
                     <td class="px-3 py-2.5 font-mono ${r.tools_ok ? "text-emerald-700" : "text-rose-600"}">${r.tools_ok ? "OK" : "MISS"}</td>
                     <td class="px-3 py-2.5 font-mono ${r.findings_ok ? "text-emerald-700" : "text-rose-600"}">${r.findings_ok ? "OK" : "MISS"}</td>
                     <td class="px-3 py-2.5 font-mono ${r.no_trap_ok ? "text-emerald-700" : "text-rose-600"}">${r.no_trap_ok ? "OK" : "FAIL"}</td>
-                    <td class="px-3 py-2.5 font-mono text-right">${esc(r.step_count)}</td>
-                    <td class="px-3 py-2.5 font-mono text-right">${esc(r.critic_rounds)}</td>
-                    <td class="px-3 py-2.5 font-mono text-right">${esc(gr)}</td>
-                    <td class="px-3 py-2.5 font-mono text-right text-muted">${esc(r.latency_sec)}</td>
+                    <td class="px-3 py-2.5 font-mono text-right tabular-nums">${esc(r.step_count)}</td>
+                    <td class="px-3 py-2.5 font-mono text-right tabular-nums">${esc(r.critic_rounds)}</td>
+                    <td class="px-3 py-2.5 font-mono text-right tabular-nums">${esc(gr)}</td>
+                    <td class="pl-3 py-2.5 font-mono text-right text-muted tabular-nums">${esc(r.latency_sec)}</td>
                   </tr>
                 `;
               }).join("")}
@@ -5318,6 +5518,13 @@
       }
 
       // Wire events
+      document.querySelectorAll("[data-console-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.consoleTab;
+          document.querySelectorAll("[data-console-tab]").forEach((b) => b.classList.toggle("active", b.dataset.consoleTab === target));
+          document.querySelectorAll("[data-console-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.consolePanel !== target));
+        });
+      });
       document.querySelectorAll(".explore-item").forEach((b) => {
         if (!b.dataset.view) return;
         b.addEventListener("click", () => switchView(b.dataset.view));
