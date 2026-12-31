@@ -1843,7 +1843,7 @@
 
         <!-- VIEW: START HERE (Default Landing Page) -->
         <section id="view-start-here" class="app-view fade-in overflow-y-auto px-8 lg:px-12 py-12 w-full">
-          <div class="max-w-[1080px] mx-auto space-y-14">
+          <div class="max-w-[1080px] mx-auto">
             <!-- 1. Above the Fold: Clean 2-Column Hero Split -->
             <div class="interactive-grid py-4 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <!-- Left column -->
@@ -1979,111 +1979,149 @@
               </div>
             </div>
 
-            <!-- 2. How It Differs (3-column hairline-top strip, no 4-sided boxes) -->
-            <div>
-              <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-5">
-                How It Differs
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="border-t border-line pt-5">
-                  <div class="text-[11px] font-mono font-semibold text-accent mb-2">
-                    01 · Real Math, Not Guesses
-                  </div>
-                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
-                    Python and SciPy compute SRM, z-tests, and Pareto shares so Gemini never
-                    invents p-values.
-                  </p>
+            <!-- 1. Before vs. After: A Real Launch Decision (Visual Timeline Graphic) -->
+            <div class="mt-20 pt-14 border-t border-line">
+              <div class="mb-8">
+                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-2">
+                  Before vs. After · A Real Launch Decision
                 </div>
-                <div class="border-t border-line pt-5">
-                  <div class="text-[11px] font-mono font-semibold text-accent mb-2">
-                    02 · Self-Auditing Critic
-                  </div>
-                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
-                    Catches wrong denominators, missing confounders, and ungrounded claims before
-                    writing the memo.
-                  </p>
-                </div>
-                <div class="border-t border-line pt-5">
-                  <div class="text-[11px] font-mono font-semibold text-accent mb-2">
-                    03 · Honest Benchmarks
-                  </div>
-                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
-                    Graded across 12 scenarios with a real Critic ON vs. OFF ablation study.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2.5 Why Teams Need This: The Friction It Solves -->
-            <div>
-              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-                <div>
-                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-1">
-                    Why Teams Need This
-                  </div>
-                  <h2 class="text-[22px] font-semibold tracking-[-0.025em] text-ink">
-                    The Friction It Solves
-                  </h2>
-                </div>
-                <span class="text-[12px] font-mono text-muted">
-                  PM launch decision · exp_guardrail_regression
-                </span>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-line divide-y md:divide-y-0 md:divide-x divide-gray-100">
-                <div class="py-5 md:pr-6">
-                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-2">
-                    The Situation
-                  </div>
-                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
-                    Monday morning before a launch review. A PM sees the new recommendation widget's
-                    headline conversion rate up <code class="font-mono text-[12px] text-ink">+2.75pp</code>
-                    and needs to decide whether to roll it out to 100% of shoppers.
-                  </p>
-                </div>
-                <div class="py-5 md:px-6">
-                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-rose-700 mb-2">
-                    Without verdict
-                  </div>
-                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
-                    Ping a data analyst and wait days for ad-hoc SQL, or trust the dashboard headline
-                    and accidentally ship a feature that triples refunds
-                    (<code class="font-mono text-[12px] text-rose-600">3.42% to 11.11%</code>) and
-                    tanks reviews (<code class="font-mono text-[12px] text-rose-600">4.42 to 3.16</code>).
-                  </p>
-                </div>
-                <div class="py-5 md:pl-6">
-                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-accent mb-2">
-                    With verdict (30 sec)
-                  </div>
-                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
-                    Ask one plain-English question. verdict queries the table safely, checks SRM and
-                    guardrails with SciPy, catches the <code class="font-mono text-[12px] text-ink">refund_rate</code>
-                    denominator trap, and returns a grounded <code class="font-mono text-[11.5px] font-semibold text-rose-700">DO NOT SHIP</code> memo.
-                  </p>
-                </div>
-              </div>
-
-              <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <button
-                  type="button"
-                  data-try-demo="guardrail_regression"
-                  class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent hover:underline self-start"
-                >
-                  Walk through this exact demo →
-                </button>
-                <p class="text-[12.5px] text-muted leading-relaxed">
-                  Also built for <strong class="text-ink font-medium">Product Analysts</strong> (automating repetitive root-cause slicing) and
-                  <strong class="text-ink font-medium">Ops Leads</strong> (spotting regional SLA spikes and client-version regressions fast).
+                <h2 class="text-[24px] md:text-[28px] font-semibold tracking-[-0.03em] leading-[1.15] text-ink mb-2">
+                  From a 3-day Slack thread to a 30-second verdict.
+                </h2>
+                <p class="hero-subtitle text-[14.5px] leading-relaxed max-w-2xl">
+                  A PM needs to decide whether to ship a recommendation widget before launch review.
                 </p>
               </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                <!-- Left panel: Without verdict -->
+                <div class="ed-ablation-panel-off p-6 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-line">
+                      <span class="text-[14px] font-semibold text-ink">Without verdict</span>
+                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 whitespace-nowrap">
+                        ~2–3 days
+                      </span>
+                    </div>
+                    <ol class="relative ml-2 border-l-2 border-line pl-6 space-y-5">
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+                        <div class="font-mono text-[11px] text-muted mb-0.5">Mon 9:00 AM</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Dashboard shows <strong class="text-ink font-semibold">+2.75pp</strong> conversion lift
+                        </div>
+                      </li>
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+                        <div class="font-mono text-[11px] text-muted mb-0.5">Mon 9:20 AM</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Slack DM an analyst to pull refunds &amp; reviews
+                        </div>
+                      </li>
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+                        <div class="font-mono text-[11px] text-muted mb-0.5">Tue–Wed</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Ad-hoc SQL queries, follow-ups, and waiting
+                        </div>
+                      </li>
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <div class="font-mono text-[11px] text-rose-600 font-medium mb-0.5">Thu</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Decision delayed, or shipped blind (<strong class="text-rose-600 font-semibold">3× refunds</strong>)
+                        </div>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+
+                <!-- Right panel: With verdict -->
+                <div class="ed-ablation-panel-on p-6 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-line">
+                      <span class="text-[14px] font-semibold text-ink">With verdict</span>
+                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-accent whitespace-nowrap">
+                        ~30 sec
+                      </span>
+                    </div>
+                    <ol class="relative ml-2 border-l-2 border-indigo-200 pl-6 space-y-5">
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
+                        <div class="font-mono text-[11px] text-accent font-medium mb-0.5">0:00</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Ask: <em>"Should we launch <code class="font-mono text-[11.5px] text-ink">exp_guardrail_regression</code>?"</em>
+                        </div>
+                      </li>
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
+                        <div class="font-mono text-[11px] text-accent font-medium mb-0.5">0:08</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Runs read-only SQL, SRM check, and two-proportion z-test
+                        </div>
+                      </li>
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
+                        <div class="font-mono text-[11px] text-accent font-medium mb-0.5">0:21</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Critic flags the wrong <code class="font-mono text-[11.5px] text-ink">refund_rate</code> denominator
+                        </div>
+                      </li>
+                      <li class="relative">
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <div class="font-mono text-[11px] text-emerald-700 font-semibold mb-0.5">0:30</div>
+                        <div class="text-[13.5px] hero-body-copy leading-snug">
+                          Returns a grounded <strong class="font-mono text-[11.5px] text-rose-700">DO NOT SHIP</strong> memo with exact numbers
+                        </div>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visual proportion bar + CTA footer bar -->
+              <div class="mt-6 rounded-xl border border-line bg-canvas p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-muted">
+                      <span>Manual analyst cycle</span>
+                      <span>~2–3 days</span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-rose-200/80 overflow-hidden">
+                      <div class="h-full w-full rounded-full bg-rose-400/75"></div>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-ink font-medium">
+                      <span class="text-accent">verdict workflow</span>
+                      <span>~30 sec</span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-sidebar overflow-hidden">
+                      <div class="h-full rounded-full bg-accent" style="width: 1.5%; min-width: 10px;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
+                  <p class="text-[12.5px] text-muted leading-relaxed">
+                    Also useful for Product Analysts and Ops Leads digging into drops and regional spikes.
+                  </p>
+                  <button
+                    type="button"
+                    data-try-demo="guardrail_regression"
+                    class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-accent hover:bg-indigo-700 text-white text-[13px] font-semibold whitespace-nowrap shrink-0 transition shadow-sm self-start sm:self-auto"
+                  >
+                    Open this demo →
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <!-- 3. Try an Example (compact single-line prompt chips) -->
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <!-- 2. Try a question (compact single-line prompt chips) -->
+            <div class="mt-20 pt-14 border-t border-line">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                 <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted">
-                  Try an Example
+                  Try a question
                 </div>
                 <span class="text-[12px] text-muted">Opens replay trace or pre-fills Live Mode</span>
               </div>
@@ -2091,7 +2129,7 @@
                 <button
                   type="button"
                   data-try-demo="simpsons_paradox"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
                 >
                   <span>Should we ship exp_simpsons_paradox?</span>
                   <span class="prompt-chip-arrow text-muted text-xs">→</span>
@@ -2099,7 +2137,7 @@
                 <button
                   type="button"
                   data-try-demo="guardrail_regression"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
                 >
                   <span>Check exp_guardrail_regression</span>
                   <span class="prompt-chip-arrow text-muted text-xs">→</span>
@@ -2107,7 +2145,7 @@
                 <button
                   type="button"
                   data-try-demo="ios_checkout_followup"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
                 >
                   <span>Why did iOS checkout crash in July?</span>
                   <span class="prompt-chip-arrow text-muted text-xs">→</span>
@@ -2115,7 +2153,7 @@
                 <button
                   type="button"
                   data-try-demo="unhappy_customers"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
                 >
                   <span>Why are customers unhappy lately?</span>
                   <span class="prompt-chip-arrow text-muted text-xs">→</span>
@@ -2123,7 +2161,7 @@
                 <button
                   type="button"
                   data-try-question="What is our repeat-buyer rate in the Olist store, and how many unique customers have placed 2 or more orders?"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
                 >
                   <span>Repeat-buyer rate on Olist</span>
                   <span class="prompt-chip-arrow text-muted text-xs">→</span>
@@ -2131,7 +2169,7 @@
                 <button
                   type="button"
                   data-try-question="Which customer states drive ~80% of our late delivered orders on Olist?"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
                 >
                   <span>Late delivery states (Pareto)</span>
                   <span class="prompt-chip-arrow text-muted text-xs">→</span>
@@ -2139,48 +2177,53 @@
               </div>
             </div>
 
-            <!-- 4. Why Not Just Use a Standard Chatbot? -->
-            <div>
-              <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-4">
-                Why Not Just Use a Standard Chatbot?
+            <!-- 3. How it compares (Standard Chatbot vs. verdict) -->
+            <div class="mt-20 pt-14 border-t border-line">
+              <div class="mb-5">
+                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-1.5">
+                  Standard Chatbot vs. verdict
+                </div>
+                <h2 class="text-[20px] font-semibold tracking-[-0.025em] text-ink">
+                  How it compares
+                </h2>
               </div>
               <div class="rounded-2xl border border-line bg-canvas overflow-hidden">
                 <div class="overflow-x-auto">
                   <table class="w-full text-left text-[13px] border-collapse">
                     <thead class="bg-sidebar/70 border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
                       <tr>
-                        <th class="px-5 py-3 font-semibold whitespace-nowrap">Capability</th>
-                        <th class="px-5 py-3 font-semibold">One-Shot Chatbot</th>
+                        <th class="px-5 py-3 font-semibold whitespace-nowrap">Area</th>
+                        <th class="px-5 py-3 font-semibold">Standard Chatbot</th>
                         <th class="px-5 py-3 font-semibold text-accent">verdict</th>
                       </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                       <tr>
-                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">SQL Safety</td>
-                        <td class="px-5 py-3.5 text-muted">Unchecked queries, risk of fan-out</td>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">SQL &amp; Schema</td>
+                        <td class="px-5 py-3.5 text-muted">Queries raw tables without fan-out guards</td>
                         <td class="px-5 py-3.5 hero-body-copy">
-                          Read-only AST validator, <code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">read_only=True</code> DuckDB, star schema
+                          Read-only DuckDB on cleaned star-schema views
                         </td>
                       </tr>
                       <tr>
-                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Statistics &amp; p-values</td>
-                        <td class="px-5 py-3.5 text-muted">Guessed arithmetic in prose</td>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Math &amp; Stats</td>
+                        <td class="px-5 py-3.5 text-muted">Guesses p-values and lifts in prose</td>
                         <td class="px-5 py-3.5 hero-body-copy">
-                          Pure Python/SciPy (<code class="font-mono text-[11.5px] bg-sidebar border border-line px-1 rounded">check_srm</code>, z-test, bootstrap, Pareto)
+                          Exact SciPy SRM, z-tests, and Pareto shares
                         </td>
                       </tr>
                       <tr>
-                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Confounders &amp; Traps</td>
-                        <td class="px-5 py-3.5 text-muted">Stops at first aggregate metric</td>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Hidden Traps</td>
+                        <td class="px-5 py-3.5 text-muted">Stops at the first headline lift</td>
                         <td class="px-5 py-3.5 hero-body-copy">
-                          Adversarial Critic checks SRM, Simpson's paradox &amp; denominators
+                          Critic checks confounders &amp; denominators
                         </td>
                       </tr>
                       <tr>
-                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Proof &amp; Auditability</td>
-                        <td class="px-5 py-3.5 text-muted">Fluent text, no source trail</td>
+                        <td class="px-5 py-3.5 font-semibold text-ink whitespace-nowrap">Audit Trail</td>
+                        <td class="px-5 py-3.5 text-muted">Confident summary with no proof</td>
                         <td class="px-5 py-3.5 hero-body-copy">
-                          Live SSE tool trace, grounding checker, 12-scenario evals
+                          Live SQL trace, grounding score, 12-scenario evals
                         </td>
                       </tr>
                     </tbody>
@@ -2189,8 +2232,8 @@
               </div>
             </div>
 
-            <!-- 5. Explore the Full Project (4-column clickable doorway cards) -->
-            <div>
+            <!-- Explore the Full Project (4-column clickable doorway cards) -->
+            <div class="mt-16">
               <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-4">
                 Explore the Full Project
               </div>
@@ -2258,8 +2301,8 @@
               </div>
             </div>
 
-            <!-- 6. Quiet Tech Stack Strip -->
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2 pt-2">
+            <!-- Quiet Tech Stack Strip -->
+            <div class="mt-10 flex flex-wrap items-center gap-x-2.5 gap-y-2">
               <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-muted mr-1.5">
                 Built With
               </span>
@@ -2275,8 +2318,8 @@
               <span class="text-[11px] font-mono text-muted px-2.5 py-0.5 rounded-full border border-line bg-canvas">Render</span>
             </div>
 
-            <!-- 7. Compact Single-Row BYOK Bar -->
-            <div class="border-t border-line pt-6 space-y-4">
+            <!-- Compact Single-Row BYOK Bar -->
+            <div class="mt-10 border-t border-line pt-6 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p class="hero-body-copy text-[13px] leading-relaxed">
                   Want to ask your own questions live? Bring a free Gemini key (stored in your
