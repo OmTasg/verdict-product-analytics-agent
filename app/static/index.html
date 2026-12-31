@@ -7,12 +7,12 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23111827%22%2F%3E%3Cpath%20d%3D%22M7.5%2010.5H12L15.6%2019.4L13.6%2023.2L7.5%2010.5Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M13.6%2023.2L20.9%209.5H25.2L15.9%2023.2H13.6Z%22%20fill%3D%22%234F46E5%22%2F%3E%3C%2Fsvg%3E"
+      href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%2318181B%22%2F%3E%3Cpath%20d%3D%22M7.5%2010.5H12L15.6%2019.4L13.6%2023.2L7.5%2010.5Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M13.6%2023.2L20.9%209.5H25.2L15.9%2023.2H13.6Z%22%20fill%3D%22%2316A34A%22%2F%3E%3C%2Fsvg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -23,16 +23,38 @@
         theme: {
           extend: {
             fontFamily: {
-              sans: ["Inter", "system-ui", "sans-serif"],
-              mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+              display: ["Newsreader", "Georgia", "serif"],
+              sans: ["DM Sans", "system-ui", "sans-serif"],
+              mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
             },
             colors: {
-              accent: "#4F46E5",
+              accent: "#14532D",
+              forest: {
+                50: "#ECF3EE",
+                100: "#DCEADF",
+                200: "#C6DDD0",
+                300: "#9CC2AC",
+                400: "#6B9F81",
+                500: "#2F6F49",
+                600: "#14532D",
+                700: "#0F3F22",
+                800: "#0C311B",
+              },
+              rust: {
+                50: "#FDF2EE",
+                100: "#FAE2D9",
+                200: "#F0CBBD",
+                300: "#E0A58E",
+                400: "#C86D48",
+                500: "#B4451E",
+                600: "#9A3412",
+                700: "#7C2A0E",
+              },
               canvas: "#FFFFFF",
-              sidebar: "#F6F7FB",
-              line: "#E6E8F0",
-              ink: "#111827",
-              muted: "#6B7280",
+              sidebar: "#EFECE6",
+              line: "#E2DDD3",
+              ink: "#18181B",
+              muted: "#78716C",
             },
           },
         },
@@ -40,12 +62,21 @@
     </script>
     <style>
       :root {
-        --bg: #ffffff;
-        --sidebar: #f6f7fb;
-        --line: #e6e8f0;
-        --ink: #111827;
-        --muted: #6b7280;
-        --accent: #4f46e5;
+        --bg: #f6f4ef;
+        --surface: #ffffff;
+        --sidebar: #efece6;
+        --line: #e2ddd3;
+        --sidebar-line: #e0dbd1;
+        --ink: #18181b;
+        --ink-secondary: #57534e;
+        --muted: #78716c;
+        --accent: #14532d;
+        --accent-hover: #0f3f22;
+        --accent-soft: #ecf3ee;
+        --accent-border: #c6ddd0;
+        --rust: #9a3412;
+        --rust-soft: #fdf2ee;
+        --rust-border: #f0cbbd;
       }
 
       * {
@@ -58,9 +89,22 @@
         padding: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        font-family: "DM Sans", system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
         min-height: 100vh;
+      }
+
+      h1,
+      h2 {
+        font-family: "Newsreader", Georgia, serif;
+        font-optical-sizing: auto;
+        letter-spacing: -0.025em;
+      }
+      .answer-prose h1,
+      .answer-prose h2,
+      .answer-prose h3 {
+        font-family: "Newsreader", Georgia, serif;
+        font-optical-sizing: auto;
       }
 
       .rail-btn {
@@ -70,16 +114,16 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #6b7280;
+        color: #78716c;
         transition: all 140ms ease;
       }
       .rail-btn:hover {
-        background: #f3f4f6;
-        color: #111827;
+        background: #eae6dd;
+        color: #18181b;
       }
       .rail-btn.active {
-        background: #eef2ff;
-        color: #4f46e5;
+        background: #ecf3ee;
+        color: #14532d;
       }
 
       .explore-item {
@@ -93,7 +137,7 @@
         outline: none;
         font-size: 0.855rem;
         font-weight: 500;
-        color: #374151;
+        color: #57534e;
         text-align: left;
         transition: background 140ms ease, color 140ms ease;
       }
@@ -102,47 +146,51 @@
       }
       .explore-item:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.35);
+        box-shadow: 0 0 0 2px rgba(20, 83, 45, 0.32);
       }
       .explore-item:hover {
-        background: #eceef5;
-        color: #111827;
+        background: #e6e2d9;
+        color: #18181b;
       }
       .explore-item.active {
-        background: #eef2ff;
-        color: #3730a3;
+        background: #ecf3ee;
+        color: #14532d;
         font-weight: 600;
         box-shadow: none;
       }
 
       /* Start Here hero contrast + mini verdict preview card */
       .hero-subtitle {
-        color: #4b5563;
+        color: #57534e;
       }
       html.dark .hero-subtitle {
-        color: #d1d5db;
+        color: #cdc7bc;
       }
       .hero-body-copy {
-        color: #4b5563;
+        color: #57534e;
       }
       html.dark .hero-body-copy {
-        color: #cbd5e1;
+        color: #cbc5b8;
       }
       /* Static architectural dot grid across all blank workspace areas */
       .workspace-canvas {
         position: relative;
+        background-color: #f6f4ef;
+      }
+      html.dark .workspace-canvas {
+        background-color: #121210;
       }
       .workspace-canvas::before {
         content: "";
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background-image: radial-gradient(rgba(17, 24, 39, 0.115) 1.1px, transparent 1.1px);
-        background-size: 24px 24px;
+        background-image: radial-gradient(rgba(24, 24, 27, 0.085) 1.1px, transparent 1.1px);
+        background-size: 22px 22px;
         z-index: 0;
       }
       html.dark .workspace-canvas::before {
-        background-image: radial-gradient(rgba(255, 255, 255, 0.095) 1.1px, transparent 1.1px);
+        background-image: radial-gradient(rgba(244, 242, 236, 0.055) 1.1px, transparent 1.1px);
       }
       .workspace-canvas > * {
         position: relative;
@@ -163,8 +211,8 @@
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background-image: radial-gradient(rgba(79, 70, 229, 0.36) 1.45px, transparent 1.45px);
-        background-size: 24px 24px;
+        background-image: radial-gradient(rgba(20, 83, 45, 0.34) 1.45px, transparent 1.45px);
+        background-size: 22px 22px;
         background-position: var(--px) var(--py);
         opacity: var(--spot-opacity);
         transition: opacity 260ms ease;
@@ -174,7 +222,7 @@
         z-index: 0;
       }
       html.dark .interactive-grid::after {
-        background-image: radial-gradient(rgba(129, 140, 248, 0.45) 1.45px, transparent 1.45px);
+        background-image: radial-gradient(rgba(74, 222, 128, 0.42) 1.45px, transparent 1.45px);
       }
       .interactive-grid > * {
         position: relative;
@@ -202,23 +250,23 @@
         z-index: 1;
       }
       .topbar-glass {
-        background: rgba(255, 255, 255, 0.82);
+        background: rgba(246, 244, 239, 0.85);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
       }
       html.dark .topbar-glass {
-        background: rgba(13, 16, 23, 0.8);
+        background: rgba(18, 18, 16, 0.84);
       }
 
       /* Tactile card inner highlight + layered shadow (Stripe / Linear feel) */
-      .app-view .rounded-2xl.border.bg-canvas,
+      .app-view .rounded-[10px].border.bg-canvas,
       .app-view .rounded-xl.border.bg-canvas,
-      .app-view .rounded-2xl.border.bg-sidebar\/60 {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(15, 23, 42, 0.035), 0 8px 24px -18px rgba(15, 23, 42, 0.14);
+      .app-view .rounded-[10px].border.bg-sidebar\/60 {
+        box-shadow: inset 0 1px 0 rgba(246, 244, 239, 0.74), 0 1px 2px rgba(24, 24, 27, 0.035), 0 8px 24px -18px rgba(15, 23, 42, 0.14);
       }
-      html.dark .app-view .rounded-2xl.border.bg-canvas,
+      html.dark .app-view .rounded-[10px].border.bg-canvas,
       html.dark .app-view .rounded-xl.border.bg-canvas,
-      html.dark .app-view .rounded-2xl.border.bg-sidebar\/60 {
+      html.dark .app-view .rounded-[10px].border.bg-sidebar\/60 {
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.28), 0 10px 26px -18px rgba(0, 0, 0, 0.6);
       }
 
@@ -238,11 +286,11 @@
         inset: -28px;
         pointer-events: none;
         border-radius: 999px;
-        background: radial-gradient(circle at 55% 48%, rgba(79, 70, 229, 0.085), transparent 68%);
+        background: radial-gradient(circle at 55% 48%, rgba(20, 83, 45, 0.06), transparent 68%);
         z-index: 0;
       }
       html.dark .hero-card-anchor::before {
-        background: radial-gradient(circle at 55% 48%, rgba(99, 102, 241, 0.14), transparent 68%);
+        background: radial-gradient(circle at 55% 48%, rgba(34, 197, 94, 0.14), transparent 68%);
       }
       .hero-card-anchor > * {
         position: relative;
@@ -251,7 +299,7 @@
 
       /* Layered elevation for hero preview, KPI, and starter cards */
       .elevated-card {
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 12px 30px -16px rgba(15, 23, 42, 0.12);
         transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
       }
       html.dark .elevated-card {
@@ -260,54 +308,54 @@
 
       .preview-verdict-card {
         background: #ffffff;
-        border: 1px solid #e6e8f0;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px -16px rgba(15, 23, 42, 0.12);
+        border: 1px solid #e2ddd3;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 12px 30px -16px rgba(15, 23, 42, 0.12);
         transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
       }
       .preview-verdict-card:hover {
-        border-color: #a5b4fc;
+        border-color: #86b397;
         transform: translateY(-2px);
-        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 18px 36px -16px rgba(79, 70, 229, 0.18);
+        box-shadow: 0 2px 4px rgba(24, 24, 27, 0.05), 0 18px 36px -16px rgba(20, 83, 45, 0.15);
       }
       html.dark .preview-verdict-card {
-        background: #131722;
-        border-color: #262d3d;
+        background: #1e1e1b;
+        border-color: #2e2d28;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 38px -14px rgba(0, 0, 0, 0.6);
       }
       html.dark .preview-verdict-card:hover {
-        border-color: rgba(129, 140, 248, 0.55);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 20px 42px -14px rgba(79, 70, 229, 0.22);
+        border-color: rgba(74, 222, 128, 0.48);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 20px 42px -14px rgba(34, 197, 94, 0.18);
       }
       .prompt-chip {
-        background: #f6f7fb;
-        border: 1px solid #e6e8f0;
-        color: #1f2937;
+        background: #efece6;
+        border: 1px solid #e2ddd3;
+        color: #27272a;
         transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
       }
       .prompt-chip:hover {
-        background: #eef2ff;
-        border-color: #a5b4fc;
-        color: #3730a3;
+        background: #ecf3ee;
+        border-color: #86b397;
+        color: #14532d;
       }
       .prompt-chip:hover .prompt-chip-arrow {
-        color: #4f46e5;
+        color: #14532d;
         transform: translateX(2px);
       }
       .prompt-chip-arrow {
         transition: transform 140ms ease, color 140ms ease;
       }
       html.dark .prompt-chip {
-        background: #141822;
-        border-color: #262d3d;
-        color: #e5e7eb;
+        background: #1a1a17;
+        border-color: #2e2d28;
+        color: #e2ddd3;
       }
       html.dark .prompt-chip:hover {
-        background: rgba(99, 102, 241, 0.16);
-        border-color: rgba(129, 140, 248, 0.45);
-        color: #e0e7ff;
+        background: rgba(34, 197, 94, 0.14);
+        border-color: rgba(74, 222, 128, 0.42);
+        color: #d4e6da;
       }
       html.dark .prompt-chip:hover .prompt-chip-arrow {
-        color: #818cf8;
+        color: #4ade80;
       }
 
       .library-item {
@@ -320,18 +368,18 @@
         padding: 0.44rem 0.75rem;
         border-radius: 999px;
         font-size: 0.83rem;
-        color: #374151;
+        color: #57534e;
         white-space: nowrap;
         overflow: hidden;
         transition: background 140ms ease, color 140ms ease;
       }
       .library-item:hover {
-        background: #eceef5;
-        color: #111827;
+        background: #e6e2d9;
+        color: #18181b;
       }
       .library-item.active {
-        background: #e6e9f8;
-        color: #3730a3;
+        background: #e3ede6;
+        color: #14532d;
         font-weight: 600;
       }
 
@@ -345,11 +393,11 @@
         transition: background 140ms ease, color 140ms ease;
       }
       .recent-row:hover {
-        background: #eceef5;
+        background: #e6e2d9;
       }
       .recent-row.active,
       .recent-row.menu-open {
-        background: #e6e9f8;
+        background: #e3ede6;
       }
       .recent-row .recent-open-btn {
         flex: 1;
@@ -360,15 +408,15 @@
         text-align: left;
         padding: 0.44rem 0.35rem 0.44rem 0.75rem;
         font-size: 0.83rem;
-        color: #374151;
+        color: #57534e;
         white-space: nowrap;
         overflow: hidden;
       }
       .recent-row:hover .recent-open-btn {
-        color: #111827;
+        color: #18181b;
       }
       .recent-row.active .recent-open-btn {
-        color: #3730a3;
+        color: #14532d;
         font-weight: 600;
       }
       .recent-dots-btn {
@@ -378,7 +426,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #6b7280;
+        color: #78716c;
         flex-shrink: 0;
         opacity: 0;
         transition: opacity 130ms ease, background 130ms ease, color 130ms ease;
@@ -390,14 +438,14 @@
         opacity: 1;
       }
       .recent-dots-btn:hover {
-        background: rgba(17, 24, 39, 0.08);
-        color: #111827;
+        background: rgba(24, 24, 27, 0.07);
+        color: #18181b;
       }
       .recent-pin-icon {
         width: 13px;
         height: 13px;
         flex-shrink: 0;
-        color: #6b7280;
+        color: #78716c;
         margin-right: 0.25rem;
       }
       .recent-row:hover .recent-pin-icon,
@@ -412,9 +460,9 @@
         border-radius: 999px;
         background: linear-gradient(
           90deg,
-          rgba(99, 102, 241, 0.14) 0%,
-          rgba(99, 102, 241, 0.34) 50%,
-          rgba(99, 102, 241, 0.14) 100%
+          rgba(34, 197, 94, 0.14) 0%,
+          rgba(20, 83, 45, 0.32) 50%,
+          rgba(34, 197, 94, 0.14) 100%
         );
         background-size: 220% 100%;
         animation: titleShimmer 1.35s ease-in-out infinite;
@@ -426,9 +474,9 @@
       html.dark .title-shimmer {
         background: linear-gradient(
           90deg,
-          rgba(129, 140, 248, 0.18) 0%,
-          rgba(129, 140, 248, 0.45) 50%,
-          rgba(129, 140, 248, 0.18) 100%
+          rgba(74, 222, 128, 0.16) 0%,
+          rgba(74, 222, 128, 0.42) 50%,
+          rgba(74, 222, 128, 0.16) 100%
         );
         background-size: 220% 100%;
       }
@@ -436,11 +484,11 @@
         width: 7px;
         height: 7px;
         border-radius: 999px;
-        background: #6366f1;
+        background: #22c55e;
         margin-right: 0.55rem;
         flex-shrink: 0;
         animation: livePulse 1.6s infinite;
-        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.55);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
       }
 
       .chat-ctx-menu {
@@ -448,10 +496,10 @@
         z-index: 60;
         width: 168px;
         padding: 0.35rem;
-        border-radius: 16px;
+        border-radius: 10px;
         background: #ffffff;
-        border: 1px solid #e6e8f0;
-        box-shadow: 0 12px 32px rgba(17, 24, 39, 0.14), 0 2px 6px rgba(17, 24, 39, 0.06);
+        border: 1px solid #e2ddd3;
+        box-shadow: 0 12px 32px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.05);
       }
       .chat-ctx-item {
         width: 100%;
@@ -462,12 +510,12 @@
         border-radius: 10px;
         font-size: 0.84rem;
         font-weight: 500;
-        color: #1f2937;
+        color: #27272a;
         text-align: left;
         transition: background 120ms ease;
       }
       .chat-ctx-item:hover {
-        background: #f3f4f6;
+        background: #eae6dd;
       }
       .chat-ctx-item.danger {
         color: #dc2626;
@@ -480,12 +528,12 @@
       .answer-prose {
         font-size: 0.94rem;
         line-height: 1.7;
-        color: #374151;
+        color: #57534e;
       }
       .answer-prose h1,
       .answer-prose h2,
       .answer-prose h3 {
-        color: #111827;
+        color: #18181b;
         font-weight: 650;
         letter-spacing: -0.015em;
         margin-top: 1.3em;
@@ -518,28 +566,28 @@
         margin: 0.3em 0;
       }
       .answer-prose strong {
-        color: #111827;
+        color: #18181b;
         font-weight: 600;
       }
       .answer-prose code {
-        font-family: "JetBrains Mono", monospace;
+        font-family: "IBM Plex Mono", monospace;
         font-size: 0.8em;
         padding: 0.12rem 0.35rem;
         border-radius: 5px;
-        background: #f3f4f6;
-        color: #3730a3;
+        background: #eae6dd;
+        color: #14532d;
       }
       .answer-prose table {
         width: 100%;
         border-collapse: collapse;
         margin: 0.9em 0;
         font-size: 0.84rem;
-        border: 1px solid #e6e8f0;
+        border: 1px solid #e2ddd3;
         border-radius: 10px;
         overflow: hidden;
       }
       .answer-prose thead {
-        background: #f8f9fc;
+        background: #f6f4ef;
       }
       .answer-prose th {
         padding: 0.55rem 0.75rem;
@@ -548,13 +596,13 @@
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: #6b7280;
-        border-bottom: 1px solid #e6e8f0;
+        color: #78716c;
+        border-bottom: 1px solid #e2ddd3;
       }
       .answer-prose td {
         padding: 0.52rem 0.75rem;
-        border-bottom: 1px solid #f1f3f8;
-        color: #1f2937;
+        border-bottom: 1px solid #eae6dd;
+        color: #27272a;
       }
       .answer-prose tbody tr:last-child td {
         border-bottom: none;
@@ -562,14 +610,14 @@
       .answer-prose td.num-cell,
       .answer-prose th.num-cell {
         text-align: right;
-        font-family: "JetBrains Mono", monospace;
+        font-family: "IBM Plex Mono", monospace;
         font-size: 0.8rem;
       }
       .answer-prose blockquote {
-        border-left: 2px solid #4f46e5;
+        border-left: 2px solid #14532d;
         padding-left: 0.85rem;
         margin: 0.7em 0;
-        color: #6b7280;
+        color: #78716c;
       }
 
       /* Accordion + rows (matching right Overview panel) */
@@ -579,36 +627,36 @@
         justify-content: space-between;
         width: 100%;
         padding: 0.68rem 0.2rem;
-        border-bottom: 1px solid #e6e8f0;
+        border-bottom: 1px solid #e2ddd3;
         font-size: 0.83rem;
         font-weight: 500;
-        color: #111827;
+        color: #18181b;
         transition: color 130ms ease;
       }
       .plus-row-btn:hover {
-        color: #4f46e5;
+        color: #14532d;
       }
       .plus-icon {
-        color: #6b7280;
+        color: #78716c;
         font-size: 1.05rem;
         line-height: 1;
         transition: transform 160ms ease;
       }
       .plus-row-btn[aria-expanded="true"] .plus-icon {
         transform: rotate(45deg);
-        color: #4f46e5;
+        color: #14532d;
       }
 
       .floating-input {
         background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border: 1px solid #e2e5ee;
-        box-shadow: 0 10px 30px rgba(17, 24, 39, 0.10), 0 2px 6px rgba(17, 24, 39, 0.05);
+        border: 1px solid #ddd8cd;
+        box-shadow: 0 10px 30px rgba(24, 24, 27, 0.09), 0 2px 6px rgba(24, 24, 27, 0.045);
       }
       .floating-input:focus-within {
-        border-color: #a5b4fc;
-        box-shadow: 0 10px 30px rgba(79, 70, 229, 0.12), 0 0 0 3px rgba(79, 70, 229, 0.08);
+        border-color: #86b397;
+        box-shadow: 0 10px 30px rgba(20, 83, 45, 0.12), 0 0 0 3px rgba(20, 83, 45, 0.08);
       }
 
       /* Visually mask API key inputs without triggering browser "Save password?" prompts */
@@ -628,47 +676,47 @@
         justify-content: flex-start;
         gap: 0.45rem;
         padding: 1rem 1.15rem;
-        border-radius: 14px;
+        border-radius: 10px;
         background: #ffffff;
-        border: 1px solid #e6e8f0;
+        border: 1px solid #e2ddd3;
         text-align: left;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(15, 23, 42, 0.03);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(24, 24, 27, 0.03);
         transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
       }
       .starter-card:hover {
-        background: #f5f7ff;
-        border-color: #c7d2fe;
-        box-shadow: 0 4px 14px -8px rgba(79, 70, 229, 0.2);
+        background: #ecf3ee;
+        border-color: #c6ddd0;
+        box-shadow: 0 4px 14px -8px rgba(20, 83, 45, 0.16);
       }
       .starter-tag {
         display: inline-block;
-        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        font-family: "DM Sans", system-ui, -apple-system, sans-serif;
         font-size: 11.5px;
         font-weight: 600;
         letter-spacing: -0.01em;
-        color: #4f46e5;
+        color: #14532d;
       }
       .starter-lead {
         font-size: 0.855rem;
         font-weight: 500;
         line-height: 1.45;
-        color: #1f2937;
+        color: #27272a;
       }
       html.dark .starter-card {
-        background: #131722;
-        border-color: #262d3d;
+        background: #1e1e1b;
+        border-color: #2e2d28;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.25);
       }
       html.dark .starter-card:hover {
-        background: #191f2e;
-        border-color: rgba(129, 140, 248, 0.45);
+        background: #242420;
+        border-color: rgba(74, 222, 128, 0.42);
         box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55);
       }
       html.dark .starter-tag {
-        color: #818cf8;
+        color: #4ade80;
       }
       html.dark .starter-lead {
-        color: #e5e7eb;
+        color: #e2ddd3;
       }
 
       /* Smoothly expand chat turns, tables, and composer when right Overview sidebar collapses */
@@ -688,14 +736,14 @@
         background: rgba(255, 255, 255, 0.96);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
-        border: 1px solid #e2e5ee;
-        color: #374151;
-        box-shadow: 0 4px 14px rgba(17, 24, 39, 0.12);
+        border: 1px solid #ddd8cd;
+        color: #57534e;
+        box-shadow: 0 4px 14px rgba(24, 24, 27, 0.11);
         transition: opacity 160ms ease, transform 160ms ease, background 140ms ease, color 140ms ease;
       }
       .scroll-bottom-btn:hover {
-        background: #f3f4f6;
-        color: #111827;
+        background: #eae6dd;
+        color: #18181b;
       }
       .scroll-bottom-btn.is-hidden {
         opacity: 0;
@@ -733,7 +781,7 @@
         position: absolute;
         inset: 0;
         border-radius: 999px;
-        background: #d1d5db;
+        background: #cdc7bc;
         cursor: pointer;
         transition: background 150ms ease;
       }
@@ -750,7 +798,7 @@
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
       }
       .sw input:checked + .sw-track {
-        background: #4f46e5;
+        background: #14532d;
       }
       .sw input:checked + .sw-track::after {
         transform: translateX(13px);
@@ -764,11 +812,11 @@
         background: transparent;
       }
       ::-webkit-scrollbar-thumb {
-        background: #d8dce6;
+        background: #d2ccc0;
         border-radius: 999px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: #b8bfd0;
+        background: #b2aba0;
       }
 
       /* Live pulsing dot */
@@ -784,24 +832,24 @@
 
       /* Crisp dark mode palette (html.dark) */
       html.dark {
-        --bg: #0d1017;
-        --sidebar: #141822;
-        --line: #242a38;
-        --ink: #f3f4f6;
-        --muted: #9ca3af;
-        --accent: #6366f1;
+        --bg: #121210;
+        --sidebar: #1a1a17;
+        --line: #2e2d28;
+        --ink: #eae6dd;
+        --muted: #9c988e;
+        --accent: #22c55e;
         color-scheme: dark;
       }
       html.dark body {
-        background: #0d1017;
-        color: #f3f4f6;
+        background: #121210;
+        color: #eae6dd;
       }
       html.dark .bg-white,
       html.dark .bg-canvas {
-        background-color: #0d1017 !important;
+        background-color: #1e1e1b !important;
       }
       html.dark .bg-sidebar {
-        background-color: #141822 !important;
+        background-color: #1a1a17 !important;
       }
       html.dark .bg-sidebar\/40,
       html.dark .bg-sidebar\/50,
@@ -813,54 +861,61 @@
       html.dark .bg-gray-100 {
         background-color: rgba(255, 255, 255, 0.07) !important;
       }
-      html.dark .bg-\[\#E8EBF5\] {
-        background-color: #1f2535 !important;
+      html.dark .bg-\[\#E4E0D7\] {
+        background-color: #262520 !important;
       }
-      html.dark .hover\:bg-\[\#DCE1F2\]:hover,
-      html.dark .hover\:bg-\[\#ECEEF5\]:hover {
-        background-color: #283045 !important;
+      html.dark .hover\:bg-\[\#D9D4C9\]:hover,
+      html.dark .hover\:bg-\[\#E6E2D9\]:hover {
+        background-color: #31302a !important;
       }
+      html.dark .border-\[\#E0DBD1\],
       html.dark .border-line,
       html.dark .border-gray-100,
       html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
-        border-color: #242a38 !important;
+        border-color: #2e2d28 !important;
       }
       html.dark .text-ink,
       html.dark .text-gray-800,
       html.dark .text-gray-700 {
-        color: #e5e7eb !important;
+        color: #e2ddd3 !important;
       }
       html.dark .text-muted,
       html.dark .text-gray-600,
       html.dark .text-gray-500 {
-        color: #9ca3af !important;
+        color: #9c988e !important;
       }
       html.dark .text-gray-400 {
-        color: #6b7280 !important;
+        color: #78716c !important;
       }
       html.dark .text-gray-300 {
-        color: #4b5563 !important;
+        color: #57534e !important;
       }
-      html.dark .text-accent {
-        color: #818cf8 !important;
+      html.dark .text-accent,
+      html.dark .text-forest-700 {
+        color: #4ade80 !important;
       }
-      html.dark .bg-accent {
-        background-color: #4f46e5 !important;
+      html.dark .bg-accent,
+      html.dark .bg-forest-600 {
+        background-color: #15803d !important;
       }
-      html.dark .bg-indigo-50,
-      html.dark .bg-indigo-50\/25,
-      html.dark .bg-indigo-50\/35,
-      html.dark .bg-indigo-50\/40 {
-        background-color: rgba(99, 102, 241, 0.14) !important;
+      html.dark .bg-accent:hover,
+      html.dark .hover\:bg-forest-700:hover {
+        background-color: #166534 !important;
       }
-      html.dark .border-indigo-200,
-      html.dark .border-indigo-300 {
-        border-color: rgba(99, 102, 241, 0.38) !important;
+      html.dark .bg-forest-50,
+      html.dark .bg-forest-50\/25,
+      html.dark .bg-forest-50\/35,
+      html.dark .bg-forest-50\/40 {
+        background-color: rgba(34, 197, 94, 0.14) !important;
+      }
+      html.dark .border-forest-200,
+      html.dark .border-forest-300 {
+        border-color: rgba(74, 222, 128, 0.32) !important;
       }
       html.dark .bg-emerald-50,
       html.dark .bg-emerald-50\/40,
       html.dark .bg-emerald-50\/70 {
-        background-color: rgba(16, 185, 129, 0.14) !important;
+        background-color: rgba(34, 197, 94, 0.14) !important;
       }
       html.dark .border-emerald-200,
       html.dark .border-emerald-300 {
@@ -879,67 +934,73 @@
       html.dark .text-amber-800 {
         color: #fcd34d !important;
       }
-      html.dark .bg-rose-50 {
-        background-color: rgba(244, 63, 94, 0.14) !important;
+      html.dark .bg-rust-50 {
+        background-color: rgba(154, 52, 18, 0.22) !important;
       }
-      html.dark .border-rose-200 {
-        border-color: rgba(244, 63, 94, 0.35) !important;
+      html.dark .bg-rust-100 {
+        background-color: rgba(154, 52, 18, 0.28) !important;
       }
-      html.dark .text-rose-700,
-      html.dark .text-rose-600 {
-        color: #fb7185 !important;
+      html.dark .bg-rust-500 {
+        background-color: #c86d48 !important;
+      }
+      html.dark .border-rust-200 {
+        border-color: rgba(200, 109, 72, 0.4) !important;
+      }
+      html.dark .text-rust-700,
+      html.dark .text-rust-600 {
+        color: #f4a285 !important;
       }
       html.dark .explore-item,
       html.dark .library-item {
-        color: #cbd5e1;
+        color: #cbc5b8;
       }
       html.dark .explore-item:hover,
       html.dark .library-item:hover {
-        background: #1f2535;
-        color: #f9fafb;
+        background: #262520;
+        color: #f8f6f1;
       }
       html.dark .explore-item.active,
       html.dark .library-item.active {
-        background: rgba(79, 70, 229, 0.14);
-        color: #c7d2fe;
+        background: rgba(34, 197, 94, 0.14);
+        color: #c6ddd0;
         box-shadow: none;
       }
       html.dark .recent-row .recent-open-btn {
-        color: #cbd5e1;
+        color: #cbc5b8;
       }
       html.dark .recent-row:hover {
-        background: #1f2535;
+        background: #262520;
       }
       html.dark .recent-row:hover .recent-open-btn {
-        color: #f9fafb;
+        color: #f8f6f1;
       }
       html.dark .recent-row.active,
       html.dark .recent-row.menu-open {
-        background: rgba(99, 102, 241, 0.2);
+        background: rgba(34, 197, 94, 0.16);
       }
       html.dark .recent-row.active .recent-open-btn {
-        color: #c7d2fe;
+        color: #c6ddd0;
       }
       html.dark .recent-dots-btn {
-        color: #9ca3af;
+        color: #9c988e;
       }
       html.dark .recent-dots-btn:hover {
         background: rgba(255, 255, 255, 0.1);
         color: #ffffff;
       }
       html.dark .recent-pin-icon {
-        color: #9ca3af;
+        color: #9c988e;
       }
       html.dark .chat-ctx-menu {
-        background: #1e222d;
-        border-color: #2f3546;
+        background: #21211d;
+        border-color: #383730;
         box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
       }
       html.dark .chat-ctx-item {
-        color: #f3f4f6;
+        color: #eae6dd;
       }
       html.dark .chat-ctx-item:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background: rgba(244, 242, 236, 0.08);
       }
       html.dark .chat-ctx-item.danger {
         color: #f87171;
@@ -948,111 +1009,111 @@
         background: rgba(248, 113, 113, 0.12);
       }
       html.dark .floating-input {
-        background: rgba(24, 28, 38, 0.92);
+        background: rgba(28, 28, 24, 0.94);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border-color: #2f374a;
+        border-color: #383730;
         box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
       }
       html.dark .floating-input:focus-within {
-        border-color: #6366f1;
-        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 0 3px rgba(99, 102, 241, 0.18);
+        border-color: #22c55e;
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 0 3px rgba(34, 197, 94, 0.16);
       }
       html.dark .scroll-bottom-btn {
-        background: rgba(34, 39, 52, 0.96);
-        border-color: #363e52;
-        color: #e5e7eb;
+        background: rgba(32, 32, 28, 0.96);
+        border-color: #424038;
+        color: #e2ddd3;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
       }
       html.dark .scroll-bottom-btn:hover {
-        background: rgba(46, 53, 70, 0.98);
+        background: rgba(42, 42, 37, 0.98);
         color: #ffffff;
       }
       .input-bar-fade {
         background: linear-gradient(
           to bottom,
-          rgba(255, 255, 255, 0) 0%,
-          rgba(255, 255, 255, 0.34) 38%,
-          rgba(255, 255, 255, 0.72) 76%,
-          rgba(255, 255, 255, 0.9) 100%
+          rgba(246, 244, 239, 0) 0%,
+          rgba(246, 244, 239, 0.36) 38%,
+          rgba(246, 244, 239, 0.74) 76%,
+          rgba(246, 244, 239, 0.92) 100%
         );
       }
       html.dark .input-bar-fade {
         background: linear-gradient(
           to bottom,
-          rgba(13, 16, 23, 0) 0%,
-          rgba(13, 16, 23, 0.34) 38%,
-          rgba(13, 16, 23, 0.72) 76%,
-          rgba(13, 16, 23, 0.9) 100%
+          rgba(18, 18, 16, 0) 0%,
+          rgba(18, 18, 16, 0.36) 38%,
+          rgba(18, 18, 16, 0.76) 76%,
+          rgba(18, 18, 16, 0.92) 100%
         );
       }
       html.dark .answer-prose {
-        color: #d1d5db;
+        color: #cdc7bc;
       }
       html.dark .answer-prose h1,
       html.dark .answer-prose h2,
       html.dark .answer-prose h3,
       html.dark .answer-prose strong {
-        color: #f9fafb;
+        color: #f8f6f1;
       }
       html.dark .answer-prose code {
-        background: rgba(255, 255, 255, 0.08);
-        color: #c7d2fe;
+        background: rgba(244, 242, 236, 0.08);
+        color: #c6ddd0;
       }
       html.dark .answer-prose table {
-        border-color: #242a38;
+        border-color: #2e2d28;
       }
       html.dark .answer-prose thead {
-        background: #141822;
+        background: #1a1a17;
       }
       html.dark .answer-prose th {
-        color: #9ca3af;
-        border-bottom-color: #242a38;
+        color: #9c988e;
+        border-bottom-color: #2e2d28;
       }
       html.dark .answer-prose td {
-        color: #e5e7eb;
-        border-bottom-color: #1e2430;
+        color: #e2ddd3;
+        border-bottom-color: #2a2924;
       }
       html.dark .plus-row-btn {
-        color: #e5e7eb;
-        border-bottom-color: #242a38;
+        color: #e2ddd3;
+        border-bottom-color: #2e2d28;
       }
       html.dark .plus-row-btn:hover {
-        color: #818cf8;
+        color: #4ade80;
       }
       html.dark .sw-track {
-        background: #374151;
+        background: #57534e;
       }
       html.dark .user-chat-bubble {
-        background: rgba(99, 102, 241, 0.22) !important;
-        border-color: rgba(129, 140, 248, 0.42) !important;
-        color: #eef2ff !important;
+        background: rgba(34, 197, 94, 0.16) !important;
+        border-color: rgba(74, 222, 128, 0.36) !important;
+        color: #ecf3ee !important;
       }
       html.dark #live-settings-popover,
       html.dark #btn-toggle-overview,
       html.dark #chart-modal > div,
       html.dark #delete-chat-modal > div,
       html.dark #byok-required-modal > div {
-        background-color: #161b26 !important;
-        border-color: #2b3244 !important;
+        background-color: #1e1e1b !important;
+        border-color: #33322c !important;
       }
       html.dark svg[aria-label="verdict logo"] rect {
         stroke: rgba(255, 255, 255, 0.14);
         stroke-width: 1;
       }
       html.dark ::-webkit-scrollbar-thumb {
-        background: #2f3648;
+        background: #383730;
       }
       html.dark ::-webkit-scrollbar-thumb:hover {
-        background: #424b63;
+        background: #52504a;
       }
       html.dark select,
       html.dark input[type="text"] {
-        color: #f3f4f6;
+        color: #eae6dd;
       }
       html.dark select option {
-        background: #141822;
-        color: #f3f4f6;
+        background: #1a1a17;
+        color: #eae6dd;
       }
       html.dark .hover\:bg-sidebar:hover,
       html.dark .hover\:bg-sidebar\/40:hover,
@@ -1060,25 +1121,25 @@
         background-color: rgba(255, 255, 255, 0.05) !important;
       }
       html.dark .ring-white {
-        --tw-ring-color: #0d1017 !important;
+        --tw-ring-color: #121210 !important;
       }
 
       /* Editorial-engineering system for interior views (Stripe / Vercel / Hex) */
       .ed-canvas {
-        background-color: #f6f7fa;
-        background-image: radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px);
-        background-size: 24px 24px;
+        background-color: #f6f4ef;
+        background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1px, transparent 1px);
+        background-size: 22px 22px;
         padding-bottom: 3.5rem;
       }
       html.dark .ed-canvas {
-        background-color: #0b0d14;
-        background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+        background-color: #121210;
+        background-image: radial-gradient(rgba(244, 242, 236, 0.045) 1px, transparent 1px);
       }
       .ed-header {
         position: relative;
         overflow: hidden;
         background: #ffffff;
-        border-bottom: 1px solid #e5e7eb;
+        border-bottom: 1px solid #e2ddd3;
         margin-bottom: 2rem;
       }
       .ed-header::before {
@@ -1087,16 +1148,16 @@
         inset: 0;
         pointer-events: none;
         background-image:
-          radial-gradient(640px 260px at 88% 0%, rgba(79, 70, 229, 0.06), transparent 70%),
-          radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+          radial-gradient(640px 260px at 88% 0%, rgba(20, 83, 45, 0.05), transparent 70%),
+          radial-gradient(rgba(24, 24, 27, 0.075) 1px, transparent 1px);
         background-size: 100% 100%, 24px 24px;
         z-index: 0;
       }
       .ed-hero-ambient::before {
         background-image:
-          radial-gradient(720px 340px at 14% 24%, rgba(79, 70, 229, 0.085), transparent 68%),
-          radial-gradient(560px 280px at 90% 80%, rgba(99, 102, 241, 0.06), transparent 70%),
-          radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+          radial-gradient(720px 340px at 14% 24%, rgba(20, 83, 45, 0.06), transparent 68%),
+          radial-gradient(560px 280px at 90% 80%, rgba(20, 83, 45, 0.045), transparent 70%),
+          radial-gradient(rgba(24, 24, 27, 0.07) 1px, transparent 1px);
         background-size: 100% 100%, 100% 100%, 24px 24px;
       }
       .ed-header > * {
@@ -1126,9 +1187,9 @@
         margin-left: auto;
         margin-right: auto;
         background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e2ddd3;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
       }
       .ed-band-flush > div {
         background: transparent;
@@ -1141,14 +1202,14 @@
         background-color: #ffffff;
         background-image: repeating-linear-gradient(
           -45deg,
-          rgba(15, 23, 42, 0.018) 0px,
-          rgba(15, 23, 42, 0.018) 1px,
+          rgba(24, 24, 27, 0.02) 0px,
+          rgba(24, 24, 27, 0.02) 1px,
           transparent 1px,
           transparent 10px
         );
       }
       .ed-eyebrow {
-        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-size: 0.68rem;
         font-weight: 600;
         letter-spacing: 0.1em;
@@ -1159,22 +1220,22 @@
         color: var(--ink);
       }
       .ed-console-frame {
-        background: #f8f9fc;
-        border: 1px solid #e5e7eb;
+        background: #f6f4ef;
+        border: 1px solid #e2ddd3;
       }
       .ed-console-header {
-        background: #f1f3f8;
-        border-bottom: 1px solid #e5e7eb;
+        background: #eae6dd;
+        border-bottom: 1px solid #e2ddd3;
       }
       .ed-console-dot {
-        background: #cbd5e1;
+        background: #cbc5b8;
       }
       .ed-console-code {
-        color: #1f2937;
+        color: #27272a;
       }
       .ed-console-tab {
         padding: 0.7rem 0.25rem;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-size: 0.75rem;
         font-weight: 500;
         color: var(--muted);
@@ -1192,41 +1253,41 @@
       /* Ablation panels & Key Takeaway strip */
       .ed-ablation-panel-on {
         background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-top: 3px solid #4f46e5;
-        border-radius: 14px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e2ddd3;
+        border-top: 3px solid #14532d;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
       }
       .ed-ablation-panel-off {
-        background: #fafafc;
-        border: 1px solid #e5e7eb;
-        border-top: 3px solid #cbd5e1;
-        border-radius: 14px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+        background: #faf8f4;
+        border: 1px solid #e2ddd3;
+        border-top: 3px solid #cbc5b8;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
       }
       .ed-metric-tile {
         background: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035);
+        border: 1px solid #e2ddd3;
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.035);
       }
       .ed-takeaway {
-        background: #f3f4ff;
-        border: 1px solid #dce0fa;
-        border-left: 3px solid #4f46e5;
-        border-radius: 12px;
-        color: #374151;
+        background: #ecf3ee;
+        border: 1px solid #c6ddd0;
+        border-left: 3px solid #14532d;
+        border-radius: 10px;
+        color: #57534e;
       }
       .ed-ledger-row {
         transition: background-color 120ms ease;
       }
       .ed-ledger-row:hover {
-        background-color: #f6f7fb;
+        background-color: #efece6;
       }
       .ed-tab-pill {
         padding: 0.5rem 0.15rem;
         font-size: 0.74rem;
-        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
         font-weight: 500;
         color: var(--muted);
         border-bottom: 2px solid transparent;
@@ -1248,27 +1309,27 @@
         border-color: var(--line);
       }
       html.dark .ed-header {
-        background: #10131c;
-        border-bottom-color: rgba(255, 255, 255, 0.08);
+        background: #171714;
+        border-bottom-color: rgba(244, 242, 236, 0.08);
       }
       html.dark .ed-header::before {
         background-image:
-          radial-gradient(640px 260px at 88% 0%, rgba(99, 102, 241, 0.12), transparent 70%),
-          radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+          radial-gradient(640px 260px at 88% 0%, rgba(34, 197, 94, 0.1), transparent 70%),
+          radial-gradient(rgba(244, 242, 236, 0.045) 1px, transparent 1px);
         background-size: 100% 100%, 24px 24px;
       }
       html.dark .ed-hero-ambient::before {
         background-image:
-          radial-gradient(720px 340px at 14% 24%, rgba(99, 102, 241, 0.16), transparent 68%),
-          radial-gradient(560px 280px at 90% 80%, rgba(79, 70, 229, 0.1), transparent 70%),
-          radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+          radial-gradient(720px 340px at 14% 24%, rgba(34, 197, 94, 0.14), transparent 68%),
+          radial-gradient(560px 280px at 90% 80%, rgba(34, 197, 94, 0.1), transparent 70%),
+          radial-gradient(rgba(244, 242, 236, 0.045) 1px, transparent 1px);
         background-size: 100% 100%, 100% 100%, 24px 24px;
       }
       html.dark .ed-band > div,
       html.dark .ed-band-muted > div,
       html.dark .ed-console > div {
-        background: #12151f;
-        border-color: rgba(255, 255, 255, 0.08);
+        background: #1e1e1b;
+        border-color: rgba(244, 242, 236, 0.08);
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
       html.dark .ed-band-flush > div {
@@ -1277,7 +1338,7 @@
         box-shadow: none;
       }
       html.dark .ed-pipeline-band > div {
-        background-color: #12151f;
+        background-color: #1e1e1b;
         background-image: repeating-linear-gradient(
           -45deg,
           rgba(255, 255, 255, 0.022) 0px,
@@ -1287,61 +1348,61 @@
         );
       }
       html.dark .ed-console {
-        color: #e5e7eb;
+        color: #e2ddd3;
       }
       html.dark .ed-console-frame {
-        background: #0b0e14;
-        border-color: rgba(255, 255, 255, 0.08);
+        background: #151513;
+        border-color: rgba(244, 242, 236, 0.08);
       }
       html.dark .ed-console-header {
-        background: #171b27;
-        border-bottom-color: rgba(255, 255, 255, 0.08);
+        background: #1a1a17;
+        border-bottom-color: rgba(244, 242, 236, 0.08);
       }
       html.dark .ed-console-dot {
-        background: #3f4556;
+        background: #4a4840;
       }
       html.dark .ed-console-code {
-        color: #d1d5db;
+        color: #cdc7bc;
       }
       html.dark .ed-console-tab {
-        color: #9ca3af;
+        color: #9c988e;
       }
       html.dark .ed-console-tab:hover {
-        color: #f3f4f6;
+        color: #eae6dd;
       }
       html.dark .ed-console-tab.active {
-        color: #f9fafb;
-        border-bottom-color: #6366f1;
+        color: #f8f6f1;
+        border-bottom-color: #22c55e;
       }
       html.dark .ed-ablation-panel-on {
-        background: #12151f;
-        border-color: rgba(255, 255, 255, 0.08);
-        border-top-color: #6366f1;
+        background: #1e1e1b;
+        border-color: rgba(244, 242, 236, 0.08);
+        border-top-color: #22c55e;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
       html.dark .ed-ablation-panel-off {
-        background: #0f121a;
-        border-color: rgba(255, 255, 255, 0.08);
-        border-top-color: #475569;
+        background: #181815;
+        border-color: rgba(244, 242, 236, 0.08);
+        border-top-color: #52504a;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
       }
       html.dark .ed-metric-tile {
-        background: #12151f;
-        border-color: rgba(255, 255, 255, 0.08);
+        background: #1e1e1b;
+        border-color: rgba(244, 242, 236, 0.08);
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
       }
       html.dark .ed-takeaway {
-        background: rgba(79, 70, 229, 0.1);
-        border-color: rgba(129, 140, 248, 0.28);
-        border-left-color: #6366f1;
-        color: #d1d5db;
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(74, 222, 128, 0.28);
+        border-left-color: #22c55e;
+        color: #cdc7bc;
       }
       html.dark .ed-ledger-row:hover {
         background-color: rgba(255, 255, 255, 0.03);
       }
       html.dark .ed-tab-pill.active {
-        color: #818cf8;
-        border-bottom-color: #818cf8;
+        color: #4ade80;
+        border-bottom-color: #4ade80;
       }
       details.trap-row[open] > summary .trap-chevron {
         transform: rotate(90deg);
@@ -1354,7 +1415,7 @@
         background: rgba(255, 255, 255, 0.025);
       }
       html.dark details.trap-row[open] > summary .trap-chevron {
-        color: #818cf8;
+        color: #4ade80;
       }
     </style>
     <script>
@@ -1366,9 +1427,9 @@
 
   <body class="bg-canvas text-ink overflow-hidden">
     <div class="flex h-screen w-full overflow-hidden">
-      <!-- Left Sidebar (252px, #F6F7FB — Gemini-inspired flat layout) -->
+      <!-- Left Sidebar (252px, #EFECE6 — Gemini-inspired flat layout) -->
       <aside
-        class="sidebar-textured w-[252px] shrink-0 bg-sidebar border-r border-line flex flex-col h-screen px-3 py-4 overflow-hidden"
+        class="sidebar-textured w-[252px] shrink-0 bg-sidebar border-r border-[#E0DBD1] flex flex-col h-screen px-3 py-4 overflow-hidden"
       >
         <!-- Brand Header + Search Icon Button -->
         <div class="flex items-center justify-between pl-0.5 pr-1 mb-3.5 shrink-0">
@@ -1386,7 +1447,7 @@
           <button
             id="btn-toggle-search"
             title="Search chats"
-            class="w-8 h-8 rounded-full text-muted hover:text-ink hover:bg-[#ECEEF5] flex items-center justify-center transition"
+            class="w-8 h-8 rounded-full text-muted hover:text-ink hover:bg-[#E6E2D9] flex items-center justify-center transition"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" />
@@ -1401,14 +1462,14 @@
             type="text"
             autocomplete="off"
             placeholder="Filter chats..."
-            class="w-full rounded-full bg-white border border-line px-3.5 py-1.5 text-[12.5px] text-ink placeholder-gray-400 focus:outline-none focus:border-indigo-400 transition"
+            class="w-full rounded-full bg-white border border-line px-3.5 py-1.5 text-[12.5px] text-ink placeholder-gray-400 focus:outline-none focus:border-forest-400 transition"
           />
         </div>
 
         <!-- Top Pill Button: New chat -->
         <button
           id="btn-new-investigation"
-          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 mb-3 rounded-full bg-[#E8EBF5] hover:bg-[#DCE1F2] text-[13.5px] font-medium text-ink transition shrink-0"
+          class="w-full flex items-center gap-2.5 px-3.5 py-2.5 mb-3 rounded-full bg-[#E4E0D7] hover:bg-[#D9D4C9] text-[13.5px] font-medium text-ink transition shrink-0"
         >
           <svg class="w-4 h-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -1500,12 +1561,12 @@
             <!-- High-Visibility Replay | Live Segmented Pill -->
             <div
               id="mode-pill-wrap"
-              class="inline-flex items-center rounded-full border border-indigo-300 bg-indigo-50/40 p-0.5 transition"
+              class="inline-flex items-center rounded-full border border-forest-300 bg-forest-50/40 p-0.5 transition"
             >
               <button
                 id="mode-btn-replay"
                 type="button"
-                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold transition bg-indigo-600 text-white shadow-sm"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold transition bg-forest-600 text-white shadow-sm"
               >
                 <span id="dot-replay" class="w-1.5 h-1.5 rounded-full bg-white"></span>
                 Replay
@@ -1596,13 +1657,13 @@
                     data-bwignore
                     data-form-type="other"
                     placeholder="AIza..."
-                    class="api-key-masked w-full rounded-lg bg-sidebar border border-line px-2.5 py-1.5 text-[12px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-indigo-400 transition"
+                    class="api-key-masked w-full rounded-lg bg-sidebar border border-line px-2.5 py-1.5 text-[12px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-forest-400 transition"
                   />
                   <div class="flex items-center gap-1.5">
                     <button
                       id="btn-byok-save"
                       type="button"
-                      class="flex-1 px-2.5 py-1.5 rounded-lg bg-accent hover:bg-indigo-700 text-white text-[11.5px] font-medium transition"
+                      class="flex-1 px-2.5 py-1.5 rounded-lg bg-accent hover:bg-forest-700 text-white text-[11.5px] font-medium transition"
                     >
                       Save
                     </button>
@@ -1649,9 +1710,9 @@
                     xmlns="http://www.w3.org/2000/svg"
                     aria-label="verdict logo"
                   >
-                    <rect width="32" height="32" rx="8" fill="#111827" />
+                    <rect width="32" height="32" rx="6" fill="#18181B" />
                     <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
-                    <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#4F46E5" />
+                    <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#16A34A" />
                   </svg>
                   <h1 class="text-[26px] font-bold tracking-tight text-ink mb-2">
                     Start a live investigation
@@ -1704,14 +1765,14 @@
                 <div class="flex items-center gap-2 shrink-0">
                   <span
                     id="replay-pill-hint"
-                    class="hidden sm:inline-flex items-center text-[11px] font-medium text-accent bg-indigo-50 px-2.5 py-1.5 rounded-full cursor-pointer hover:bg-indigo-100 transition shrink-0"
+                    class="hidden sm:inline-flex items-center text-[11px] font-medium text-accent bg-forest-50 px-2.5 py-1.5 rounded-full cursor-pointer hover:bg-forest-100 transition shrink-0"
                   >
                     Live Mode
                   </span>
                   <button
                     id="followup-stop"
                     type="button"
-                    class="hidden w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shrink-0 transition shadow-sm"
+                    class="hidden w-10 h-10 rounded-full bg-rust-600 hover:bg-rust-700 text-white flex items-center justify-center shrink-0 transition shadow-sm"
                     title="Stop investigation"
                     aria-label="Stop investigation"
                   >
@@ -1722,7 +1783,7 @@
                   <button
                     id="followup-send"
                     type="submit"
-                    class="w-10 h-10 rounded-full bg-accent hover:bg-indigo-700 disabled:opacity-45 text-white flex items-center justify-center shrink-0 transition shadow-sm"
+                    class="w-10 h-10 rounded-full bg-accent hover:bg-forest-700 disabled:opacity-45 text-white flex items-center justify-center shrink-0 transition shadow-sm"
                     title="Send (Enter)"
                   >
                     <svg class="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -1745,7 +1806,7 @@
               title="Collapse Overview"
               aria-label="Toggle Overview panel"
               aria-expanded="true"
-              class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white border border-line shadow-sm text-muted hover:text-accent hover:border-indigo-300 flex items-center justify-center transition"
+              class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white border border-line shadow-sm text-muted hover:text-accent hover:border-forest-300 flex items-center justify-center transition"
             >
               <!-- Close icon (arrow right to bar ->|) shown when Overview is open -->
               <svg id="icon-overview-close" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1856,9 +1917,9 @@
                     xmlns="http://www.w3.org/2000/svg"
                     aria-label="verdict logo"
                   >
-                    <rect width="32" height="32" rx="8" fill="#111827" />
+                    <rect width="32" height="32" rx="6" fill="#18181B" />
                     <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
-                    <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#4F46E5" />
+                    <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#16A34A" />
                   </svg>
                   <span
                     class="text-[19px] font-semibold text-ink leading-none"
@@ -1872,7 +1933,7 @@
                   </div>
                   <h1
                     class="font-bold text-ink leading-[1.06]"
-                    style="font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.035em; max-width: 17ch;"
+                    style="font-size: clamp(2.25rem, 3.8vw, 3.25rem); letter-spacing: -0.03em; font-weight: 500; max-width: 17ch;"
                   >
                     Product analytics that checks its own work.
                   </h1>
@@ -1893,7 +1954,7 @@
                   <button
                     id="btn-hero-browse-demos"
                     type="button"
-                    class="px-5 py-2.5 rounded-full bg-accent hover:bg-indigo-700 text-white text-[13.5px] font-semibold transition shadow-sm"
+                    class="px-5 py-2.5 rounded-full bg-accent hover:bg-forest-700 text-white text-[13.5px] font-semibold transition shadow-sm"
                   >
                     Explore Saved Demos
                   </button>
@@ -1918,7 +1979,7 @@
                   <button
                     type="button"
                     onclick="switchView('about')"
-                    class="inline-flex items-center gap-2 rounded-full border border-line bg-canvas hover:border-indigo-300 px-2.5 py-1 pr-3 text-[12px] text-muted hover:text-ink transition"
+                    class="inline-flex items-center gap-2 rounded-full border border-line bg-canvas hover:border-forest-300 px-2.5 py-1 pr-3 text-[12px] text-muted hover:text-ink transition"
                   >
                     <img
                       src="/static/om.jpg"
@@ -1936,13 +1997,13 @@
                 <button
                   type="button"
                   data-try-demo="guardrail_regression"
-                  class="preview-verdict-card group w-full rounded-2xl p-6 text-left block"
+                  class="preview-verdict-card group w-full rounded-[10px] p-6 text-left block"
                 >
                   <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
                     <code class="text-[12px] font-mono font-semibold text-ink truncate">
                       exp_guardrail_regression
                     </code>
-                    <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold tracking-wide bg-rose-50 border border-rose-200 text-rose-700">
+                    <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold tracking-wide bg-rust-50 border border-rust-200 text-rust-700">
                       DO NOT SHIP
                     </span>
                   </div>
@@ -1957,13 +2018,13 @@
                     </div>
                     <div class="py-3.5 flex items-center justify-between gap-3">
                       <span class="text-[13px] hero-body-copy">Refund rate (converted)</span>
-                      <span class="text-[12.5px] font-mono text-rose-600 font-semibold text-right whitespace-nowrap">
+                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap">
                         3.42% → 11.11%
                       </span>
                     </div>
                     <div class="py-3.5 flex items-center justify-between gap-3">
                       <span class="text-[13px] hero-body-copy">Avg review score</span>
-                      <span class="text-[12.5px] font-mono text-rose-600 font-semibold text-right whitespace-nowrap">
+                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap">
                         4.42 → 3.16 ★
                       </span>
                     </div>
@@ -1999,7 +2060,7 @@
                   <div>
                     <div class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-line">
                       <span class="text-[14px] font-semibold text-ink">Without verdict</span>
-                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 whitespace-nowrap">
+                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap">
                         ~2–3 days
                       </span>
                     </div>
@@ -2026,10 +2087,10 @@
                         </div>
                       </li>
                       <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                        <div class="font-mono text-[11px] text-rose-600 font-medium mb-0.5">Thu</div>
+                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-rust-500"></span>
+                        <div class="font-mono text-[11px] text-rust-600 font-medium mb-0.5">Thu</div>
                         <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Decision delayed, or shipped blind (<strong class="text-rose-600 font-semibold">3× refunds</strong>)
+                          Decision delayed, or shipped blind (<strong class="text-rust-600 font-semibold">3× refunds</strong>)
                         </div>
                       </li>
                     </ol>
@@ -2041,11 +2102,11 @@
                   <div>
                     <div class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-line">
                       <span class="text-[14px] font-semibold text-ink">With verdict</span>
-                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-accent whitespace-nowrap">
+                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-forest-50 border border-forest-200 text-accent whitespace-nowrap">
                         ~30 sec
                       </span>
                     </div>
-                    <ol class="relative ml-2 border-l-2 border-indigo-200 pl-6 space-y-5">
+                    <ol class="relative ml-2 border-l-2 border-forest-200 pl-6 space-y-5">
                       <li class="relative">
                         <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
                         <div class="font-mono text-[11px] text-accent font-medium mb-0.5">0:00</div>
@@ -2071,7 +2132,7 @@
                         <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                         <div class="font-mono text-[11px] text-emerald-700 font-semibold mb-0.5">0:30</div>
                         <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Returns a grounded <strong class="font-mono text-[11.5px] text-rose-700">DO NOT SHIP</strong> memo with exact numbers
+                          Returns a grounded <strong class="font-mono text-[11.5px] text-rust-700">DO NOT SHIP</strong> memo with exact numbers
                         </div>
                       </li>
                     </ol>
@@ -2087,8 +2148,8 @@
                       <span>Manual analyst cycle</span>
                       <span>~2–3 days</span>
                     </div>
-                    <div class="h-2 w-full rounded-full bg-rose-200/80 overflow-hidden">
-                      <div class="h-full w-full rounded-full bg-rose-400/75"></div>
+                    <div class="h-2 w-full rounded-full bg-rust-100 overflow-hidden">
+                      <div class="h-full w-full rounded-full bg-rust-500"></div>
                     </div>
                   </div>
                   <div class="space-y-1.5">
@@ -2109,7 +2170,7 @@
                   <button
                     type="button"
                     data-try-demo="guardrail_regression"
-                    class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-accent hover:bg-indigo-700 text-white text-[13px] font-semibold whitespace-nowrap shrink-0 transition shadow-sm self-start sm:self-auto"
+                    class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-accent hover:bg-forest-700 text-white text-[13px] font-semibold whitespace-nowrap shrink-0 transition shadow-sm self-start sm:self-auto"
                   >
                     Open this demo →
                   </button>
@@ -2187,7 +2248,7 @@
                   How it compares
                 </h2>
               </div>
-              <div class="rounded-2xl border border-line bg-canvas overflow-hidden">
+              <div class="rounded-[10px] border border-line bg-canvas overflow-hidden">
                 <div class="overflow-x-auto">
                   <table class="w-full text-left text-[13px] border-collapse">
                     <thead class="bg-sidebar/70 border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
@@ -2241,7 +2302,7 @@
                 <button
                   type="button"
                   onclick="switchView('overview')"
-                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                  class="elevated-card group rounded-[10px] border border-line bg-canvas hover:border-forest-300 p-4 text-left flex flex-col justify-between gap-3 transition"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -2256,7 +2317,7 @@
                 <button
                   type="button"
                   onclick="switchView('warehouse')"
-                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                  class="elevated-card group rounded-[10px] border border-line bg-canvas hover:border-forest-300 p-4 text-left flex flex-col justify-between gap-3 transition"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -2271,7 +2332,7 @@
                 <button
                   type="button"
                   onclick="switchView('traps')"
-                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                  class="elevated-card group rounded-[10px] border border-line bg-canvas hover:border-forest-300 p-4 text-left flex flex-col justify-between gap-3 transition"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -2286,7 +2347,7 @@
                 <button
                   type="button"
                   onclick="switchView('benchmarks')"
-                  class="elevated-card group rounded-2xl border border-line bg-canvas hover:border-indigo-300 p-4 text-left flex flex-col justify-between gap-3 transition"
+                  class="elevated-card group rounded-[10px] border border-line bg-canvas hover:border-forest-300 p-4 text-left flex flex-col justify-between gap-3 transition"
                 >
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -2957,7 +3018,7 @@
                   <label for="table-limit-select" class="text-[11px] font-mono uppercase tracking-wider text-muted">Sample</label>
                   <select
                     id="table-limit-select"
-                    class="bg-sidebar border border-line rounded-md px-2.5 py-1 text-xs font-mono text-ink focus:outline-none focus:border-indigo-400"
+                    class="bg-sidebar border border-line rounded-md px-2.5 py-1 text-xs font-mono text-ink focus:outline-none focus:border-forest-400"
                   >
                     <option value="25">25 rows</option>
                     <option value="50" selected>50 rows</option>
@@ -3147,7 +3208,7 @@
                 </div>
                 <select
                   id="eval-select"
-                  class="bg-sidebar border border-line rounded-md px-3 py-1.5 text-xs font-mono text-ink focus:outline-none focus:border-indigo-400"
+                  class="bg-sidebar border border-line rounded-md px-3 py-1.5 text-xs font-mono text-ink focus:outline-none focus:border-forest-400"
                 ></select>
               </div>
 
@@ -3183,7 +3244,7 @@
                 <img
                   src="/static/om.jpg"
                   alt="Om Tasgaonkar"
-                  class="w-[120px] h-[120px] rounded-2xl object-cover object-top shrink-0 border border-line"
+                  class="w-[120px] h-[120px] rounded-[10px] object-cover object-top shrink-0 border border-line"
                 />
                 <div class="min-w-0">
                   <h1 class="text-[38px] md:text-[42px] font-semibold tracking-[-0.04em] leading-[1.06] text-ink">
@@ -3430,7 +3491,7 @@
       id="chart-modal"
       class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-6"
     >
-      <div class="bg-white rounded-2xl border border-line max-w-4xl w-full p-4 shadow-2xl relative">
+      <div class="bg-white rounded-[10px] border border-line max-w-4xl w-full p-4 shadow-2xl relative">
         <button
           id="btn-close-modal"
           class="absolute top-3 right-3 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-ink flex items-center justify-center"
@@ -3469,7 +3530,7 @@
       id="delete-chat-modal"
       class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-6"
     >
-      <div class="bg-white rounded-2xl border border-line max-w-sm w-full p-5 shadow-2xl">
+      <div class="bg-white rounded-[10px] border border-line max-w-sm w-full p-5 shadow-2xl">
         <h3 class="text-[15.5px] font-semibold text-ink mb-1.5">Delete chat?</h3>
         <p id="delete-chat-desc" class="text-[13px] text-muted leading-relaxed mb-5">
           This will permanently remove this conversation from your Recent list.
@@ -3485,7 +3546,7 @@
           <button
             id="btn-confirm-delete"
             type="button"
-            class="px-4 py-2 rounded-full text-[13px] font-medium text-white bg-rose-600 hover:bg-rose-700 transition"
+            class="px-4 py-2 rounded-full text-[13px] font-medium text-white bg-rust-600 hover:bg-rust-700 transition"
           >
             Delete
           </button>
@@ -3498,7 +3559,7 @@
       id="byok-required-modal"
       class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-6"
     >
-      <div class="bg-white rounded-2xl border border-line max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="bg-white rounded-[10px] border border-line max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl">
         <div class="flex items-start justify-between gap-3 mb-2">
           <div>
             <h3 class="text-[17px] font-semibold text-ink">Bring Your Own Gemini API Key</h3>
@@ -3540,7 +3601,7 @@
             data-bwignore
             data-form-type="other"
             placeholder="Paste your AIza... Gemini key"
-            class="api-key-masked w-full rounded-xl bg-sidebar border border-line px-3.5 py-2.5 text-[13px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-indigo-400 transition"
+            class="api-key-masked w-full rounded-xl bg-sidebar border border-line px-3.5 py-2.5 text-[13px] font-mono text-ink placeholder-gray-400 focus:outline-none focus:border-forest-400 transition"
           />
           <div id="byok-modal-status" class="text-[11.5px] text-muted">
             Clears automatically when you close this tab.
@@ -3549,7 +3610,7 @@
             <button
               id="btn-byok-modal-clear"
               type="button"
-              class="px-3.5 py-2 rounded-full text-[12.5px] font-medium text-muted hover:text-rose-600 border border-line hover:bg-sidebar transition"
+              class="px-3.5 py-2 rounded-full text-[12.5px] font-medium text-muted hover:text-rust-600 border border-line hover:bg-sidebar transition"
             >
               Clear Key
             </button>
@@ -3564,7 +3625,7 @@
               <button
                 id="btn-byok-modal-submit"
                 type="submit"
-                class="px-4 py-2 rounded-full text-[12.5px] font-semibold text-white bg-accent hover:bg-indigo-700 transition"
+                class="px-4 py-2 rounded-full text-[12.5px] font-semibold text-white bg-accent hover:bg-forest-700 transition"
               >
                 Save for This Session
               </button>
@@ -3756,13 +3817,13 @@
         const dotLive = document.getElementById("dot-live");
 
         wrap.className =
-          "inline-flex items-center rounded-full border border-indigo-300 bg-indigo-50/40 p-0.5 transition";
+          "inline-flex items-center rounded-full border border-forest-300 bg-forest-50/40 p-0.5 transition";
 
         replayBtn.className = isLive
           ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium transition text-muted hover:text-ink"
-          : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold transition bg-indigo-600 text-white shadow-sm";
+          : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold transition bg-forest-600 text-white shadow-sm";
         liveBtn.className = isLive
-          ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold transition bg-indigo-600 text-white shadow-sm"
+          ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold transition bg-forest-600 text-white shadow-sm"
           : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium transition text-muted hover:text-ink";
 
         dotReplay.className = isLive
@@ -3887,7 +3948,7 @@
                     maxlength="80"
                     data-rename-input="${esc(tid)}"
                     value="${esc(t.title || tid)}"
-                    class="w-full rounded-full bg-white border border-indigo-400 px-2.5 py-1 text-[12.5px] text-ink focus:outline-none"
+                    class="w-full rounded-full bg-white border border-forest-400 px-2.5 py-1 text-[12.5px] text-ink focus:outline-none"
                   />
                 </div>`
               );
@@ -4286,7 +4347,7 @@
         if (!out) return `<span class="text-muted">No output recorded.</span>`;
         if (typeof out !== "object") return `<pre class="overflow-x-auto text-[11px] font-mono text-gray-700">${esc(String(out).slice(0, 600))}</pre>`;
         if (out.ok === false) {
-          return `<div class="text-[11.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-mono">${esc(out.error || "Tool error")}</div>`;
+          return `<div class="text-[11.5px] text-rust-700 bg-rust-50 border border-rust-200 rounded-lg px-3 py-2 font-mono">${esc(out.error || "Tool error")}</div>`;
         }
         if (tool === "run_sql" && Array.isArray(out.columns)) {
           const rows = out.rows || [];
@@ -4314,7 +4375,7 @@
             <div class="space-y-1 text-[11.5px] text-gray-700">
               <div><span class="text-muted">Metric:</span> <code class="font-mono text-ink">${esc(out.metric || "")}</code></div>
               ${d.table ? `<div><span class="text-muted">Table:</span> <code class="font-mono">${esc(d.table)}</code></div>` : ""}
-              ${d.formula_sql ? `<div><span class="text-muted">Formula:</span> <code class="font-mono text-indigo-700">${esc(d.formula_sql)}</code></div>` : ""}
+              ${d.formula_sql ? `<div><span class="text-muted">Formula:</span> <code class="font-mono text-forest-700">${esc(d.formula_sql)}</code></div>` : ""}
             </div>
           `;
         }
@@ -4336,11 +4397,11 @@
       function buildToolBadgeClass(tool, output) {
         if (tool === "run_sql") {
           return output && output.ok === false
-            ? "bg-rose-50 text-rose-700 border-rose-200"
+            ? "bg-rust-50 text-rust-700 border-rust-200"
             : "bg-emerald-50 text-emerald-700 border-emerald-200";
         }
         if (tool === "get_metric_def") return "bg-gray-100 text-gray-700 border-line";
-        if (tool === "plot_chart") return "bg-indigo-50 text-accent border-indigo-200";
+        if (tool === "plot_chart") return "bg-forest-50 text-accent border-forest-200";
         return "bg-amber-50 text-amber-800 border-amber-200";
       }
 
@@ -4353,7 +4414,7 @@
               <button
                 type="button"
                 onclick="openChartModal('${esc(url)}')"
-                class="block w-full rounded-2xl border border-line bg-white overflow-hidden hover:border-indigo-300 transition shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
+                class="block w-full rounded-[10px] border border-line bg-white overflow-hidden hover:border-forest-300 transition shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
               >
                 <img src="${esc(url)}" alt="Generated chart" class="w-full h-auto block" />
               </button>
@@ -4380,7 +4441,7 @@
             </div>
             <div class="rounded-xl border border-line bg-sidebar/60 p-3">
               <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Critic</div>
-              <div class="text-lg font-bold font-mono ${critLabel === "PASS" ? "text-emerald-600" : critLabel === "FAIL" ? "text-rose-600" : "text-ink"} mt-0.5">${esc(critLabel)}</div>
+              <div class="text-lg font-bold font-mono ${critLabel === "PASS" ? "text-emerald-600" : critLabel === "FAIL" ? "text-rust-600" : "text-ink"} mt-0.5">${esc(critLabel)}</div>
             </div>
             <div class="rounded-xl border border-line bg-sidebar/60 p-3">
               <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">Grounding</div>
@@ -4416,7 +4477,7 @@
 
         const cv = trace?.critic_verdict || {};
         const rounds = Number(trace?.critic_rounds || 0);
-        const statusCls = rounds > 0 ? (cv.passed ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rose-50 text-rose-700 border-rose-200") : "bg-gray-100 text-gray-600 border-line";
+        const statusCls = rounds > 0 ? (cv.passed ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-rust-50 text-rust-700 border-rust-200") : "bg-gray-100 text-gray-600 border-line";
         const statusText = rounds > 0 ? (cv.passed ? `PASS (${rounds} round${rounds > 1 ? "s" : ""})` : `FAIL (${rounds} rounds)`) : (trace?.enable_critic === false ? "Critic OFF" : "0 rounds");
         document.getElementById("acc-critic").innerHTML = `
           <div class="mb-2"><span class="inline-block text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${statusCls}">${esc(statusText)}</span></div>
@@ -4431,7 +4492,7 @@
         document.getElementById("acc-grounding").innerHTML = `
           <div class="text-[12px] text-ink font-semibold mb-1 font-mono">${esc(grPct)} grounded</div>
           <div class="text-[11.5px] text-muted mb-1.5">${esc(grObj.grounded_count ?? 0)} verified numeric claims matched against tool outputs.</div>
-          ${ungr.length ? `<div class="text-[11px] text-rose-600 font-mono">Ungrounded: ${esc(ungr.join(", "))}</div>` : `<div class="text-[11px] text-emerald-700">✓ Zero fabricated numbers detected</div>`}
+          ${ungr.length ? `<div class="text-[11px] text-rust-600 font-mono">Ungrounded: ${esc(ungr.join(", "))}</div>` : `<div class="text-[11px] text-emerald-700">✓ Zero fabricated numbers detected</div>`}
         `;
 
         const hyps = trace?.hypotheses || [];
@@ -4593,7 +4654,7 @@
         const badgeCls = buildToolBadgeClass(tool, entry?.output);
         const ctx = inferStepContext(entry);
         const rationaleHtml = ctx.text
-          ? `<div class="border-l-2 ${ctx.fromAgent ? "border-indigo-400" : "border-line"} pl-2.5 text-[12px] text-gray-700 leading-relaxed">
+          ? `<div class="border-l-2 ${ctx.fromAgent ? "border-forest-400" : "border-line"} pl-2.5 text-[12px] text-gray-700 leading-relaxed">
               ${ctx.fromAgent ? `<span class="font-mono text-[10px] uppercase tracking-wider text-accent mr-1.5">Why</span>` : ""}${formatInlineCode(ctx.text)}
             </div>`
           : "";
@@ -4638,7 +4699,7 @@
         const cv = trace?.critic_verdict || {};
         const rounds = Number(trace?.critic_rounds || 0);
         const critLabel = criticSummaryText(trace);
-        const critCls = rounds > 0 ? (cv.passed ? "text-emerald-700" : "text-rose-600") : "text-muted";
+        const critCls = rounds > 0 ? (cv.passed ? "text-emerald-700" : "text-rust-600") : "text-muted";
         const stepsHtml = toolLog.map((e, i) => buildStepCardHtml(e, i)).join("");
 
         return `
@@ -4676,7 +4737,7 @@
 
         const userRow = `
           <div class="flex justify-end">
-            <div class="user-chat-bubble max-w-[72%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[14.5px] leading-relaxed text-ink" style="background:#EEF2FF;border:1px solid #C7D2FE;">
+            <div class="user-chat-bubble max-w-[72%] rounded-[10px] rounded-br-sm px-4 py-2.5 text-[14.5px] leading-relaxed text-ink" style="background:#ECF3EE;border:1px solid #C6DDD0;">
               ${esc(questionText)}
             </div>
           </div>
@@ -4690,9 +4751,9 @@
             xmlns="http://www.w3.org/2000/svg"
             aria-label="verdict logo"
           >
-            <rect width="32" height="32" rx="8" fill="#111827" />
+            <rect width="32" height="32" rx="6" fill="#18181B" />
             <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
-            <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#4F46E5" />
+            <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#16A34A" />
           </svg>
         `;
 
@@ -4701,11 +4762,11 @@
             ${userRow}
             <div class="flex items-start gap-3">
               ${avatar}
-              <div class="flex-1 min-w-0 rounded-2xl rounded-tl-sm border border-line bg-canvas px-5 py-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
+              <div class="flex-1 min-w-0 rounded-[10px] rounded-tl-sm border border-line bg-canvas px-5 py-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
                 ${buildInlineTraceBar({ tool_log: [], hypotheses: [], assumptions: [], critic_rounds: 0, enable_critic: true }, { open: true })}
                 <div class="live-status-row flex items-center justify-between gap-2 mb-2">
                   <span class="live-status text-xs text-muted font-mono">Starting investigation...</span>
-                  <button type="button" class="live-cancel-btn text-[11px] font-medium px-2.5 py-1 rounded-full border border-line bg-sidebar hover:border-rose-300 hover:text-rose-600 text-muted transition shrink-0">
+                  <button type="button" class="live-cancel-btn text-[11px] font-medium px-2.5 py-1 rounded-full border border-line bg-sidebar hover:border-rust-300 hover:text-rust-600 text-muted transition shrink-0">
                     Stop
                   </button>
                 </div>
@@ -4722,7 +4783,7 @@
             ${userRow}
             <div class="flex items-start gap-3">
               ${avatar}
-              <div class="flex-1 min-w-0 rounded-2xl rounded-tl-sm border border-line bg-canvas px-5 py-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
+              <div class="flex-1 min-w-0 rounded-[10px] rounded-tl-sm border border-line bg-canvas px-5 py-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
                 <div class="text-[12px] font-semibold text-accent mb-1.5">Quick clarification needed</div>
                 <div class="answer-prose"></div>
               </div>
@@ -4736,7 +4797,7 @@
           ${userRow}
           <div class="flex items-start gap-3">
             ${avatar}
-            <div class="flex-1 min-w-0 rounded-2xl rounded-tl-sm border border-line bg-canvas px-5 py-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
+            <div class="flex-1 min-w-0 rounded-[10px] rounded-tl-sm border border-line bg-canvas px-5 py-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)]">
               ${buildInlineTraceBar(trace, { open: false })}
               <div class="inline-charts">${buildInlineChartsHtml(trace)}</div>
               <div class="answer-prose"></div>
@@ -4775,7 +4836,7 @@
 
       function buildDemoContextHtml(demoId) {
         if (!demoId) return "";
-        const chevronHtml = `<span class="w-7 h-7 rounded-lg border border-indigo-200/80 bg-canvas text-muted group-hover:text-ink flex items-center justify-center shrink-0 transition" aria-hidden="true"><svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5l5 5 5-5"/></svg></span>`;
+        const chevronHtml = `<span class="w-7 h-7 rounded-lg border border-forest-200/80 bg-canvas text-muted group-hover:text-ink flex items-center justify-center shrink-0 transition" aria-hidden="true"><svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5l5 5 5-5"/></svg></span>`;
         const scenarioId = DEMO_SCENARIO_MAP[demoId];
         if (scenarioId) {
           const sc = (state.traps || []).find((s) => s.scenario_id === scenarioId);
@@ -4787,7 +4848,7 @@
           const testNote = DEMO_TEST_EXPLAINERS[scenarioId] || "";
           const specHtml = renderTrapSpecHtml(scenarioId);
           return `
-            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-4 mb-2">
+            <details open class="group rounded-[10px] border border-forest-200 bg-forest-50/35 px-5 py-4 mb-2">
               <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Experiment</span>
@@ -4797,11 +4858,11 @@
                 </div>
                 ${chevronHtml}
               </summary>
-              <div class="mt-3.5 pt-3.5 border-t border-indigo-200/70 space-y-2.5 text-[12.5px] leading-relaxed">
+              <div class="mt-3.5 pt-3.5 border-t border-forest-200/70 space-y-2.5 text-[12.5px] leading-relaxed">
                 <div><strong class="text-ink">What happened:</strong> <span class="text-gray-700">${esc(sc.true_root_cause)}</span></div>
                 ${specHtml}
                 ${testNote ? `<div><strong class="text-accent">How this tests the agent:</strong> <span class="text-gray-700">${esc(testNote)}</span></div>` : ""}
-                <div><strong class="text-rose-700">Trap to avoid:</strong> <span class="text-gray-700">${esc(sc.trap_to_avoid)}</span></div>
+                <div><strong class="text-rust-700">Trap to avoid:</strong> <span class="text-gray-700">${esc(sc.trap_to_avoid)}</span></div>
                 <div><strong class="text-emerald-700">Expected conclusion:</strong> <span class="text-gray-700">${esc(sc.expected_conclusion)}</span></div>
                 <div class="pt-1">
                   <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
@@ -4814,7 +4875,7 @@
         }
         if (demoId === "unhappy_customers") {
           return `
-            <details open class="group rounded-2xl border border-indigo-200 bg-indigo-50/35 px-5 py-4 mb-2">
+            <details open class="group rounded-[10px] border border-forest-200 bg-forest-50/35 px-5 py-4 mb-2">
               <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Demo</span>
@@ -4822,7 +4883,7 @@
                 </div>
                 ${chevronHtml}
               </summary>
-              <div class="mt-3.5 pt-3.5 border-t border-indigo-200/70 space-y-2.5 text-[12.5px] leading-relaxed text-gray-700">
+              <div class="mt-3.5 pt-3.5 border-t border-forest-200/70 space-y-2.5 text-[12.5px] leading-relaxed text-gray-700">
                 <div><strong class="text-ink">How this tests the agent:</strong> Instead of guessing one definition of <em>"unhappy"</em>, <strong class="text-ink">verdict</strong> checks <code class="font-mono text-[11px] bg-canvas border border-line px-1 rounded">config/metrics.yaml</code>, pauses to ask a clarifying question, and once the user replies <em>"All of the Above"</em>, investigates delivery delays, review scores, and support tickets together.</div>
                 <div>
                   <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
@@ -5255,11 +5316,11 @@
                 if (evt.node === "critic" && evt.critic_verdict) {
                   const passed = Boolean(evt.critic_verdict.passed);
                   traceCriticLabel.textContent = passed ? "Critic PASS" : "Critic FAIL";
-                  traceCriticLabel.className = `trace-critic-label font-mono text-[11px] ${passed ? "text-emerald-700" : "text-rose-600"}`;
+                  traceCriticLabel.className = `trace-critic-label font-mono text-[11px] ${passed ? "text-emerald-700" : "text-rust-600"}`;
                   const issues = evt.critic_verdict.issues || [];
                   traceVerdict.innerHTML = `
                     <div class="rounded-lg border border-line bg-canvas p-3 text-[11.5px]">
-                      <div class="font-semibold text-ink mb-1">Critic Verdict: <span class="font-mono ${passed ? "text-emerald-700" : "text-rose-600"}">${passed ? "PASS" : "FAIL"}</span></div>
+                      <div class="font-semibold text-ink mb-1">Critic Verdict: <span class="font-mono ${passed ? "text-emerald-700" : "text-rust-600"}">${passed ? "PASS" : "FAIL"}</span></div>
                       ${issues.length ? `<ul class="list-disc pl-4 space-y-0.5 text-gray-600">${issues.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<div class="text-muted">No unresolved issues flagged.</div>`}
                     </div>
                   `;
@@ -5267,7 +5328,7 @@
                 if (isViewingThread(tid)) scroller.scrollTop = scroller.scrollHeight;
               } else if (evt.type === "error") {
                 statusRowEl?.remove();
-                answerEl.innerHTML = `<div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700">Stream error: ${esc(evt.error)}</div>`;
+                answerEl.innerHTML = `<div class="rounded-xl bg-rust-50 border border-rust-200 px-4 py-3 text-xs text-rust-700">Stream error: ${esc(evt.error)}</div>`;
               } else if (evt.type === "done") {
                 const trace = evt.result;
                 statusRowEl?.remove();
@@ -5301,7 +5362,7 @@
             return;
           }
           statusRowEl?.remove();
-          answerEl.innerHTML = `<div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-700">Error: ${esc(err.message)}</div>`;
+          answerEl.innerHTML = `<div class="rounded-xl bg-rust-50 border border-rust-200 px-4 py-3 text-xs text-rust-700">Error: ${esc(err.message)}</div>`;
         } finally {
           if (state.runningChats && state.runningChats[tid] === run) {
             delete state.runningChats[tid];
@@ -5557,7 +5618,7 @@
                   <p class="text-gray-700 max-w-3xl"><strong class="text-ink">What happened:</strong> ${esc(sc.true_root_cause)}</p>
                   <div class="max-w-3xl">${specHtml}</div>
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl pt-1 text-[12.5px]">
-                    <div><strong class="text-rose-700">Trap to avoid:</strong> <span class="text-muted">${esc(sc.trap_to_avoid)}</span></div>
+                    <div><strong class="text-rust-700">Trap to avoid:</strong> <span class="text-muted">${esc(sc.trap_to_avoid)}</span></div>
                     <div><strong class="text-emerald-700">Expected conclusion:</strong> <span class="text-muted">${esc(sc.expected_conclusion)}</span></div>
                   </div>
                 </div>
@@ -5713,8 +5774,8 @@
         const on = ablation.critic_on;
         const off = ablation.critic_off;
         const isDark = document.documentElement.classList.contains("dark");
-        const offBarColor = isDark ? "#475569" : "#CBD5E1";
-        const onBarColor = isDark ? "#6366F1" : "#4F46E5";
+        const offBarColor = isDark ? "#52504a" : "#CBC5B8";
+        const onBarColor = isDark ? "#22C55E" : "#14532D";
         const metrics = [
           { label: "Pass Rate", unit: "%", max: 100, onVal: on.pass_rate, offVal: off.pass_rate, fmt: (v) => `${v.toFixed(1)}%` },
           { label: "Avg Grounding", unit: "%", max: 100, onVal: on.avg_grounding, offVal: off.avg_grounding, fmt: (v) => `${v.toFixed(1)}%` },
@@ -5774,7 +5835,7 @@
           notes.push(`Triggered trap: ${r.triggered_traps.join(", ")}`);
         }
         if (!notes.length) return "";
-        return `<div class="mt-1.5 text-[11px] font-mono text-rose-700 leading-snug whitespace-normal max-w-[260px]">${notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>`;
+        return `<div class="mt-1.5 text-[11px] font-mono text-rust-700 leading-snug whitespace-normal max-w-[260px]">${notes.map((n) => `<div>${esc(n)}</div>`).join("")}</div>`;
       }
 
       function renderEvalTable(filename) {
@@ -5802,16 +5863,16 @@
               ${rows.map((r) => {
                 const badge = r.passed
                   ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700">PASS</span>`
-                  : `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-rose-50 border border-rose-200 text-rose-700">FAIL</span>`;
+                  : `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-rust-50 border border-rust-200 text-rust-700">FAIL</span>`;
                 const failDetails = formatFailureReasons(r);
                 const gr = typeof r.grounding_rate === "number" ? `${(r.grounding_rate * 100).toFixed(1)}%` : "-";
                 return `
                   <tr class="ed-ledger-row align-top">
                     <td class="py-2.5 pr-4 font-mono text-ink">${esc(r.scenario_id)}</td>
                     <td class="px-3 py-2.5">${badge}${failDetails}</td>
-                    <td class="px-3 py-2.5 font-mono ${r.tools_ok ? "text-emerald-700" : "text-rose-600"}">${r.tools_ok ? "OK" : "MISS"}</td>
-                    <td class="px-3 py-2.5 font-mono ${r.findings_ok ? "text-emerald-700" : "text-rose-600"}">${r.findings_ok ? "OK" : "MISS"}</td>
-                    <td class="px-3 py-2.5 font-mono ${r.no_trap_ok ? "text-emerald-700" : "text-rose-600"}">${r.no_trap_ok ? "OK" : "FAIL"}</td>
+                    <td class="px-3 py-2.5 font-mono ${r.tools_ok ? "text-emerald-700" : "text-rust-600"}">${r.tools_ok ? "OK" : "MISS"}</td>
+                    <td class="px-3 py-2.5 font-mono ${r.findings_ok ? "text-emerald-700" : "text-rust-600"}">${r.findings_ok ? "OK" : "MISS"}</td>
+                    <td class="px-3 py-2.5 font-mono ${r.no_trap_ok ? "text-emerald-700" : "text-rust-600"}">${r.no_trap_ok ? "OK" : "FAIL"}</td>
                     <td class="px-3 py-2.5 font-mono text-right tabular-nums">${esc(r.step_count)}</td>
                     <td class="px-3 py-2.5 font-mono text-right tabular-nums">${esc(r.critic_rounds)}</td>
                     <td class="px-3 py-2.5 font-mono text-right tabular-nums">${esc(gr)}</td>
