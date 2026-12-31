@@ -17,6 +17,14 @@ from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel, Field
 
 from analytics_agent.agent.grounding import check_memo_grounding
+from analytics_agent.agent.prompts import (
+    CLARIFY_SYSTEM_PROMPT,
+    CRITIC_SYSTEM_PROMPT,
+    HYPOTHESIZE_SYSTEM_PROMPT,
+    INVESTIGATE_SYSTEM_PROMPT,
+    REPAIR_SYSTEM_PROMPT,
+    SYNTHESIZE_SYSTEM_PROMPT,
+)
 from analytics_agent.agent.session_store import (
     DEFAULT_SESSIONS_DB,
     load_thread_context,
@@ -427,20 +435,7 @@ def build_graph(
     def clarify_node(state: InvestigationState) -> dict[str, Any]:
         ambiguous_guide = _load_ambiguous_terms()
         prompt = [
-            SystemMessage(
-                content=(
-                    "You are a senior product analyst checking whether a user question is clear "
-                    "enough to investigate immediately.\n"
-                    "Rules:\n"
-                    "1. For minor ambiguity with a clear default in metrics.yaml (e.g., 'late', "
-                    "'AOV', 'repeat'), set needs_clarification=False and list the explicit "
-                    "assumption(s).\n"
-                    "2. ONLY set needs_clarification=True when the question is genuinely "
-                    "open-ended with multiple conflicting interpretations (e.g., 'why are "
-                    "customers unhappy lately?'), and provide 1 concise clarifying question.\n"
-                    "3. Always list any scope/metric assumptions you are making."
-                )
-            ),
+            SystemMessage(content=CLARIFY_SYSTEM_PROMPT),
             HumanMessage(
                 content=(
                     f"{_prior_context_block(state)}"
@@ -466,13 +461,7 @@ def build_graph(
         guidance = _load_metrics_guidance()
         assumptions_text = "\n".join(f"- {a}" for a in state.get("assumptions") or []) or "None"
         prompt = [
-            SystemMessage(
-                content=(
-                    "You are a senior product analytics investigator. "
-                    "Given the database schema, guidance, assumptions, and user question, "
-                    "list 2 to 4 concise, testable hypotheses—one per line, no preamble."
-                )
-            ),
+            SystemMessage(content=HYPOTHESIZE_SYSTEM_PROMPT),
             HumanMessage(
                 content=(
                     f"{_prior_context_block(state)}"
@@ -497,40 +486,7 @@ def build_graph(
             schema_summary = _get_schema()
             messages = [
                 SystemMessage(
-                    content=(
-                        "You are an autonomous product analytics investigator using DuckDB.\n"
-                        "Rules:\n"
-                        "1. Prefer analytics.* views over raw.* tables.\n"
-                        "2. Always run check_srm before trusting A/B experiment lift.\n"
-                        "3. Check novelty (experiment_day), Simpson's paradox (device_type), "
-                        "and guardrails (refund_rate, review_score) for experiments.\n"
-                        "4. ONLY when analyzing experiments.app_events (never join "
-                        "exp_assignments to app_events during A/B test readouts), filter bot "
-                        "traffic (device_type='web_other' AND traffic_source='promo_scraper') "
-                        "and slice by platform + app_version.\n"
-                        "5. Canonical formulas for all 8 defined metrics are already provided "
-                        "below — do not call get_metric_def unless you need full extra details.\n"
-                        "6. Remember refund_rate and avg_review_score on "
-                        "experiments.exp_assignments MUST filter to converted orders "
-                        "(FILTER (WHERE converted)).\n"
-                        "7. NEVER invent or fabricate sample arrays to pass into "
-                        "mann_whitney_test or bootstrap_diff_ci. Only pass real values retrieved "
-                        "from SQL (otherwise use SQL aggregations like AVG/MEDIAN or "
-                        "two_proportion_ztest on counts).\n"
-                        "8. When checking which items/states/categories explain ~80% of a metric, "
-                        "call pareto_breakdown with the SQL output.\n"
-                        "9. For any comparison across variants, segments, categories, states, or "
-                        "time periods, call plot_chart ONCE with the single most telling visual "
-                        "(e.g., split counts, conversion vs. refund rate, monthly trend, or top "
-                        "states). Only skip plot_chart for simple single-number lookups.\n"
-                        "10. Use only verified numbers from tool outputs; stop calling tools "
-                        "once you have enough evidence.\n"
-                        "11. Alongside every tool call (or batch of calls), write 1–2 concise "
-                        "plain-English sentences explaining WHY you are running it, which "
-                        "hypothesis or confounder it tests, and what signal you are checking "
-                        "(no markdown headers).\n\n"
-                        f"Guidance:\n{guidance}"
-                    )
+                    content=INVESTIGATE_SYSTEM_PROMPT.format(guidance=guidance)
                 ),
                 HumanMessage(
                     content=(
@@ -622,23 +578,7 @@ def build_graph(
         assert critic_model is not None
         evidence_json = json.dumps(state.get("tool_log") or [], indent=2, default=str)
         prompt = [
-            SystemMessage(
-                content=(
-                    "You are an adversarial statistical reviewer auditing a junior analyst's "
-                    "investigation log before an executive memo is written. Be strict and check:\n"
-                    "1) Rate/denominator accuracy vs config/metrics.yaml: for ANY A/B test "
-                    "question on exp_assignments, set passed=False if tool_log never queried "
-                    "refunded AND review_score filtered to converted orders (e.g., "
-                    "FILTER (WHERE converted) or WHERE converted).\n"
-                    "2) Real tool calls used (check_srm, two_proportion_ztest) rather than "
-                    "guessed or mental math.\n"
-                    "3) All claims are grounded in tool_log evidence.\n"
-                    "4) Confounders checked (device_type for Simpson's paradox, experiment_day "
-                    "for novelty, guardrails, platform/app_version, and promo_scraper bots).\n"
-                    "5) No claiming a win when p >= 0.05.\n"
-                    "Set passed=True only when no critical checks are missing."
-                )
-            ),
+            SystemMessage(content=CRITIC_SYSTEM_PROMPT),
             HumanMessage(
                 content=(
                     f"Question: {state['question']}\n\n"
@@ -707,38 +647,7 @@ def build_graph(
         hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
         charts_text = "\n".join(f"- {p}" for p in state.get("chart_paths", [])) or "None"
         prompt = [
-            SystemMessage(
-                content=(
-                    "You are a senior product analytics lead writing a balanced, crisp "
-                    "executive memo (~200-280 words total, zero repetition).\n"
-                    "STRICT GROUNDING RULE: Cite ONLY numbers, SQL, and facts that appear "
-                    "verbatim in the tool_log evidence below. Do NOT invent numbers.\n"
-                    "ANTI-REPETITION RULE: Do not repeat the exact same prose sentence across "
-                    "sections. Keep prose plain and direct, with no filler phrases like "
-                    "\"standard statistical inferences\". Do NOT emit bracketed citation tags "
-                    "like [#2] or [#4].\n"
-                    "Formatting rules:\n"
-                    "- Round percentages to 2 decimal places (e.g., 41.38%, not "
-                    "0.41379310344827586) and decimals/scores/days to 2-3 decimals "
-                    "(e.g., 4.29, 21.32 days).\n"
-                    "- Use clean plain Unicode/text for stats (e.g., p = 0.00003, chi² = 0.0). "
-                    "NO LaTeX $...$ math syntax, NO raw SQL code blocks, NO em dashes.\n"
-                    "Structure your Markdown memo with these exact 4 sections:\n"
-                    "## Verdict\n"
-                    "1 bold decision line + 1-2 plain-English sentences explaining the answer "
-                    "(mention key terms like SRM, Simpson's paradox, or not statistically "
-                    "significant cleanly once).\n"
-                    "## What We Found\n"
-                    "2-3 tight bullets explaining the root cause, confounders checked, and why "
-                    "it matters in plain English.\n"
-                    "## Key Numbers\n"
-                    "ONE compact Markdown table (max 5-6 rows, cleanly rounded, plain Unicode "
-                    "stats, no LaTeX, no raw SQL).\n"
-                    "## Next Steps\n"
-                    "2-3 concrete one-line actions, plus 1 concise caveat line if assumptions "
-                    "were made."
-                )
-            ),
+            SystemMessage(content=SYNTHESIZE_SYSTEM_PROMPT),
             HumanMessage(
                 content=(
                     f"{_prior_context_block(state)}"
@@ -754,6 +663,32 @@ def build_graph(
         response = invoke_with_retry(lambda: chat_model.invoke(prompt))
         memo = _message_text(response)
         grounding_report = check_memo_grounding(memo, tool_log)
+        grounding_repaired = False
+
+        ungrounded = grounding_report.get("ungrounded_numbers") or []
+        if ungrounded:
+            repair_prompt = [
+                SystemMessage(content=REPAIR_SYSTEM_PROMPT),
+                HumanMessage(
+                    content=(
+                        f"Ungrounded numbers to correct or remove: {', '.join(ungrounded)}\n\n"
+                        f"Draft Memo:\n{memo}\n\n"
+                        f"Tool Log Evidence (source of truth):\n{evidence_json}"
+                    )
+                ),
+            ]
+            repair_response = invoke_with_retry(lambda: chat_model.invoke(repair_prompt))
+            repaired_memo = _message_text(repair_response)
+            repaired_report = check_memo_grounding(repaired_memo, tool_log)
+            if (
+                repaired_memo
+                and repaired_report["grounding_rate"] >= grounding_report["grounding_rate"]
+            ):
+                memo = repaired_memo
+                grounding_report = repaired_report
+                grounding_repaired = True
+
+        grounding_report = {**grounding_report, "grounding_repaired": grounding_repaired}
         return {
             "final_memo": memo,
             "grounding_report": grounding_report,

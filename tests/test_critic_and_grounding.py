@@ -159,3 +159,93 @@ def test_enable_critic_false_skips_critic() -> None:
     assert result["enable_critic"] is False
     assert "## TL;DR" in result["final_memo"]
     assert result["grounding_report"]["ok"] is True
+    assert result["grounding_report"]["grounding_repaired"] is False
+
+
+class _RepairFakeModel:
+    """Fake model that emits a fabricated stat on synthesis to exercise 1-shot repair."""
+
+    def __init__(self, repaired_memo: str) -> None:
+        self.repaired_memo = repaired_memo
+        self.investigate_calls = 0
+        self.repair_calls = 0
+
+    def bind_tools(self, tools: list[Any]) -> _RepairFakeModel:
+        self.bound_tools = tools
+        return self
+
+    def with_structured_output(self, schema: type[Any]) -> Any:
+        if schema is ClarifyResult:
+            return _FakeClarifyRunnable()
+        raise AssertionError(f"Unexpected schema: {schema}")
+
+    def invoke(self, messages: list[Any]) -> AIMessage:
+        system_text = str(messages[0].content) if messages else ""
+        if "testable hypotheses" in system_text:
+            return AIMessage(content="1. Check SRM.")
+        if "grounding repair pass" in system_text:
+            self.repair_calls += 1
+            assert "99.42%" in str(messages[1].content)
+            return AIMessage(content=self.repaired_memo)
+        if "executive memo" in system_text:
+            return AIMessage(
+                content=(
+                    "## Verdict\n"
+                    "**Hold rollout.** SRM detected in 2,837 vs 3,163 users "
+                    "with a fabricated lift of 99.42%.\n\n"
+                    "## Next Steps\nFix assignment."
+                )
+            )
+        self.investigate_calls += 1
+        if self.investigate_calls == 1:
+            return AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "check_srm",
+                        "args": {"control_n": 2837, "treatment_n": 3163},
+                        "id": "tc_1",
+                        "type": "tool_call",
+                    }
+                ],
+            )
+        return AIMessage(content="Done.")
+
+
+def test_synthesize_grounding_self_repair_runs_once() -> None:
+    clean_model = _RepairFakeModel(
+        repaired_memo=(
+            "## Verdict\n"
+            "**Hold rollout.** SRM detected in 2,837 vs 3,163 users.\n\n"
+            "## Next Steps\nFix assignment."
+        )
+    )
+    repaired_result = run_investigation(
+        "Should we ship exp_checkout_srm?",
+        max_steps=4,
+        enable_critic=False,
+        save_trace=False,
+        model=clean_model,
+    )
+    assert clean_model.repair_calls == 1
+    assert repaired_result["grounding_report"]["grounding_repaired"] is True
+    assert repaired_result["grounding_report"]["ok"] is True
+    assert "99.42%" not in repaired_result["final_memo"]
+
+    still_bad_model = _RepairFakeModel(
+        repaired_memo=(
+            "## Verdict\n"
+            "**Hold rollout.** SRM detected in 2,837 vs 3,163 users (88.88% bad).\n\n"
+            "## Next Steps\nFix assignment."
+        )
+    )
+    capped_result = run_investigation(
+        "Should we ship exp_checkout_srm?",
+        max_steps=4,
+        enable_critic=False,
+        save_trace=False,
+        model=still_bad_model,
+    )
+    assert still_bad_model.repair_calls == 1
+    assert capped_result["grounding_report"]["ok"] is False
+    assert capped_result["grounding_report"]["ungrounded_numbers"] == ["88.88%"]
