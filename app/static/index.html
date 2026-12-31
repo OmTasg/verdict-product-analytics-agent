@@ -1370,6 +1370,91 @@
       html.dark .ba-tick-forest {
         background: #22c55e;
       }
+      /* Inline evidence citation chips & trace step jump highlight */
+      .citation-chip {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: baseline;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 0.72em;
+        font-weight: 600;
+        line-height: 1;
+        padding: 0.22em 0.48em;
+        margin: 0 0.14em;
+        border-radius: 9999px;
+        background: #ecf3ee;
+        color: #14532d;
+        border: 1px solid #c6ddd0;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+      }
+      .citation-chip:hover {
+        background: #deece2;
+        border-color: #9ec5ad;
+        transform: translateY(-0.5px);
+      }
+      .citation-chip:focus-visible {
+        outline: 2px solid #14532d;
+        outline-offset: 1px;
+      }
+      html.dark .citation-chip {
+        background: rgba(34, 197, 94, 0.14);
+        color: #86efac;
+        border-color: rgba(74, 222, 128, 0.3);
+      }
+      html.dark .citation-chip:hover {
+        background: rgba(34, 197, 94, 0.24);
+        border-color: rgba(74, 222, 128, 0.52);
+      }
+      html.dark .citation-chip:focus-visible {
+        outline-color: #4ade80;
+      }
+      @keyframes stepHighlightPulse {
+        0% {
+          outline: 2px solid #14532d;
+          outline-offset: 0px;
+          background-color: #ecf3ee;
+          box-shadow: 0 0 0 4px rgba(20, 83, 45, 0.14);
+        }
+        65% {
+          outline: 2px solid rgba(20, 83, 45, 0.7);
+          outline-offset: 0px;
+          background-color: #f3f8f4;
+          box-shadow: 0 0 0 2px rgba(20, 83, 45, 0.08);
+        }
+        100% {
+          outline: 2px solid transparent;
+          outline-offset: 0px;
+          background-color: var(--canvas);
+          box-shadow: 0 0 0 0 rgba(20, 83, 45, 0);
+        }
+      }
+      @keyframes stepHighlightPulseDark {
+        0% {
+          outline: 2px solid #22c55e;
+          outline-offset: 0px;
+          background-color: rgba(34, 197, 94, 0.16);
+          box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
+        }
+        65% {
+          outline: 2px solid rgba(34, 197, 94, 0.65);
+          outline-offset: 0px;
+          background-color: rgba(34, 197, 94, 0.09);
+          box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.08);
+        }
+        100% {
+          outline: 2px solid transparent;
+          outline-offset: 0px;
+          background-color: var(--canvas);
+          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+        }
+      }
+      .step-highlight-pulse {
+        animation: stepHighlightPulse 1.5s ease-out forwards;
+      }
+      html.dark .step-highlight-pulse {
+        animation: stepHighlightPulseDark 1.5s ease-out forwards;
+      }
       .ed-ledger-row {
         transition: background-color 120ms ease;
       }
@@ -3851,8 +3936,57 @@
           .trim();
       }
 
+      function decorateCitationChips(rootEl) {
+        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.includes("[#")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (parent.closest("code, pre, a, button, script, style")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+        const targets = [];
+        while (walker.nextNode()) targets.push(walker.currentNode);
+        const citeRe = /\[#(\d+(?:\s*,\s*#?\d+)*)\]/g;
+        for (const textNode of targets) {
+          const text = textNode.nodeValue;
+          citeRe.lastIndex = 0;
+          if (!citeRe.test(text)) continue;
+          citeRe.lastIndex = 0;
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          let m;
+          while ((m = citeRe.exec(text)) !== null) {
+            if (m.index > lastIdx) {
+              frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
+            }
+            const nums = m[1].split(",").map((s) => s.replace(/[^\d]/g, "")).filter(Boolean);
+            for (const num of nums) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "citation-chip";
+              btn.dataset.jumpStep = num;
+              btn.title = `Jump to trace step #${num}`;
+              btn.textContent = `#${num}`;
+              frag.appendChild(btn);
+            }
+            lastIdx = m.index + m[0].length;
+          }
+          if (lastIdx < text.length) {
+            frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+          }
+          textNode.parentNode.replaceChild(frag, textNode);
+        }
+      }
+
       function renderMarkdownTo(el, md) {
         el.innerHTML = marked.parse(stripSql(md) || "_No memo available._");
+        decorateCitationChips(el);
         // Right-align numeric table columns cleanly
         el.querySelectorAll("table").forEach((tbl) => {
           const rows = Array.from(tbl.querySelectorAll("tbody tr"));
@@ -4815,18 +4949,19 @@
           : Object.keys(args).length
             ? `<pre class="overflow-x-auto rounded-lg bg-sidebar border border-line p-2.5 text-[11px] font-mono text-gray-700 leading-relaxed whitespace-pre"><code>${esc(JSON.stringify(args, null, 2))}</code></pre>`
             : "";
+        const stepIndex = idx + 1;
         return `
-          <div class="rounded-xl border border-line bg-canvas p-3 space-y-2 fade-in">
+          <div data-step-index="${stepIndex}" class="trace-step-card rounded-xl border border-line bg-canvas p-3 space-y-2 fade-in">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-[11px] font-mono text-muted shrink-0">#${esc(entry?.step ?? idx + 1)}</span>
+                <span class="text-[11px] font-mono text-muted shrink-0">#${stepIndex}</span>
                 <span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-md border ${badgeCls}">${esc(tool)}</span>
               </div>
               <span class="text-[10.5px] font-mono text-muted shrink-0">${esc(lat)}</span>
             </div>
             ${rationaleHtml}
             ${sqlBlock}
-            <details class="group/out">
+            <details class="step-output-details group/out">
               <summary class="cursor-pointer text-[11px] font-medium text-accent hover:underline select-none">
                 Output preview
               </summary>
@@ -6126,6 +6261,32 @@
           </table>
         `;
       }
+
+      // Clickable inline citation chips ([#N]) jump straight to the matching trace step
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest?.(".citation-chip[data-jump-step]");
+        if (!btn) return;
+        const stepNum = btn.dataset.jumpStep;
+        const article = btn.closest("article");
+        if (!article || !stepNum) return;
+        const traceDetails = article.querySelector(".trace-details");
+        if (traceDetails && !traceDetails.open) traceDetails.open = true;
+        const selector = `[data-step-index="${typeof CSS !== "undefined" && CSS.escape ? CSS.escape(stepNum) : stepNum}"]`;
+        const stepCard = article.querySelector(selector);
+        if (!stepCard) return;
+        const outDetails = stepCard.querySelector(".step-output-details");
+        if (outDetails && !outDetails.open) outDetails.open = true;
+        requestAnimationFrame(() => {
+          stepCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          stepCard.classList.remove("step-highlight-pulse");
+          void stepCard.offsetWidth;
+          stepCard.classList.add("step-highlight-pulse");
+          if (stepCard._pulseTimer) clearTimeout(stepCard._pulseTimer);
+          stepCard._pulseTimer = setTimeout(() => {
+            stepCard.classList.remove("step-highlight-pulse");
+          }, 1550);
+        });
+      });
 
       // Wire events
       document.querySelectorAll("[data-console-tab]").forEach((btn) => {

@@ -519,8 +519,10 @@ def build_graph(
                         "two_proportion_ztest on counts).\n"
                         "8. When checking which items/states/categories explain ~80% of a metric, "
                         "call pareto_breakdown with the SQL output.\n"
-                        "9. Only call plot_chart when a visual genuinely clarifies a trend, "
-                        "ranking, or multi-segment comparison (skip it for simple lookups).\n"
+                        "9. For any comparison across variants, segments, categories, states, or "
+                        "time periods, call plot_chart ONCE with the single most telling visual "
+                        "(e.g., split counts, conversion vs. refund rate, monthly trend, or top "
+                        "states). Only skip plot_chart for simple single-number lookups.\n"
                         "10. Use only verified numbers from tool outputs; stop calling tools "
                         "once you have enough evidence.\n"
                         "11. Alongside every tool call (or batch of calls), write 1–2 concise "
@@ -700,42 +702,59 @@ def build_graph(
 
     def synthesize_node(state: InvestigationState) -> dict[str, Any]:
         tool_log = state.get("tool_log") or []
-        evidence_json = json.dumps(tool_log, indent=2, default=str)
+        indexed_tool_log = [
+            {"index": idx + 1, **entry} for idx, entry in enumerate(tool_log)
+        ]
+        evidence_json = json.dumps(indexed_tool_log, indent=2, default=str)
         assumptions_text = "\n".join(f"- {a}" for a in state.get("assumptions") or []) or "None"
         hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
         charts_text = "\n".join(f"- {p}" for p in state.get("chart_paths", [])) or "None"
         prompt = [
             SystemMessage(
                 content=(
-                    "You are a senior product analytics lead writing an executive memo.\n"
+                    "You are a senior product analytics lead writing a balanced, crisp "
+                    "executive memo (~200-280 words total, zero repetition).\n"
                     "STRICT GROUNDING RULE: Cite ONLY numbers, SQL, and facts that appear "
                     "verbatim in the tool_log evidence below. Do NOT invent numbers.\n"
-                    "Include any explicit Assumptions under `## Caveats`.\n"
+                    "INLINE STEP CITATION RULE: Every tool call in tool_log has a 1-based index "
+                    "(\"index\": 1, 2, 3, ...). Cite the exact supporting step(s) inline using "
+                    "bracketed tags like [#2] or [#4] right after key claims in `## Verdict` and "
+                    "`## What We Found` so readers can click directly to the underlying SQL query "
+                    "or test output.\n"
+                    "ANTI-REPETITION RULE: Do not repeat the exact same prose sentence across "
+                    "sections. Cite only real numbers from tool_log. Keep prose plain and direct, "
+                    "with no filler phrases like \"standard statistical inferences\".\n"
                     "Formatting rules:\n"
                     "- Round percentages to 2 decimal places (e.g., 41.38%, not "
                     "0.41379310344827586) and decimals/scores/days to 2-3 decimals "
                     "(e.g., 4.29, 21.32 days).\n"
-                    "- Use clean plain Unicode/text for stats (e.g., p = 0.0002, chi² = 0.0) — "
-                    "NO LaTeX $...$ math syntax.\n"
-                    "- Include a compact Markdown table for key numerical comparisons (rounded "
-                    "to 2 decimals) — do NOT include raw SQL code blocks in the memo. Keep it "
-                    "crisp and executive-readable; raw SQL lives separately in the trace panel.\n"
-                    "Structure your Markdown memo with these exact sections:\n"
-                    "## TL;DR\n"
-                    "## Key Findings\n"
-                    "## Key Evidence\n"
-                    "## Caveats\n"
-                    "## Recommended Next Steps"
+                    "- Use clean plain Unicode/text for stats (e.g., p = 0.00003, chi² = 0.0). "
+                    "NO LaTeX $...$ math syntax, NO raw SQL code blocks, NO em dashes.\n"
+                    "Structure your Markdown memo with these exact 4 sections:\n"
+                    "## Verdict\n"
+                    "1 bold decision line + 1-2 plain-English sentences explaining the answer "
+                    "(mention key terms like SRM, Simpson's paradox, or not statistically "
+                    "significant cleanly once, with [#N] citations).\n"
+                    "## What We Found\n"
+                    "2-3 tight bullets explaining the root cause, confounders checked, and why "
+                    "it matters in plain English, with inline [#N] citations.\n"
+                    "## Key Numbers\n"
+                    "ONE compact Markdown table (max 5-6 rows, cleanly rounded, plain Unicode "
+                    "stats, no LaTeX, no raw SQL).\n"
+                    "## Next Steps\n"
+                    "2-3 concrete one-line actions, plus 1 concise caveat line if assumptions "
+                    "were made."
                 )
             ),
             HumanMessage(
                 content=(
                     f"{_prior_context_block(state)}"
                     f"Question: {state['question']}\n\n"
-                    f"Assumptions (include under Caveats):\n{assumptions_text}\n\n"
+                    f"Assumptions (add 1 concise caveat line under Next Steps if relevant):\n"
+                    f"{assumptions_text}\n\n"
                     f"Hypotheses:\n{hyp_text}\n\n"
                     f"Charts Generated:\n{charts_text}\n\n"
-                    f"Tool Log Evidence (source of truth):\n{evidence_json}"
+                    f"Tool Log Evidence (source of truth, 1-based index):\n{evidence_json}"
                 )
             ),
         ]
