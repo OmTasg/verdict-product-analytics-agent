@@ -2133,7 +2133,9 @@
                   From a 3-day Slack thread to a 30-second verdict.
                 </h2>
                 <p class="hero-subtitle text-[14.5px] leading-relaxed max-w-2xl">
-                  A PM needs to decide whether to ship a recommendation widget before launch review.
+                  A PM's new recommendation widget looks like a win (+2.75pp conversion), and launch
+                  review is tomorrow. The problem: headline dashboards hide whether a feature broke
+                  something else, and waiting on manual ad-hoc SQL takes days.
                 </p>
               </div>
 
@@ -2215,41 +2217,56 @@
                           </span>
                         </div>
 
-                        <div class="py-3.5 flex items-center justify-between gap-3">
+                        <div class="py-3.5 flex items-start justify-between gap-3">
                           <div class="flex items-start gap-3 min-w-0">
                             <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
                             <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:08</span>
-                            <span class="text-[13px] hero-body-copy leading-snug">
-                              Read-only SQL + <code class="font-mono text-[11.5px] text-ink">check_srm</code> + z-test
-                            </span>
+                            <div class="min-w-0">
+                              <div class="text-[13px] hero-body-copy leading-snug">
+                                Read-only SQL + <code class="font-mono text-[11.5px] text-ink">check_srm</code> + z-test
+                              </div>
+                              <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
+                                Confirms the 50/50 split is fair (p = 1.0) and the lift is real (p = 0.0002).
+                              </div>
+                            </div>
                           </div>
-                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0">
+                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0 mt-0.5">
                             OK
                           </span>
                         </div>
 
-                        <div class="py-3.5 flex items-center justify-between gap-3">
+                        <div class="py-3.5 flex items-start justify-between gap-3">
                           <div class="flex items-start gap-3 min-w-0">
                             <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
                             <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:21</span>
-                            <span class="text-[13px] hero-body-copy leading-snug">
-                              Critic catches wrong <code class="font-mono text-[11.5px] text-ink">refund_rate</code> denominator
-                            </span>
+                            <div class="min-w-0">
+                              <div class="text-[13px] hero-body-copy leading-snug">
+                                Critic catches wrong <code class="font-mono text-[11.5px] text-ink">refund_rate</code> denominator
+                              </div>
+                              <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
+                                Filters refunds to actual buyers (3.42% to 11.11%) instead of all visitors.
+                              </div>
+                            </div>
                           </div>
-                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0">
+                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0 mt-0.5">
                             FIXED
                           </span>
                         </div>
 
-                        <div class="py-3.5 flex items-center justify-between gap-3">
+                        <div class="py-3.5 flex items-start justify-between gap-3">
                           <div class="flex items-start gap-3 min-w-0">
                             <span class="w-1.5 h-1.5 mt-[7px] shrink-0 bg-rust-600" aria-hidden="true"></span>
                             <span class="font-mono text-[11px] text-ink font-medium tabular-nums mt-[2px] shrink-0 w-11">00:30</span>
-                            <span class="text-[13px] text-ink font-medium leading-snug">
-                              Verified executive memo ready
-                            </span>
+                            <div class="min-w-0">
+                              <div class="text-[13px] text-ink font-medium leading-snug">
+                                Verified executive memo ready
+                              </div>
+                              <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
+                                Flags tripled refunds and a 4.42 to 3.16 star drop before launch.
+                              </div>
+                            </div>
                           </div>
-                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap shrink-0">
+                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap shrink-0 mt-0.5">
                             DO NOT SHIP
                           </span>
                         </div>
