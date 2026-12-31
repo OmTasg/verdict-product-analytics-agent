@@ -702,10 +702,7 @@ def build_graph(
 
     def synthesize_node(state: InvestigationState) -> dict[str, Any]:
         tool_log = state.get("tool_log") or []
-        indexed_tool_log = [
-            {"index": idx + 1, **entry} for idx, entry in enumerate(tool_log)
-        ]
-        evidence_json = json.dumps(indexed_tool_log, indent=2, default=str)
+        evidence_json = json.dumps(tool_log, indent=2, default=str)
         assumptions_text = "\n".join(f"- {a}" for a in state.get("assumptions") or []) or "None"
         hyp_text = "\n".join(f"- {h}" for h in state.get("hypotheses", []))
         charts_text = "\n".join(f"- {p}" for p in state.get("chart_paths", [])) or "None"
@@ -716,14 +713,10 @@ def build_graph(
                     "executive memo (~200-280 words total, zero repetition).\n"
                     "STRICT GROUNDING RULE: Cite ONLY numbers, SQL, and facts that appear "
                     "verbatim in the tool_log evidence below. Do NOT invent numbers.\n"
-                    "INLINE STEP CITATION RULE: Every tool call in tool_log has a 1-based index "
-                    "(\"index\": 1, 2, 3, ...). Cite the exact supporting step(s) inline using "
-                    "bracketed tags like [#2] or [#4] right after key claims in `## Verdict` and "
-                    "`## What We Found` so readers can click directly to the underlying SQL query "
-                    "or test output.\n"
                     "ANTI-REPETITION RULE: Do not repeat the exact same prose sentence across "
-                    "sections. Cite only real numbers from tool_log. Keep prose plain and direct, "
-                    "with no filler phrases like \"standard statistical inferences\".\n"
+                    "sections. Keep prose plain and direct, with no filler phrases like "
+                    "\"standard statistical inferences\". Do NOT emit bracketed citation tags "
+                    "like [#2] or [#4].\n"
                     "Formatting rules:\n"
                     "- Round percentages to 2 decimal places (e.g., 41.38%, not "
                     "0.41379310344827586) and decimals/scores/days to 2-3 decimals "
@@ -734,10 +727,10 @@ def build_graph(
                     "## Verdict\n"
                     "1 bold decision line + 1-2 plain-English sentences explaining the answer "
                     "(mention key terms like SRM, Simpson's paradox, or not statistically "
-                    "significant cleanly once, with [#N] citations).\n"
+                    "significant cleanly once).\n"
                     "## What We Found\n"
                     "2-3 tight bullets explaining the root cause, confounders checked, and why "
-                    "it matters in plain English, with inline [#N] citations.\n"
+                    "it matters in plain English.\n"
                     "## Key Numbers\n"
                     "ONE compact Markdown table (max 5-6 rows, cleanly rounded, plain Unicode "
                     "stats, no LaTeX, no raw SQL).\n"
@@ -754,7 +747,7 @@ def build_graph(
                     f"{assumptions_text}\n\n"
                     f"Hypotheses:\n{hyp_text}\n\n"
                     f"Charts Generated:\n{charts_text}\n\n"
-                    f"Tool Log Evidence (source of truth, 1-based index):\n{evidence_json}"
+                    f"Tool Log Evidence (source of truth):\n{evidence_json}"
                 )
             ),
         ]

@@ -178,7 +178,7 @@
         background-color: #f6f4ef;
       }
       html.dark .workspace-canvas {
-        background-color: #121210;
+        background-color: #141413;
       }
       .workspace-canvas::before {
         content: "";
@@ -190,7 +190,7 @@
         z-index: 0;
       }
       html.dark .workspace-canvas::before {
-        background-image: radial-gradient(rgba(244, 242, 236, 0.055) 1.1px, transparent 1.1px);
+        background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1.1px, transparent 1.1px);
       }
       .workspace-canvas > * {
         position: relative;
@@ -222,7 +222,7 @@
         z-index: 0;
       }
       html.dark .interactive-grid::after {
-        background-image: radial-gradient(rgba(74, 222, 128, 0.42) 1.45px, transparent 1.45px);
+        background-image: radial-gradient(rgba(124, 168, 142, 0.32) 1.45px, transparent 1.45px);
       }
       .interactive-grid > * {
         position: relative;
@@ -255,7 +255,7 @@
         -webkit-backdrop-filter: blur(12px);
       }
       html.dark .topbar-glass {
-        background: rgba(18, 18, 16, 0.84);
+        background: rgba(20, 20, 19, 0.86);
       }
 
       /* Tactile card inner highlight + layered shadow (Stripe / Linear feel) */
@@ -290,7 +290,7 @@
         z-index: 0;
       }
       html.dark .hero-card-anchor::before {
-        background: radial-gradient(circle at 55% 48%, rgba(34, 197, 94, 0.14), transparent 68%);
+        background: radial-gradient(circle at 55% 48%, rgba(124, 168, 142, 0.1), transparent 68%);
       }
       .hero-card-anchor > * {
         position: relative;
@@ -318,13 +318,13 @@
         box-shadow: 0 2px 4px rgba(24, 24, 27, 0.05), 0 18px 36px -16px rgba(20, 83, 45, 0.15);
       }
       html.dark .preview-verdict-card {
-        background: #1e1e1b;
-        border-color: #2e2d28;
+        background: #1f1e1c;
+        border-color: #2e2c28;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 38px -14px rgba(0, 0, 0, 0.6);
       }
       html.dark .preview-verdict-card:hover {
-        border-color: rgba(74, 222, 128, 0.48);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 20px 42px -14px rgba(34, 197, 94, 0.18);
+        border-color: rgba(124, 168, 142, 0.42);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 20px 42px -14px rgba(0, 0, 0, 0.65);
       }
       .prompt-chip {
         background: #efece6;
@@ -345,17 +345,17 @@
         transition: transform 140ms ease, color 140ms ease;
       }
       html.dark .prompt-chip {
-        background: #1a1a17;
-        border-color: #2e2d28;
-        color: #e2ddd3;
+        background: #1a1917;
+        border-color: #2e2c28;
+        color: #eceae4;
       }
       html.dark .prompt-chip:hover {
-        background: rgba(34, 197, 94, 0.14);
-        border-color: rgba(74, 222, 128, 0.42);
-        color: #d4e6da;
+        background: rgba(124, 168, 142, 0.12);
+        border-color: rgba(124, 168, 142, 0.35);
+        color: #eceae4;
       }
       html.dark .prompt-chip:hover .prompt-chip-arrow {
-        color: #4ade80;
+        color: #7ca88e;
       }
 
       .library-item {
@@ -474,9 +474,9 @@
       html.dark .title-shimmer {
         background: linear-gradient(
           90deg,
-          rgba(74, 222, 128, 0.16) 0%,
-          rgba(74, 222, 128, 0.42) 50%,
-          rgba(74, 222, 128, 0.16) 100%
+          rgba(124, 168, 142, 0.14) 0%,
+          rgba(124, 168, 142, 0.34) 50%,
+          rgba(124, 168, 142, 0.14) 100%
         );
         background-size: 220% 100%;
       }
@@ -484,11 +484,11 @@
         width: 7px;
         height: 7px;
         border-radius: 999px;
-        background: #22c55e;
+        background: #7ca88e;
         margin-right: 0.55rem;
         flex-shrink: 0;
         animation: livePulse 1.6s infinite;
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+        box-shadow: 0 0 0 0 rgba(124, 168, 142, 0.4);
       }
 
       .chat-ctx-menu {
@@ -703,20 +703,20 @@
         color: #27272a;
       }
       html.dark .starter-card {
-        background: #1e1e1b;
-        border-color: #2e2d28;
+        background: #1f1e1c;
+        border-color: #2e2c28;
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.25);
       }
       html.dark .starter-card:hover {
-        background: #242420;
-        border-color: rgba(74, 222, 128, 0.42);
+        background: #252421;
+        border-color: rgba(124, 168, 142, 0.42);
         box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55);
       }
       html.dark .starter-tag {
-        color: #4ade80;
+        color: #7ca88e;
       }
       html.dark .starter-lead {
-        color: #e2ddd3;
+        color: #eceae4;
       }
 
       /* Smoothly expand chat turns, tables, and composer when right Overview sidebar collapses */
@@ -830,26 +830,26 @@
         100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
       }
 
-      /* Crisp dark mode palette (html.dark) */
+      /* Calm Warm Charcoal dark mode palette (html.dark) */
       html.dark {
-        --bg: #121210;
-        --sidebar: #1a1a17;
-        --line: #2e2d28;
-        --ink: #eae6dd;
-        --muted: #9c988e;
-        --accent: #22c55e;
+        --bg: #141413;
+        --sidebar: #1a1917;
+        --line: #2e2c28;
+        --ink: #eceae4;
+        --muted: #a8a49b;
+        --accent: #7ca88e;
         color-scheme: dark;
       }
       html.dark body {
-        background: #121210;
-        color: #eae6dd;
+        background: #141413;
+        color: #eceae4;
       }
       html.dark .bg-white,
       html.dark .bg-canvas {
-        background-color: #1e1e1b !important;
+        background-color: #1f1e1c !important;
       }
       html.dark .bg-sidebar {
-        background-color: #1a1a17 !important;
+        background-color: #1a1917 !important;
       }
       html.dark .bg-sidebar\/40,
       html.dark .bg-sidebar\/50,
@@ -859,175 +859,202 @@
         background-color: rgba(255, 255, 255, 0.03) !important;
       }
       html.dark .bg-gray-100 {
-        background-color: rgba(255, 255, 255, 0.07) !important;
+        background-color: rgba(255, 255, 255, 0.06) !important;
       }
       html.dark .bg-\[\#E4E0D7\] {
-        background-color: #262520 !important;
+        background-color: #262522 !important;
       }
       html.dark .hover\:bg-\[\#D9D4C9\]:hover,
       html.dark .hover\:bg-\[\#E6E2D9\]:hover {
-        background-color: #31302a !important;
+        background-color: #302e2a !important;
       }
       html.dark .border-\[\#E0DBD1\],
       html.dark .border-line,
       html.dark .border-gray-100,
       html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
-        border-color: #2e2d28 !important;
+        border-color: #2e2c28 !important;
       }
       html.dark .text-ink,
       html.dark .text-gray-800,
       html.dark .text-gray-700 {
-        color: #e2ddd3 !important;
+        color: #eceae4 !important;
       }
       html.dark .text-muted,
       html.dark .text-gray-600,
       html.dark .text-gray-500 {
-        color: #9c988e !important;
+        color: #a8a49b !important;
       }
       html.dark .text-gray-400 {
-        color: #78716c !important;
+        color: #7a766e !important;
       }
       html.dark .text-gray-300 {
-        color: #57534e !important;
+        color: #5c5851 !important;
       }
       html.dark .text-accent,
       html.dark .text-forest-700 {
-        color: #4ade80 !important;
+        color: #7ca88e !important;
       }
       html.dark .bg-accent,
       html.dark .bg-forest-600 {
-        background-color: #15803d !important;
+        background-color: #4f735d !important;
       }
       html.dark .bg-accent:hover,
       html.dark .hover\:bg-forest-700:hover {
-        background-color: #166534 !important;
+        background-color: #41624e !important;
       }
       html.dark .bg-forest-50,
       html.dark .bg-forest-50\/25,
       html.dark .bg-forest-50\/35,
       html.dark .bg-forest-50\/40 {
-        background-color: rgba(34, 197, 94, 0.14) !important;
+        background-color: rgba(124, 168, 142, 0.12) !important;
       }
       html.dark .border-forest-200,
       html.dark .border-forest-300 {
-        border-color: rgba(74, 222, 128, 0.32) !important;
+        border-color: rgba(124, 168, 142, 0.28) !important;
       }
       html.dark .bg-emerald-50,
       html.dark .bg-emerald-50\/40,
       html.dark .bg-emerald-50\/70 {
-        background-color: rgba(34, 197, 94, 0.14) !important;
+        background-color: rgba(124, 168, 142, 0.12) !important;
       }
       html.dark .border-emerald-200,
       html.dark .border-emerald-300 {
-        border-color: rgba(16, 185, 129, 0.35) !important;
+        border-color: rgba(124, 168, 142, 0.28) !important;
       }
       html.dark .text-emerald-700,
       html.dark .text-emerald-600 {
-        color: #34d399 !important;
+        color: #7ca88e !important;
       }
       html.dark .bg-amber-50 {
-        background-color: rgba(245, 158, 11, 0.14) !important;
+        background-color: rgba(201, 154, 99, 0.12) !important;
       }
       html.dark .border-amber-200 {
-        border-color: rgba(245, 158, 11, 0.35) !important;
+        border-color: rgba(201, 154, 99, 0.28) !important;
       }
       html.dark .text-amber-800 {
-        color: #fcd34d !important;
+        color: #d8b98a !important;
       }
       html.dark .bg-rust-50 {
-        background-color: rgba(154, 52, 18, 0.22) !important;
+        background-color: rgba(201, 123, 99, 0.12) !important;
       }
       html.dark .bg-rust-100 {
-        background-color: rgba(154, 52, 18, 0.28) !important;
+        background-color: rgba(201, 123, 99, 0.18) !important;
       }
       html.dark .bg-rust-500 {
-        background-color: #c86d48 !important;
+        background-color: #c97b63 !important;
+      }
+      html.dark .bg-rust-600 {
+        background-color: #c97b63 !important;
       }
       html.dark .border-rust-200 {
-        border-color: rgba(200, 109, 72, 0.4) !important;
+        border-color: rgba(201, 123, 99, 0.28) !important;
       }
       html.dark .text-rust-700,
       html.dark .text-rust-600 {
-        color: #f4a285 !important;
+        color: #c97b63 !important;
+      }
+      html.dark .demo-context-callout {
+        background-color: #23221f !important;
+        border-color: #33312c !important;
+        color: #b8b3a8 !important;
+      }
+      html.dark .demo-context-callout .text-gray-700 {
+        color: #b8b3a8 !important;
+      }
+      html.dark .demo-context-callout .border-forest-200\/70 {
+        border-color: #33312c !important;
+      }
+      html.dark .live-cancel-btn {
+        background-color: #262522 !important;
+        border-color: #3a3833 !important;
+        color: #d6d2c9 !important;
+      }
+      html.dark .live-cancel-btn:hover {
+        background-color: #2f2d29 !important;
+        border-color: rgba(201, 123, 99, 0.45) !important;
+        color: #eceae4 !important;
+      }
+      html.dark svg[aria-label="verdict logo"] path[fill="#16A34A"] {
+        fill: #7ca88e;
       }
       html.dark .explore-item,
       html.dark .library-item {
-        color: #cbc5b8;
+        color: #b8b3a8;
       }
       html.dark .explore-item:hover,
       html.dark .library-item:hover {
-        background: #262520;
-        color: #f8f6f1;
+        background: #262522;
+        color: #eceae4;
       }
       html.dark .explore-item.active,
       html.dark .library-item.active {
-        background: rgba(34, 197, 94, 0.14);
-        color: #c6ddd0;
+        background: rgba(124, 168, 142, 0.12);
+        color: #dce8e0;
         box-shadow: none;
       }
       html.dark .recent-row .recent-open-btn {
-        color: #cbc5b8;
+        color: #b8b3a8;
       }
       html.dark .recent-row:hover {
-        background: #262520;
+        background: #262522;
       }
       html.dark .recent-row:hover .recent-open-btn {
-        color: #f8f6f1;
+        color: #eceae4;
       }
       html.dark .recent-row.active,
       html.dark .recent-row.menu-open {
-        background: rgba(34, 197, 94, 0.16);
+        background: rgba(124, 168, 142, 0.14);
       }
       html.dark .recent-row.active .recent-open-btn {
-        color: #c6ddd0;
+        color: #dce8e0;
       }
       html.dark .recent-dots-btn {
-        color: #9c988e;
+        color: #a8a49b;
       }
       html.dark .recent-dots-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+        color: #eceae4;
       }
       html.dark .recent-pin-icon {
-        color: #9c988e;
+        color: #7a766e;
       }
       html.dark .chat-ctx-menu {
-        background: #21211d;
-        border-color: #383730;
-        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+        background: #1f1e1c;
+        border-color: #33312c;
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52);
       }
       html.dark .chat-ctx-item {
-        color: #eae6dd;
+        color: #eceae4;
       }
       html.dark .chat-ctx-item:hover {
-        background: rgba(244, 242, 236, 0.08);
+        background: rgba(255, 255, 255, 0.06);
       }
       html.dark .chat-ctx-item.danger {
-        color: #f87171;
+        color: #c97b63;
       }
       html.dark .chat-ctx-item.danger:hover {
-        background: rgba(248, 113, 113, 0.12);
+        background: rgba(201, 123, 99, 0.12);
       }
       html.dark .floating-input {
-        background: rgba(28, 28, 24, 0.94);
+        background: rgba(31, 30, 28, 0.94);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border-color: #383730;
-        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+        border-color: #33312c;
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
       }
       html.dark .floating-input:focus-within {
-        border-color: #22c55e;
-        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 0 3px rgba(34, 197, 94, 0.16);
+        border-color: #7ca88e;
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), 0 0 0 3px rgba(124, 168, 142, 0.14);
       }
       html.dark .scroll-bottom-btn {
-        background: rgba(32, 32, 28, 0.96);
-        border-color: #424038;
-        color: #e2ddd3;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+        background: rgba(31, 30, 28, 0.96);
+        border-color: #3a3833;
+        color: #eceae4;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
       }
       html.dark .scroll-bottom-btn:hover {
-        background: rgba(42, 42, 37, 0.98);
-        color: #ffffff;
+        background: rgba(42, 40, 36, 0.98);
+        color: #eceae4;
       }
       .input-bar-fade {
         background: linear-gradient(
@@ -1041,87 +1068,87 @@
       html.dark .input-bar-fade {
         background: linear-gradient(
           to bottom,
-          rgba(18, 18, 16, 0) 0%,
-          rgba(18, 18, 16, 0.36) 38%,
-          rgba(18, 18, 16, 0.76) 76%,
-          rgba(18, 18, 16, 0.92) 100%
+          rgba(20, 20, 19, 0) 0%,
+          rgba(20, 20, 19, 0.36) 38%,
+          rgba(20, 20, 19, 0.76) 76%,
+          rgba(20, 20, 19, 0.92) 100%
         );
       }
       html.dark .answer-prose {
-        color: #cdc7bc;
+        color: #c8c4ba;
       }
       html.dark .answer-prose h1,
       html.dark .answer-prose h2,
       html.dark .answer-prose h3,
       html.dark .answer-prose strong {
-        color: #f8f6f1;
+        color: #eceae4;
       }
       html.dark .answer-prose code {
-        background: rgba(244, 242, 236, 0.08);
-        color: #c6ddd0;
+        background: rgba(255, 255, 255, 0.06);
+        color: #b8ccb9;
       }
       html.dark .answer-prose table {
-        border-color: #2e2d28;
+        border-color: #2e2c28;
       }
       html.dark .answer-prose thead {
-        background: #1a1a17;
+        background: #1a1917;
       }
       html.dark .answer-prose th {
-        color: #9c988e;
-        border-bottom-color: #2e2d28;
+        color: #a8a49b;
+        border-bottom-color: #2e2c28;
       }
       html.dark .answer-prose td {
-        color: #e2ddd3;
-        border-bottom-color: #2a2924;
+        color: #eceae4;
+        border-bottom-color: #292723;
       }
       html.dark .plus-row-btn {
-        color: #e2ddd3;
-        border-bottom-color: #2e2d28;
+        color: #eceae4;
+        border-bottom-color: #2e2c28;
       }
       html.dark .plus-row-btn:hover {
-        color: #4ade80;
+        color: #7ca88e;
       }
       html.dark .sw-track {
-        background: #57534e;
+        background: #4e4b45;
       }
       html.dark .user-chat-bubble {
-        background: rgba(34, 197, 94, 0.16) !important;
-        border-color: rgba(74, 222, 128, 0.36) !important;
-        color: #ecf3ee !important;
+        background: rgba(124, 168, 142, 0.12) !important;
+        border-color: rgba(124, 168, 142, 0.28) !important;
+        color: #eceae4 !important;
       }
       html.dark #live-settings-popover,
       html.dark #btn-toggle-overview,
       html.dark #chart-modal > div,
       html.dark #delete-chat-modal > div,
       html.dark #byok-required-modal > div {
-        background-color: #1e1e1b !important;
-        border-color: #33322c !important;
+        background-color: #1f1e1c !important;
+        border-color: #2e2c28 !important;
       }
       html.dark svg[aria-label="verdict logo"] rect {
-        stroke: rgba(255, 255, 255, 0.14);
+        stroke: rgba(255, 255, 255, 0.12);
         stroke-width: 1;
       }
       html.dark ::-webkit-scrollbar-thumb {
-        background: #383730;
+        background: #36342f;
       }
       html.dark ::-webkit-scrollbar-thumb:hover {
-        background: #52504a;
+        background: #4a4741;
       }
       html.dark select,
       html.dark input[type="text"] {
-        color: #eae6dd;
+        color: #eceae4;
       }
       html.dark select option {
-        background: #1a1a17;
-        color: #eae6dd;
+        background: #1a1917;
+        color: #eceae4;
       }
       html.dark .hover\:bg-sidebar:hover,
       html.dark .hover\:bg-sidebar\/40:hover,
       html.dark .hover\:bg-sidebar\/50:hover {
-        background-color: rgba(255, 255, 255, 0.05) !important;
+        background-color: rgba(255, 255, 255, 0.04) !important;
       }
       html.dark .ring-white {
-        --tw-ring-color: #121210 !important;
+        --tw-ring-color: #141413 !important;
       }
 
       /* Editorial-engineering system for interior views (Stripe / Vercel / Hex) */
@@ -1132,8 +1159,8 @@
         padding-bottom: 3.5rem;
       }
       html.dark .ed-canvas {
-        background-color: #121210;
-        background-image: radial-gradient(rgba(244, 242, 236, 0.045) 1px, transparent 1px);
+        background-color: #141413;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
       }
       .ed-header {
         position: relative;
@@ -1331,129 +1358,44 @@
         background: #14532d;
       }
       html.dark .ba-frame {
-        border-color: #2e2d28;
-        background: #1e1e1b;
+        border-color: #2e2c28;
+        background: #1f1e1c;
       }
       html.dark .ba-left {
-        background: #1a1a17;
+        background: #1a1917;
       }
       html.dark .ba-right {
-        background: #1e1e1b;
-        box-shadow: inset 0 2px 0 #22c55e;
+        background: #1f1e1c;
+        box-shadow: inset 0 2px 0 #7ca88e;
       }
       html.dark .ba-ruler {
-        background: #161613;
-        border-top-color: #2e2d28;
+        background: #171614;
+        border-top-color: #2e2c28;
       }
       html.dark .ba-track-item:not(:last-child)::before {
-        border-left-color: #4a4840;
+        border-left-color: #3f3d37;
       }
       html.dark .ba-dot-hollow {
-        background: #1a1a17;
-        border-color: #78716c;
+        background: #1a1917;
+        border-color: #7a766e;
       }
       html.dark .ba-dot-hollow-rust {
-        background: #1a1a17;
-        border-color: #f4a285;
+        background: #1a1917;
+        border-color: #c97b63;
       }
       html.dark .ba-hatch-rust {
-        background-color: rgba(154, 52, 18, 0.18);
-        border-color: rgba(200, 109, 72, 0.4);
+        background-color: rgba(201, 123, 99, 0.12);
+        border-color: rgba(201, 123, 99, 0.3);
         background-image: repeating-linear-gradient(
           -45deg,
-          rgba(244, 162, 133, 0.3) 0px,
-          rgba(244, 162, 133, 0.3) 2px,
+          rgba(201, 123, 99, 0.24) 0px,
+          rgba(201, 123, 99, 0.24) 2px,
           transparent 2px,
           transparent 7px
         );
       }
       html.dark .ba-tick-forest {
-        background: #22c55e;
-      }
-      /* Inline evidence citation chips & trace step jump highlight */
-      .citation-chip {
-        display: inline-flex;
-        align-items: center;
-        vertical-align: baseline;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.72em;
-        font-weight: 600;
-        line-height: 1;
-        padding: 0.22em 0.48em;
-        margin: 0 0.14em;
-        border-radius: 9999px;
-        background: #ecf3ee;
-        color: #14532d;
-        border: 1px solid #c6ddd0;
-        cursor: pointer;
-        transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
-      }
-      .citation-chip:hover {
-        background: #deece2;
-        border-color: #9ec5ad;
-        transform: translateY(-0.5px);
-      }
-      .citation-chip:focus-visible {
-        outline: 2px solid #14532d;
-        outline-offset: 1px;
-      }
-      html.dark .citation-chip {
-        background: rgba(34, 197, 94, 0.14);
-        color: #86efac;
-        border-color: rgba(74, 222, 128, 0.3);
-      }
-      html.dark .citation-chip:hover {
-        background: rgba(34, 197, 94, 0.24);
-        border-color: rgba(74, 222, 128, 0.52);
-      }
-      html.dark .citation-chip:focus-visible {
-        outline-color: #4ade80;
-      }
-      @keyframes stepHighlightPulse {
-        0% {
-          outline: 2px solid #14532d;
-          outline-offset: 0px;
-          background-color: #ecf3ee;
-          box-shadow: 0 0 0 4px rgba(20, 83, 45, 0.14);
-        }
-        65% {
-          outline: 2px solid rgba(20, 83, 45, 0.7);
-          outline-offset: 0px;
-          background-color: #f3f8f4;
-          box-shadow: 0 0 0 2px rgba(20, 83, 45, 0.08);
-        }
-        100% {
-          outline: 2px solid transparent;
-          outline-offset: 0px;
-          background-color: var(--canvas);
-          box-shadow: 0 0 0 0 rgba(20, 83, 45, 0);
-        }
-      }
-      @keyframes stepHighlightPulseDark {
-        0% {
-          outline: 2px solid #22c55e;
-          outline-offset: 0px;
-          background-color: rgba(34, 197, 94, 0.16);
-          box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
-        }
-        65% {
-          outline: 2px solid rgba(34, 197, 94, 0.65);
-          outline-offset: 0px;
-          background-color: rgba(34, 197, 94, 0.09);
-          box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.08);
-        }
-        100% {
-          outline: 2px solid transparent;
-          outline-offset: 0px;
-          background-color: var(--canvas);
-          box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
-        }
-      }
-      .step-highlight-pulse {
-        animation: stepHighlightPulse 1.5s ease-out forwards;
-      }
-      html.dark .step-highlight-pulse {
-        animation: stepHighlightPulseDark 1.5s ease-out forwards;
+        background: #7ca88e;
       }
       .ed-ledger-row {
         transition: background-color 120ms ease;
@@ -1486,27 +1428,27 @@
         border-color: var(--line);
       }
       html.dark .ed-header {
-        background: #171714;
-        border-bottom-color: rgba(244, 242, 236, 0.08);
+        background: #1a1917;
+        border-bottom-color: #2e2c28;
       }
       html.dark .ed-header::before {
         background-image:
-          radial-gradient(640px 260px at 88% 0%, rgba(34, 197, 94, 0.1), transparent 70%),
-          radial-gradient(rgba(244, 242, 236, 0.045) 1px, transparent 1px);
+          radial-gradient(640px 260px at 88% 0%, rgba(124, 168, 142, 0.08), transparent 70%),
+          radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
         background-size: 100% 100%, 24px 24px;
       }
       html.dark .ed-hero-ambient::before {
         background-image:
-          radial-gradient(720px 340px at 14% 24%, rgba(34, 197, 94, 0.14), transparent 68%),
-          radial-gradient(560px 280px at 90% 80%, rgba(34, 197, 94, 0.1), transparent 70%),
-          radial-gradient(rgba(244, 242, 236, 0.045) 1px, transparent 1px);
+          radial-gradient(720px 340px at 14% 24%, rgba(124, 168, 142, 0.09), transparent 68%),
+          radial-gradient(560px 280px at 90% 80%, rgba(124, 168, 142, 0.06), transparent 70%),
+          radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
         background-size: 100% 100%, 100% 100%, 24px 24px;
       }
       html.dark .ed-band > div,
       html.dark .ed-band-muted > div,
       html.dark .ed-console > div {
-        background: #1e1e1b;
-        border-color: rgba(244, 242, 236, 0.08);
+        background: #1f1e1c;
+        border-color: #2e2c28;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
       html.dark .ed-band-flush > div {
@@ -1515,71 +1457,71 @@
         box-shadow: none;
       }
       html.dark .ed-pipeline-band > div {
-        background-color: #1e1e1b;
+        background-color: #1f1e1c;
         background-image: repeating-linear-gradient(
           -45deg,
-          rgba(255, 255, 255, 0.022) 0px,
-          rgba(255, 255, 255, 0.022) 1px,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 1px,
           transparent 1px,
           transparent 10px
         );
       }
       html.dark .ed-console {
-        color: #e2ddd3;
+        color: #eceae4;
       }
       html.dark .ed-console-frame {
-        background: #151513;
-        border-color: rgba(244, 242, 236, 0.08);
+        background: #161513;
+        border-color: #2e2c28;
       }
       html.dark .ed-console-header {
-        background: #1a1a17;
-        border-bottom-color: rgba(244, 242, 236, 0.08);
+        background: #1a1917;
+        border-bottom-color: #2e2c28;
       }
       html.dark .ed-console-dot {
-        background: #4a4840;
+        background: #47443e;
       }
       html.dark .ed-console-code {
-        color: #cdc7bc;
+        color: #c8c4ba;
       }
       html.dark .ed-console-tab {
-        color: #9c988e;
+        color: #a8a49b;
       }
       html.dark .ed-console-tab:hover {
-        color: #eae6dd;
+        color: #eceae4;
       }
       html.dark .ed-console-tab.active {
-        color: #f8f6f1;
-        border-bottom-color: #22c55e;
+        color: #eceae4;
+        border-bottom-color: #7ca88e;
       }
       html.dark .ed-ablation-panel-on {
-        background: #1e1e1b;
-        border-color: rgba(244, 242, 236, 0.08);
-        border-top-color: #22c55e;
+        background: #1f1e1c;
+        border-color: #2e2c28;
+        border-top-color: #7ca88e;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       }
       html.dark .ed-ablation-panel-off {
-        background: #181815;
-        border-color: rgba(244, 242, 236, 0.08);
-        border-top-color: #52504a;
+        background: #1a1917;
+        border-color: #2e2c28;
+        border-top-color: #4f4c46;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
       }
       html.dark .ed-metric-tile {
-        background: #1e1e1b;
-        border-color: rgba(244, 242, 236, 0.08);
+        background: #1f1e1c;
+        border-color: #2e2c28;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
       }
       html.dark .ed-takeaway {
-        background: rgba(34, 197, 94, 0.1);
-        border-color: rgba(74, 222, 128, 0.28);
-        border-left-color: #22c55e;
-        color: #cdc7bc;
+        background: rgba(124, 168, 142, 0.1);
+        border-color: rgba(124, 168, 142, 0.25);
+        border-left-color: #7ca88e;
+        color: #c8c4ba;
       }
       html.dark .ed-ledger-row:hover {
         background-color: rgba(255, 255, 255, 0.03);
       }
       html.dark .ed-tab-pill.active {
-        color: #4ade80;
-        border-bottom-color: #4ade80;
+        color: #7ca88e;
+        border-bottom-color: #7ca88e;
       }
       details.trap-row[open] > summary .trap-chevron {
         transform: rotate(90deg);
@@ -1592,7 +1534,23 @@
         background: rgba(255, 255, 255, 0.025);
       }
       html.dark details.trap-row[open] > summary .trap-chevron {
-        color: #4ade80;
+        color: #7ca88e;
+      }
+      /* Interactive auto-chart box inside Answer card */
+      .auto-chart-block {
+        border: 1px solid #e2ddd3;
+        border-radius: 10px;
+        background: #faf8f4;
+        padding: 1rem 1.125rem 0.875rem;
+      }
+      .auto-chart-canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 230px;
+      }
+      html.dark .auto-chart-block {
+        border-color: #2e2c28;
+        background: #1a1917;
       }
     </style>
     <script>
@@ -3901,6 +3859,7 @@
         evalReports: [],
         ablation: null,
         miniChart: null,
+        autoCharts: [],
         isBusy: false,
       };
 
@@ -3936,57 +3895,8 @@
           .trim();
       }
 
-      function decorateCitationChips(rootEl) {
-        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
-          acceptNode(node) {
-            if (!node.nodeValue || !node.nodeValue.includes("[#")) {
-              return NodeFilter.FILTER_REJECT;
-            }
-            const parent = node.parentElement;
-            if (!parent) return NodeFilter.FILTER_REJECT;
-            if (parent.closest("code, pre, a, button, script, style")) {
-              return NodeFilter.FILTER_REJECT;
-            }
-            return NodeFilter.FILTER_ACCEPT;
-          },
-        });
-        const targets = [];
-        while (walker.nextNode()) targets.push(walker.currentNode);
-        const citeRe = /\[#(\d+(?:\s*,\s*#?\d+)*)\]/g;
-        for (const textNode of targets) {
-          const text = textNode.nodeValue;
-          citeRe.lastIndex = 0;
-          if (!citeRe.test(text)) continue;
-          citeRe.lastIndex = 0;
-          const frag = document.createDocumentFragment();
-          let lastIdx = 0;
-          let m;
-          while ((m = citeRe.exec(text)) !== null) {
-            if (m.index > lastIdx) {
-              frag.appendChild(document.createTextNode(text.slice(lastIdx, m.index)));
-            }
-            const nums = m[1].split(",").map((s) => s.replace(/[^\d]/g, "")).filter(Boolean);
-            for (const num of nums) {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "citation-chip";
-              btn.dataset.jumpStep = num;
-              btn.title = `Jump to trace step #${num}`;
-              btn.textContent = `#${num}`;
-              frag.appendChild(btn);
-            }
-            lastIdx = m.index + m[0].length;
-          }
-          if (lastIdx < text.length) {
-            frag.appendChild(document.createTextNode(text.slice(lastIdx)));
-          }
-          textNode.parentNode.replaceChild(frag, textNode);
-        }
-      }
-
       function renderMarkdownTo(el, md) {
         el.innerHTML = marked.parse(stripSql(md) || "_No memo available._");
-        decorateCitationChips(el);
         // Right-align numeric table columns cleanly
         el.querySelectorAll("table").forEach((tbl) => {
           const rows = Array.from(tbl.querySelectorAll("tbody tr"));
@@ -4129,6 +4039,7 @@
         if (state.ablation) {
           renderAblationBars(state.ablation);
         }
+        rethemeAutoCharts();
       }
 
       function renderLibrary(filter = "") {
@@ -4690,6 +4601,366 @@
         return "bg-amber-50 text-amber-800 border-amber-200";
       }
 
+      function autoChartPalette() {
+        const isDark = document.documentElement.classList.contains("dark");
+        return isDark
+          ? {
+              series: ["#7CA88E", "#C97B63"],
+              seriesFill: ["rgba(124, 168, 142, 0.16)", "rgba(201, 123, 99, 0.16)"],
+              tick: "#A8A49B",
+              grid: "rgba(255, 255, 255, 0.055)",
+              legend: "#ECEAE4",
+              tooltipBg: "#262522",
+              tooltipBorder: "#3A3833",
+              tooltipText: "#ECEAE4",
+            }
+          : {
+              series: ["#14532D", "#9A3412"],
+              seriesFill: ["rgba(20, 83, 45, 0.1)", "rgba(154, 52, 18, 0.1)"],
+              tick: "#78716C",
+              grid: "rgba(24, 24, 27, 0.06)",
+              legend: "#18181B",
+              tooltipBg: "#18181B",
+              tooltipBorder: "#27272A",
+              tooltipText: "#FAF8F4",
+            };
+      }
+
+      function cleanupDetachedAutoCharts() {
+        state.autoCharts = (state.autoCharts || []).filter((item) => {
+          if (!item.canvas || !document.body.contains(item.canvas)) {
+            try { item.chart?.destroy(); } catch {}
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function rethemeAutoCharts() {
+        cleanupDetachedAutoCharts();
+        const pal = autoChartPalette();
+        for (const item of state.autoCharts) {
+          const ch = item.chart;
+          if (!ch) continue;
+          ch.data.datasets.forEach((ds, i) => {
+            const color = pal.series[i % pal.series.length];
+            if (item.isLine) {
+              ds.borderColor = color;
+              ds.backgroundColor = pal.seriesFill[i % pal.seriesFill.length];
+              ds.pointBackgroundColor = color;
+            } else {
+              ds.backgroundColor = color;
+              ds.borderColor = color;
+            }
+          });
+          if (ch.options.scales?.x) {
+            ch.options.scales.x.ticks.color = pal.tick;
+            ch.options.scales.x.grid.color = pal.grid;
+          }
+          if (ch.options.scales?.y) {
+            ch.options.scales.y.ticks.color = pal.tick;
+            ch.options.scales.y.grid.color = pal.grid;
+          }
+          if (ch.options.plugins?.legend?.labels) {
+            ch.options.plugins.legend.labels.color = pal.legend;
+          }
+          if (ch.options.plugins?.tooltip) {
+            ch.options.plugins.tooltip.backgroundColor = pal.tooltipBg;
+            ch.options.plugins.tooltip.borderColor = pal.tooltipBorder;
+            ch.options.plugins.tooltip.titleColor = pal.tooltipText;
+            ch.options.plugins.tooltip.bodyColor = pal.tooltipText;
+          }
+          ch.update("none");
+        }
+      }
+
+      function humanizeColName(name) {
+        return String(name || "")
+          .replace(/_/g, " ")
+          .replace(/\b(mth|avg|cvr|pct)\b/gi, (m) => {
+            const l = m.toLowerCase();
+            if (l === "mth") return "month";
+            if (l === "avg") return "avg";
+            if (l === "cvr") return "CVR";
+            return "%";
+          })
+          .trim();
+      }
+
+      function formatChartDateLabel(raw) {
+        const s = String(raw ?? "");
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return s;
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const mo = months[Number(m[2]) - 1] || m[2];
+        return m[3] === "01" ? `${mo} ${m[1]}` : `${mo} ${Number(m[3])}`;
+      }
+
+      function pickChartableSql(toolLog) {
+        const DATE_NAME_RE = /(?:^|_)(?:mth|month|date|day|week|quarter|year|period)(?:$|_)/i;
+        const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}/;
+        const RATE_RE = /(?:rate|cvr|pct|percent|share|ratio)/i;
+        const METRIC_RE = /(?:score|avg|mean|median|days|hours|revenue|value|price|aov)/i;
+        const ID_RE = /(?:^|_)(?:id|zip|rank)(?:$|_)/i;
+        const BAD_SQL_RE = /\b(?:information_schema|pg_catalog|duckdb_tables|sqlite_master)\b/i;
+
+        const isNumCol = (rows, c) => {
+          const vals = rows.map((r) => r[c]).filter((v) => v !== null && v !== undefined);
+          if (!vals.length) return false;
+          return vals.every((v) => typeof v === "number" && Number.isFinite(v));
+        };
+
+        let best = null;
+        for (let idx = 0; idx < (toolLog || []).length; idx++) {
+          const entry = toolLog[idx];
+          if (entry?.tool !== "run_sql") continue;
+          const out = entry?.output;
+          if (!out || out.ok !== true) continue;
+          const q = String(entry?.args?.query || "");
+          if (BAD_SQL_RE.test(q)) continue;
+          const cols = Array.isArray(out.columns) ? out.columns : [];
+          const rows = Array.isArray(out.rows) ? out.rows : [];
+          if (rows.length < 2 || rows.length > 20 || cols.length < 2) continue;
+          if (!Array.isArray(rows[0])) continue;
+
+          const numIdx = [];
+          const catIdx = [];
+          cols.forEach((c, i) => {
+            if (isNumCol(rows, i)) {
+              if (!ID_RE.test(c)) numIdx.push(i);
+            } else {
+              catIdx.push(i);
+            }
+          });
+          if (!numIdx.length || !catIdx.length) continue;
+
+          const dateCols = catIdx.filter(
+            (i) =>
+              DATE_NAME_RE.test(cols[i]) ||
+              rows.every((r) => r[i] === null || (typeof r[i] === "string" && ISO_DATE_RE.test(r[i])))
+          );
+          const yWeight = (i) => {
+            if (RATE_RE.test(cols[i])) return 4;
+            if (METRIC_RE.test(cols[i])) return 3;
+            return 1;
+          };
+          const maxAbs = (i) =>
+            rows.reduce((acc, r) => (typeof r[i] === "number" ? Math.max(acc, Math.abs(r[i])) : acc), 0);
+          const isRateCol = (i) => RATE_RE.test(cols[i]) && maxAbs(i) <= 1.05;
+
+          const ySorted = [...numIdx].sort((a, b) => yWeight(b) - yWeight(a) || a - b);
+          const y1 = ySorted[0];
+          const yCols = [y1];
+          for (const y2 of ySorted.slice(1)) {
+            if (isRateCol(y1) && isRateCol(y2)) {
+              yCols.push(y2);
+              break;
+            }
+            const m1 = maxAbs(y1);
+            const m2 = maxAbs(y2);
+            if (!isRateCol(y1) && !isRateCol(y2) && yWeight(y1) === yWeight(y2) && m1 > 0 && m2 > 0 && Math.max(m1, m2) / Math.min(m1, m2) <= 6) {
+              yCols.push(y2);
+              break;
+            }
+          }
+
+          const labelCols = dateCols.length ? [dateCols[0]] : catIdx.slice(0, 2);
+          const rawLabels = rows.map((r) =>
+            labelCols.map((c) => (dateCols.includes(c) ? String(r[c] ?? "").slice(0, 10) : String(r[c] ?? ""))).join(" · ")
+          );
+          if (new Set(rawLabels).size < 2) continue;
+
+          let score = RATE_RE.test(cols[y1]) ? 3 : METRIC_RE.test(cols[y1]) ? 2 : 1;
+          if (rows.length >= 3 && rows.length <= 14) score += 2;
+          if (dateCols.length) score += 1;
+          if (yCols.length === 2) score += 1;
+          if (catIdx.length > 2) score -= 1;
+          score += idx * 0.05;
+
+          if (!best || score > best.score) {
+            const orderedRows = [...rows];
+            if (dateCols.length) {
+              const dc = dateCols[0];
+              orderedRows.sort((a, b) => String(a[dc] ?? "").localeCompare(String(b[dc] ?? "")));
+            } else if (labelCols.length > 1) {
+              orderedRows.sort((a, b) =>
+                labelCols.map((c) => String(a[c] ?? "")).join(" · ").localeCompare(labelCols.map((c) => String(b[c] ?? "")).join(" · "))
+              );
+            }
+            const labels = orderedRows.map((r) =>
+              labelCols.map((c) => (dateCols.includes(c) ? formatChartDateLabel(r[c]) : String(r[c] ?? ""))).join(" · ")
+            );
+            best = {
+              score,
+              isLine: dateCols.length > 0,
+              labels,
+              labelColNames: labelCols.map((c) => humanizeColName(cols[c])),
+              series: yCols.map((c) => {
+                const asPct = isRateCol(c);
+                return {
+                  name: humanizeColName(cols[c]),
+                  isPct: asPct,
+                  values: orderedRows.map((r) => {
+                    const v = r[c];
+                    if (typeof v !== "number") return null;
+                    return Number((asPct ? v * 100 : v).toFixed(2));
+                  }),
+                };
+              }),
+            };
+          }
+        }
+        return best;
+      }
+
+      function insertAutoChartMount(proseEl) {
+        if (!proseEl) return null;
+        const headings = Array.from(proseEl.querySelectorAll("h2"));
+        const targetHeading =
+          headings.find((h) => /^key numbers$/i.test(h.textContent.trim())) ||
+          headings.find((h) => /^key evidence$/i.test(h.textContent.trim())) ||
+          headings.find((h) => /^what we found$/i.test(h.textContent.trim())) ||
+          headings.find((h) => /^key findings$/i.test(h.textContent.trim()));
+        const block = document.createElement("div");
+        block.className = "auto-chart-block my-4";
+        if (targetHeading) {
+          let cursor = targetHeading;
+          while (cursor.nextElementSibling && cursor.nextElementSibling.tagName !== "H2") {
+            cursor = cursor.nextElementSibling;
+          }
+          cursor.after(block);
+        } else {
+          proseEl.appendChild(block);
+        }
+        return block;
+      }
+
+      function renderAutoChart(toolLog, containerEl) {
+        if (!containerEl || typeof Chart === "undefined") return;
+        cleanupDetachedAutoCharts();
+        if (containerEl.querySelector(".auto-chart-block")) return;
+        const spec = pickChartableSql(toolLog);
+        if (!spec) return;
+
+        const block = insertAutoChartMount(containerEl);
+        if (!block) return;
+        const wrap = document.createElement("div");
+        wrap.className = "auto-chart-canvas-wrap";
+        const canvas = document.createElement("canvas");
+        wrap.appendChild(canvas);
+        block.appendChild(wrap);
+
+        const xName = spec.labelColNames.join(" / ");
+        const yNames = spec.series.map((s) => s.name).join(" & ");
+        const cap = document.createElement("div");
+        cap.className = "text-[11px] font-mono text-muted mt-2";
+        cap.textContent = `Visualized from query output · ${xName} vs. ${yNames}`;
+        block.appendChild(cap);
+
+        const pal = autoChartPalette();
+        const isHorizontal = !spec.isLine && (spec.labels.length > 6 || spec.labels.some((l) => l.length > 18));
+        const allPct = spec.series.every((s) => s.isPct);
+
+        const datasets = spec.series.map((s, i) => {
+          const color = pal.series[i % pal.series.length];
+          if (spec.isLine) {
+            return {
+              label: s.name,
+              data: s.values,
+              borderColor: color,
+              backgroundColor: pal.seriesFill[i % pal.seriesFill.length],
+              pointBackgroundColor: color,
+              pointRadius: 3.5,
+              pointHoverRadius: 5,
+              borderWidth: 2,
+              tension: 0.25,
+              fill: spec.series.length === 1,
+            };
+          }
+          return {
+            label: s.name,
+            data: s.values,
+            backgroundColor: color,
+            borderColor: color,
+            borderRadius: 4,
+            maxBarThickness: 38,
+          };
+        });
+
+        const fmtVal = (v, idx) => {
+          if (v === null || v === undefined) return "";
+          const isPct = spec.series[idx]?.isPct;
+          return isPct ? `${Number(v).toFixed(2)}%` : Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
+        };
+
+        const valueAxis = {
+          beginAtZero: allPct ? true : undefined,
+          ticks: {
+            color: pal.tick,
+            font: { family: "'IBM Plex Mono', monospace", size: 10.5 },
+            callback: (v) => (allPct ? `${v}%` : Number(v).toLocaleString()),
+          },
+          grid: { color: pal.grid, drawBorder: false },
+          border: { display: false },
+        };
+        const catAxis = {
+          ticks: {
+            color: pal.tick,
+            font: { family: "'IBM Plex Mono', monospace", size: 10.5 },
+            maxRotation: 0,
+          },
+          grid: { display: false, drawBorder: false },
+          border: { display: false },
+        };
+
+        const chart = new Chart(canvas, {
+          type: spec.isLine ? "line" : "bar",
+          data: { labels: spec.labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: isHorizontal ? "y" : "x",
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: {
+                display: spec.series.length > 1,
+                position: "top",
+                align: "end",
+                labels: {
+                  color: pal.legend,
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  usePointStyle: true,
+                  pointStyle: spec.isLine ? "line" : "rectRounded",
+                  font: { family: "'DM Sans', sans-serif", size: 11.5 },
+                },
+              },
+              tooltip: {
+                backgroundColor: pal.tooltipBg,
+                borderColor: pal.tooltipBorder,
+                borderWidth: 1,
+                titleColor: pal.tooltipText,
+                bodyColor: pal.tooltipText,
+                padding: 9,
+                cornerRadius: 6,
+                titleFont: { family: "'DM Sans', sans-serif", size: 12, weight: "600" },
+                bodyFont: { family: "'IBM Plex Mono', monospace", size: 11 },
+                callbacks: {
+                  label: (ctx) => {
+                    const val = isHorizontal ? ctx.parsed.x : ctx.parsed.y;
+                    return ` ${ctx.dataset.label}: ${fmtVal(val, ctx.datasetIndex)}`;
+                  },
+                },
+              },
+            },
+            scales: isHorizontal
+              ? { x: valueAxis, y: catAxis }
+              : { x: catAxis, y: valueAxis },
+          },
+        });
+        state.autoCharts.push({ chart, canvas, isLine: spec.isLine });
+      }
+
       function buildInlineChartsHtml(trace) {
         const charts = trace?.charts || [];
         if (!charts.length) return "";
@@ -5091,6 +5362,13 @@
           </div>
         `;
         renderMarkdownTo(el.querySelector(".answer-prose"), trace?.final_memo || "");
+        if (!(trace?.charts || []).length) {
+          requestAnimationFrame(() => {
+            if (el.isConnected) {
+              renderAutoChart(trace?.tool_log || [], el.querySelector(".answer-prose"));
+            }
+          });
+        }
         return el;
       }
 
@@ -5220,7 +5498,7 @@
           const testNote = DEMO_TEST_EXPLAINERS[scenarioId] || "";
           const specHtml = renderTrapSpecHtml(scenarioId);
           return `
-            <details open class="group rounded-[10px] border border-forest-200 bg-forest-50/35 px-5 py-4 mb-2">
+            <details open class="demo-context-callout group rounded-[10px] border border-forest-200 bg-forest-50/35 px-5 py-4 mb-2">
               <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Demo</span>
@@ -5252,7 +5530,7 @@
         }
         if (demoId === "unhappy_customers") {
           return `
-            <details open class="group rounded-[10px] border border-forest-200 bg-forest-50/35 px-5 py-4 mb-2">
+            <details open class="demo-context-callout group rounded-[10px] border border-forest-200 bg-forest-50/35 px-5 py-4 mb-2">
               <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Demo</span>
@@ -5280,6 +5558,7 @@
         hideInvEmptyState();
         const turns = document.getElementById("inv-turns");
         turns.innerHTML = "";
+        cleanupDetachedAutoCharts();
         const contextHtml = buildDemoContextHtml(demoId);
         if (contextHtml) {
           turns.insertAdjacentHTML("beforeend", contextHtml);
@@ -5723,6 +6002,13 @@
                   traceCriticLabel.textContent = criticSummaryText(trace);
                   chartsEl.innerHTML = buildInlineChartsHtml(trace);
                   renderMarkdownTo(answerEl, trace.final_memo || "");
+                  if (!(trace?.charts || []).length) {
+                    requestAnimationFrame(() => {
+                      if (answerEl.isConnected) {
+                        renderAutoChart(trace?.tool_log || [], answerEl);
+                      }
+                    });
+                  }
                   delete state.runningChats[tid];
                   if (isViewingThread(tid)) {
                     renderRightOverview(trace);
@@ -6148,8 +6434,8 @@
         const on = ablation.critic_on;
         const off = ablation.critic_off;
         const isDark = document.documentElement.classList.contains("dark");
-        const offBarColor = isDark ? "#52504a" : "#CBC5B8";
-        const onBarColor = isDark ? "#22C55E" : "#14532D";
+        const offBarColor = isDark ? "#4A4741" : "#CBC5B8";
+        const onBarColor = isDark ? "#7CA88E" : "#14532D";
         const metrics = [
           { label: "Pass Rate", unit: "%", max: 100, onVal: on.pass_rate, offVal: off.pass_rate, fmt: (v) => `${v.toFixed(1)}%` },
           { label: "Avg Grounding", unit: "%", max: 100, onVal: on.avg_grounding, offVal: off.avg_grounding, fmt: (v) => `${v.toFixed(1)}%` },
@@ -6261,32 +6547,6 @@
           </table>
         `;
       }
-
-      // Clickable inline citation chips ([#N]) jump straight to the matching trace step
-      document.addEventListener("click", (e) => {
-        const btn = e.target.closest?.(".citation-chip[data-jump-step]");
-        if (!btn) return;
-        const stepNum = btn.dataset.jumpStep;
-        const article = btn.closest("article");
-        if (!article || !stepNum) return;
-        const traceDetails = article.querySelector(".trace-details");
-        if (traceDetails && !traceDetails.open) traceDetails.open = true;
-        const selector = `[data-step-index="${typeof CSS !== "undefined" && CSS.escape ? CSS.escape(stepNum) : stepNum}"]`;
-        const stepCard = article.querySelector(selector);
-        if (!stepCard) return;
-        const outDetails = stepCard.querySelector(".step-output-details");
-        if (outDetails && !outDetails.open) outDetails.open = true;
-        requestAnimationFrame(() => {
-          stepCard.scrollIntoView({ behavior: "smooth", block: "center" });
-          stepCard.classList.remove("step-highlight-pulse");
-          void stepCard.offsetWidth;
-          stepCard.classList.add("step-highlight-pulse");
-          if (stepCard._pulseTimer) clearTimeout(stepCard._pulseTimer);
-          stepCard._pulseTimer = setTimeout(() => {
-            stepCard.classList.remove("step-highlight-pulse");
-          }, 1550);
-        });
-      });
 
       // Wire events
       document.querySelectorAll("[data-console-tab]").forEach((btn) => {
