@@ -1290,13 +1290,22 @@
       }
       .ba-right {
         background: #ffffff;
-        border-top: 2px solid #14532d;
+        box-shadow: inset 0 2px 0 #14532d;
       }
       .ba-ruler {
         background: rgba(246, 244, 239, 0.7);
         border-top: 1px solid #e2ddd3;
       }
-      .ba-track-dashed {
+      .ba-track-item {
+        position: relative;
+        padding-left: 22px;
+      }
+      .ba-track-item:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: 4.5px;
+        top: 14px;
+        bottom: -24px;
         border-left: 1px dashed #d6d3cd;
       }
       .ba-dot-hollow {
@@ -1330,13 +1339,13 @@
       }
       html.dark .ba-right {
         background: #1e1e1b;
-        border-top-color: #22c55e;
+        box-shadow: inset 0 2px 0 #22c55e;
       }
       html.dark .ba-ruler {
         background: #161613;
         border-top-color: #2e2d28;
       }
-      html.dark .ba-track-dashed {
+      html.dark .ba-track-item:not(:last-child)::before {
         border-left-color: #4a4840;
       }
       html.dark .ba-dot-hollow {
@@ -2146,137 +2155,138 @@
               <div class="ba-frame">
                 <div class="grid grid-cols-1 md:grid-cols-12">
                   <!-- Left column (md:col-span-5): WITHOUT VERDICT -->
-                  <div class="ba-left md:col-span-5 p-6 flex flex-col justify-between border-b md:border-b-0 md:border-r border-line">
-                    <div>
-                      <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-line">
-                        <span class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
-                          Without verdict
-                        </span>
-                        <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap tabular-nums">
-                          ~2–3 days
-                        </span>
-                      </div>
-
-                      <ol class="relative ml-1.5 ba-track-dashed pl-6 space-y-5">
-                        <li class="relative">
-                          <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
-                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 9:00 AM</div>
-                          <div class="text-[13px] hero-body-copy leading-snug">
-                            <strong class="text-ink font-semibold">Dashboard shows sales are up</strong> (11.0% to 13.7% of visitors bought something).
-                          </div>
-                        </li>
-                        <li class="relative">
-                          <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
-                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 9:20 AM</div>
-                          <div class="text-[13px] hero-body-copy leading-snug">
-                            <strong class="text-ink font-semibold">You Slack an analyst</strong> to double-check refunds and customer reviews.
-                          </div>
-                        </li>
-                        <li class="relative">
-                          <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
-                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5">TUE – WED</div>
-                          <div class="text-[13px] hero-body-copy leading-snug">
-                            <strong class="text-ink font-semibold">Waiting on follow-ups</strong> across spreadsheets, queries, and chat threads.
-                          </div>
-                        </li>
-                        <li class="relative">
-                          <span class="ba-dot-hollow-rust absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
-                          <div class="font-mono text-[10.5px] tracking-wide text-rust-700 font-medium mb-0.5 tabular-nums">THU 2:00 PM</div>
-                          <div class="text-[13px] hero-body-copy leading-snug">
-                            <strong class="text-ink font-semibold">Launch delayed, or you ship a bad feature</strong> that secretly triples refunds.
-                          </div>
-                        </li>
-                      </ol>
+                  <div class="ba-left md:col-span-5 p-6 flex flex-col border-b md:border-b-0 md:border-r border-line">
+                    <div class="flex items-center justify-between gap-3 h-[38px] pb-3.5 border-b border-line shrink-0">
+                      <span class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted leading-none">
+                        Without verdict
+                      </span>
+                      <span class="inline-flex items-center h-[22px] px-2.5 rounded-full font-mono text-[10.5px] font-semibold bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap tabular-nums leading-none">
+                        ~2–3 days
+                      </span>
                     </div>
 
-                    <p class="mt-6 pt-3.5 border-t border-line text-[11.5px] font-mono text-muted">
+                    <ol class="flex-1 flex flex-col justify-between gap-4 py-5">
+                      <li class="ba-track-item">
+                        <span class="ba-dot-hollow absolute left-0 top-[5px] w-2.5 h-2.5 rounded-full z-10"></span>
+                        <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums leading-none">MON 9:00 AM</div>
+                        <div class="text-[13px] hero-body-copy leading-snug mt-1">
+                          <strong class="text-ink font-semibold">Dashboard shows sales are up</strong> (11.0% to 13.7% of visitors bought something).
+                        </div>
+                      </li>
+                      <li class="ba-track-item">
+                        <span class="ba-dot-hollow absolute left-0 top-[5px] w-2.5 h-2.5 rounded-full z-10"></span>
+                        <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums leading-none">MON 9:20 AM</div>
+                        <div class="text-[13px] hero-body-copy leading-snug mt-1">
+                          <strong class="text-ink font-semibold">You Slack an analyst</strong> to double-check refunds and customer reviews.
+                        </div>
+                      </li>
+                      <li class="ba-track-item">
+                        <span class="ba-dot-hollow absolute left-0 top-[5px] w-2.5 h-2.5 rounded-full z-10"></span>
+                        <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 leading-none">TUE – WED</div>
+                        <div class="text-[13px] hero-body-copy leading-snug mt-1">
+                          <strong class="text-ink font-semibold">Waiting on follow-ups</strong> across spreadsheets, queries, and chat threads.
+                        </div>
+                      </li>
+                      <li class="ba-track-item">
+                        <span class="ba-dot-hollow-rust absolute left-0 top-[5px] w-2.5 h-2.5 rounded-full z-10"></span>
+                        <div class="font-mono text-[10.5px] tracking-wide text-rust-700 font-medium mb-0.5 tabular-nums leading-none">THU 2:00 PM</div>
+                        <div class="text-[13px] hero-body-copy leading-snug mt-1">
+                          <strong class="text-ink font-semibold">Launch delayed, or you ship a bad feature</strong> that secretly triples refunds.
+                        </div>
+                      </li>
+                    </ol>
+
+                    <p class="mt-auto pt-3.5 border-t border-line text-[11.5px] font-mono text-muted leading-snug shrink-0">
                       Slow, back-and-forth, and easy to miss the catch.
                     </p>
                   </div>
 
                   <!-- Right column (md:col-span-7): WITH VERDICT -->
-                  <div class="ba-right md:col-span-7 p-6 flex flex-col justify-between">
-                    <div>
-                      <div class="flex items-center justify-between gap-3 pb-4 mb-2">
-                        <span class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-accent">
-                          With verdict
-                        </span>
-                        <span class="font-mono text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-forest-50 border border-forest-200 text-accent whitespace-nowrap tabular-nums">
-                          ~30 sec
+                  <div class="ba-right md:col-span-7 p-6 flex flex-col">
+                    <div class="flex items-center justify-between gap-3 h-[38px] pb-3.5 border-b border-line shrink-0">
+                      <span class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-accent leading-none">
+                        With verdict
+                      </span>
+                      <span class="inline-flex items-center h-[22px] px-2.5 rounded-full font-mono text-[10.5px] font-semibold bg-forest-50 border border-forest-200 text-accent whitespace-nowrap tabular-nums leading-none">
+                        ~30 sec
+                      </span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col divide-y divide-gray-100">
+                      <div class="flex-1 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0">
+                          <span class="ba-tick-forest w-1.5 h-1.5 mt-[6px] shrink-0" aria-hidden="true"></span>
+                          <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:00</span>
+                          <div class="min-w-0">
+                            <div class="text-[13px] text-ink leading-snug">
+                              <em>"Should we launch the new recommendation widget?"</em>
+                            </div>
+                            <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
+                              One plain-English question, no SQL or setup required.
+                            </div>
+                          </div>
+                        </div>
+                        <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded border border-line bg-sidebar text-muted whitespace-nowrap shrink-0">
+                          ASK
                         </span>
                       </div>
 
-                      <div class="divide-y divide-gray-100 border-t border-b border-line">
-                        <div class="py-3.5 flex items-center justify-between gap-3">
-                          <div class="flex items-start gap-3 min-w-0">
-                            <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
-                            <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:00</span>
-                            <span class="text-[13px] hero-body-copy leading-snug">
-                              <em>"Should we launch the new recommendation widget?"</em>
-                            </span>
-                          </div>
-                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded border border-line bg-sidebar text-muted whitespace-nowrap shrink-0">
-                            ASK
-                          </span>
-                        </div>
-
-                        <div class="py-3.5 flex items-start justify-between gap-3">
-                          <div class="flex items-start gap-3 min-w-0">
-                            <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
-                            <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:08</span>
-                            <div class="min-w-0">
-                              <div class="text-[13px] text-ink font-medium leading-snug">
-                                Checks if the test was actually fair
-                              </div>
-                              <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
-                                Makes sure both groups were split evenly and the sales jump is real.
-                              </div>
+                      <div class="flex-1 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0">
+                          <span class="ba-tick-forest w-1.5 h-1.5 mt-[6px] shrink-0" aria-hidden="true"></span>
+                          <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:08</span>
+                          <div class="min-w-0">
+                            <div class="text-[13px] text-ink font-medium leading-snug">
+                              Checks if the test was actually fair
+                            </div>
+                            <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
+                              Makes sure both groups were split evenly and the sales jump is real.
                             </div>
                           </div>
-                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0 mt-0.5">
-                            OK
-                          </span>
                         </div>
+                        <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0">
+                          OK
+                        </span>
+                      </div>
 
-                        <div class="py-3.5 flex items-start justify-between gap-3">
-                          <div class="flex items-start gap-3 min-w-0">
-                            <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
-                            <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:21</span>
-                            <div class="min-w-0">
-                              <div class="text-[13px] text-ink font-medium leading-snug">
-                                Catches its own math mistake
-                              </div>
-                              <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
-                                Re-checks refunds out of real buyers instead of everyone who just browsed.
-                              </div>
+                      <div class="flex-1 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0">
+                          <span class="ba-tick-forest w-1.5 h-1.5 mt-[6px] shrink-0" aria-hidden="true"></span>
+                          <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:21</span>
+                          <div class="min-w-0">
+                            <div class="text-[13px] text-ink font-medium leading-snug">
+                              Catches its own math mistake
+                            </div>
+                            <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
+                              Re-checks refunds out of real buyers instead of everyone who just browsed.
                             </div>
                           </div>
-                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0 mt-0.5">
-                            FIXED
-                          </span>
                         </div>
+                        <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0">
+                          FIXED
+                        </span>
+                      </div>
 
-                        <div class="py-3.5 flex items-start justify-between gap-3">
-                          <div class="flex items-start gap-3 min-w-0">
-                            <span class="w-1.5 h-1.5 mt-[7px] shrink-0 bg-rust-600" aria-hidden="true"></span>
-                            <span class="font-mono text-[11px] text-ink font-medium tabular-nums mt-[2px] shrink-0 w-11">00:30</span>
-                            <div class="min-w-0">
-                              <div class="text-[13px] text-ink font-medium leading-snug">
-                                Clear recommendation ready
-                              </div>
-                              <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
-                                Refunds tripled and reviews fell from 4.4 to 3.2 stars. Wait and fix it first.
-                              </div>
+                      <div class="flex-1 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0">
+                          <span class="w-1.5 h-1.5 mt-[6px] shrink-0 bg-rust-600" aria-hidden="true"></span>
+                          <span class="font-mono text-[11px] text-ink font-medium tabular-nums mt-[2px] shrink-0 w-11">00:30</span>
+                          <div class="min-w-0">
+                            <div class="text-[13px] text-ink font-medium leading-snug">
+                              Clear recommendation ready
+                            </div>
+                            <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
+                              Refunds tripled and reviews fell from 4.4 to 3.2 stars. Wait and fix it first.
                             </div>
                           </div>
-                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap shrink-0 mt-0.5">
-                            DON'T LAUNCH
-                          </span>
                         </div>
+                        <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap shrink-0">
+                          DON'T LAUNCH
+                        </span>
                       </div>
                     </div>
 
-                    <p class="mt-6 pt-3.5 text-[11.5px] font-mono text-muted">
+                    <p class="mt-auto pt-3.5 border-t border-line text-[11.5px] font-mono text-muted leading-snug shrink-0">
                       Every number is backed by real database queries you can inspect.
                     </p>
                   </div>
@@ -2285,12 +2295,12 @@
                 <!-- Attached bottom elapsed-time ruler strip -->
                 <div class="ba-ruler px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                   <div class="flex-1 min-w-0 space-y-2">
-                    <div class="grid grid-cols-[92px_1fr_66px] gap-3 items-center text-[11px] font-mono">
+                    <div class="grid grid-cols-[96px_1fr_68px] gap-3 items-center text-[11px] font-mono leading-none">
                       <span class="text-muted truncate">Manual cycle</span>
                       <div class="ba-hatch-rust h-2.5 w-full rounded-[2px]" aria-hidden="true"></div>
                       <span class="text-right text-muted tabular-nums whitespace-nowrap">~2–3 days</span>
                     </div>
-                    <div class="grid grid-cols-[92px_1fr_66px] gap-3 items-center text-[11px] font-mono">
+                    <div class="grid grid-cols-[96px_1fr_68px] gap-3 items-center text-[11px] font-mono leading-none">
                       <span class="text-accent font-medium truncate">verdict run</span>
                       <div class="h-2.5 w-full rounded-[2px] bg-sidebar/70 flex items-center" aria-hidden="true">
                         <div class="ba-tick-forest h-full w-[5px] rounded-[1px]"></div>
