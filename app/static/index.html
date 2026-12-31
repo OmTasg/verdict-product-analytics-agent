@@ -2321,50 +2321,50 @@
                 <button
                   type="button"
                   data-try-demo="simpsons_paradox"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
                 >
-                  <span>Should we ship exp_simpsons_paradox?</span>
-                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                  <span>Did April's test win on both mobile and desktop?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs shrink-0">→</span>
                 </button>
                 <button
                   type="button"
                   data-try-demo="guardrail_regression"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
                 >
-                  <span>Check exp_guardrail_regression</span>
-                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                  <span>Should we turn on the new recommendation widget?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs shrink-0">→</span>
                 </button>
                 <button
                   type="button"
                   data-try-demo="ios_checkout_followup"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
                 >
-                  <span>Why did iOS checkout crash in July?</span>
-                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                  <span>Why did shoppers stop finishing checkout in July?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs shrink-0">→</span>
                 </button>
                 <button
                   type="button"
                   data-try-demo="unhappy_customers"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
                 >
                   <span>Why are customers unhappy lately?</span>
-                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                  <span class="prompt-chip-arrow text-muted text-xs shrink-0">→</span>
                 </button>
                 <button
                   type="button"
-                  data-try-question="What is our repeat-buyer rate in the Olist store, and how many unique customers have placed 2 or more orders?"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
+                  data-try-question="How many customers come back for a second order?"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
                 >
-                  <span>Repeat-buyer rate on Olist</span>
-                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                  <span>How many customers come back for a second order?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs shrink-0">→</span>
                 </button>
                 <button
                   type="button"
-                  data-try-question="Which customer states drive ~80% of our late delivered orders on Olist?"
-                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap"
+                  data-try-question="Which states drive most late deliveries?"
+                  class="prompt-chip inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-medium"
                 >
-                  <span>Late delivery states (Pareto)</span>
-                  <span class="prompt-chip-arrow text-muted text-xs">→</span>
+                  <span>Which states drive most late deliveries?</span>
+                  <span class="prompt-chip-arrow text-muted text-xs shrink-0">→</span>
                 </button>
               </div>
             </div>
@@ -3230,7 +3230,7 @@
 
               <!-- Compact editorial accordion ledger -->
               <div class="pt-8">
-                <div class="hidden sm:grid sm:grid-cols-[44px_1fr_140px_170px_28px] gap-4 px-2 pb-2.5 border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
+                <div class="hidden sm:grid sm:grid-cols-[44px_1fr_155px_170px_28px] gap-4 px-2 pb-2.5 border-b border-line text-[10.5px] font-mono uppercase tracking-wider text-muted">
                   <span>#</span>
                   <span>Scenario</span>
                   <span>Category</span>
@@ -3995,9 +3995,16 @@
         const threadItems = rawThreads.filter((t) =>
           !q || (t.title || "").toLowerCase().includes(q) || (t.question || "").toLowerCase().includes(q)
         );
-        const demoItems = state.demos.filter((d) =>
-          !q || (d.title || "").toLowerCase().includes(q) || (d.question || "").toLowerCase().includes(q)
-        );
+        const demoItems = state.demos.filter((d) => {
+          if (!q) return true;
+          const meta = DEMO_META[d.id];
+          return (
+            (d.title || "").toLowerCase().includes(q) ||
+            (d.question || "").toLowerCase().includes(q) ||
+            (meta?.title || "").toLowerCase().includes(q) ||
+            (meta?.description || "").toLowerCase().includes(q)
+          );
+        });
 
         // Render demos inside the collapsible Demos tab under About Om
         if (demosContainer) {
@@ -4005,7 +4012,10 @@
             ? demoItems
                 .map((d) => {
                   const active = state.view === "investigate" && state.activeDemoId === d.id ? "active" : "";
-                  return `<button class="library-item ${active}" data-demo="${esc(d.id)}" title="${esc(d.question)}"><span class="truncate">${esc(d.title)}</span></button>`;
+                  const meta = DEMO_META[d.id];
+                  const label = meta?.title || d.title;
+                  const tooltip = meta?.description ? `${label}: ${meta.description}` : d.question;
+                  return `<button class="library-item ${active}" data-demo="${esc(d.id)}" title="${esc(tooltip)}"><span class="truncate">${esc(label)}</span></button>`;
                 })
                 .join("")
             : `<div class="px-3 py-1 text-[11.5px] text-gray-400">No demos</div>`;
@@ -4939,19 +4949,103 @@
         return el;
       }
 
+      // Shared plain-English labels for all 12 benchmark/demo scenarios.
+      // Internal DB IDs remain untouched for API/SQL/eval lookups and appear only as muted audit tags.
+      const SCENARIO_LABELS = {
+        exp_checkout_srm: {
+          title: "May Checkout Redesign",
+          prompt: "Did the May checkout test actually win, or is the split broken?",
+          tag: "Unfair Split",
+        },
+        exp_novelty_decay: {
+          title: "June Homepage Refresh",
+          prompt: "Did the June refresh keep working after the first few days?",
+          tag: "Early Spike Only",
+        },
+        exp_simpsons_paradox: {
+          title: "April Device-Split Test",
+          prompt: "Overall sales look up in April's test. Did it actually win on both mobile and desktop?",
+          tag: "Hidden Device Skew",
+        },
+        exp_guardrail_regression: {
+          title: "New Recommendation Widget",
+          prompt: "Should we turn on the new recommendation widget?",
+          tag: "Harmful Trade-off",
+        },
+        exp_null_result: {
+          title: "August Copy Test",
+          prompt: "Did the August test actually help, or was it just random chance?",
+          tag: "Pure Noise",
+        },
+        ios_checkout_bug: {
+          title: "July iOS Checkout Drop",
+          prompt: "Why did shoppers stop finishing checkout in July?",
+          tag: "App Bug",
+        },
+        carrier_sla_collapse: {
+          title: "May Shipping Delay Spike",
+          prompt: "Why did shipping complaints spike in May?",
+          tag: "Carrier Outage",
+        },
+        bot_outlier_spike: {
+          title: "Mid-June Traffic Crash",
+          prompt: "Why did conversion look like it crashed in mid-June?",
+          tag: "Bot Traffic",
+        },
+        olist_repeat_buyers: {
+          title: "Repeat-Buyer Rate",
+          prompt: "How many customers come back for a second order?",
+        },
+        olist_late_vs_reviews: {
+          title: "Late Delivery Impact",
+          prompt: "How much do late deliveries hurt star ratings?",
+        },
+        olist_late_pareto: {
+          title: "Top Delay States",
+          prompt: "Which states drive most late deliveries?",
+        },
+        olist_delivered_aov: {
+          title: "Delivered Order Value",
+          prompt: "What is total delivered revenue and average order value?",
+        },
+      };
+
       const DEMO_SCENARIO_MAP = {
         guardrail_regression: "exp_guardrail_regression",
         simpsons_paradox: "exp_simpsons_paradox",
         ios_checkout_followup: "ios_checkout_bug",
       };
 
+      const DEMO_META = {
+        simpsons_paradox: {
+          title: SCENARIO_LABELS.exp_simpsons_paradox.title,
+          description:
+            "Headline sales rose +7.1 pts, yet conversion actually fell on both mobile and desktop because the test arms had uneven device mixes.",
+        },
+        guardrail_regression: {
+          title: SCENARIO_LABELS.exp_guardrail_regression.title,
+          description:
+            "Sales rose +2.7 pts, but refunds tripled (3.4% to 11.1%) and star ratings fell from 4.4 to 3.2 once the agent checked real buyers.",
+        },
+        ios_checkout_followup: {
+          title: SCENARIO_LABELS.ios_checkout_bug.title,
+          description:
+            "A two-turn investigation that separates mid-June bot traffic from a real July checkout crash on iOS 4.2.0, then cross-checks support tickets.",
+        },
+        unhappy_customers: {
+          title: "Unhappy Customers",
+          description:
+            "Starts with a vague prompt, pauses to clarify what \"unhappy\" means, then investigates late deliveries, reviews, and support tickets together.",
+        },
+      };
+
       const DEMO_TEST_EXPLAINERS = {
         exp_simpsons_paradox:
-          "The agent is only asked whether to ship exp_simpsons_paradox with zero hint about device skew. It passes only if it checks SRM, stratifies by device_type, catches the reversal inside both desktop and mobile, and rejects despite the +7.09pp headline win.",
+          "The agent is only asked whether to ship the April Device-Split Test, with zero hint about device mix. It passes only if it checks whether the split was fair, breaks results down by mobile vs. desktop, catches the drop in both segments despite the +7.1 pt headline jump, and recommends against shipping.",
         exp_guardrail_regression:
-          "The agent is only asked whether to launch exp_guardrail_regression with zero hint about refunds or reviews. It passes only if it checks refund_rate and avg_review_score filtered to converted orders (FILTER (WHERE converted)) and holds launch despite the +2.75pp CVR lift.",
+          "The agent is only asked whether to turn on the New Recommendation Widget, with zero hint about refunds or reviews. It passes only if it checks refunds and star ratings among actual buyers (not everyone who browsed) and holds launch despite the +2.7 pt sales lift.",
         ios_checkout_bug:
-          "A 2-turn test with zero hint about iOS 4.2.0 or bot traffic. Turn 1 checks whether the agent filters out June's promo_scraper bots and slices by platform and app_version to catch July's drop; Turn 2 checks whether multi-turn memory resolves \"that exact bug\" into experiments.support_tickets.",
+          "A two-turn test with zero hint about an iOS bug or bot traffic. Turn 1 checks whether the agent strips out mid-June bot sessions and slices by platform and app version to catch July's drop; Turn 2 checks whether multi-turn memory resolves \"that exact bug\" into support tickets.",
       };
 
       function renderTrapSpecHtml(scenarioId) {
@@ -4972,6 +5066,8 @@
         if (scenarioId) {
           const sc = (state.traps || []).find((s) => s.scenario_id === scenarioId);
           if (!sc) return "";
+          const info = SCENARIO_LABELS[scenarioId] || { title: sc.scenario_id };
+          const meta = DEMO_META[demoId] || {};
           const range = (sc.injected_date_range || []).join(" → ");
           const tables = (sc.tables || [])
             .map((t) => `<code class="font-mono text-[10.5px] px-2 py-0.5 rounded-md bg-canvas border border-line text-muted">${esc(t)}</code>`)
@@ -4982,14 +5078,19 @@
             <details open class="group rounded-[10px] border border-forest-200 bg-forest-50/35 px-5 py-4 mb-2">
               <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
                 <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Experiment</span>
-                  <code class="text-[13px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
+                  <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Demo</span>
+                  <span class="text-[13.5px] font-semibold text-ink">${esc(info.title)}</span>
+                  ${info.tag ? `<span class="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-canvas border border-line text-muted">${esc(info.tag)}</span>` : ""}
                   ${range ? `<span class="text-[11.5px] font-mono text-muted">${esc(range)}</span>` : ""}
-                  ${tables}
                 </div>
                 ${chevronHtml}
               </summary>
               <div class="mt-3.5 pt-3.5 border-t border-forest-200/70 space-y-2.5 text-[12.5px] leading-relaxed">
+                ${meta.description ? `<p class="text-ink font-medium">${esc(meta.description)}</p>` : ""}
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted">
+                  <span>DB ID: <code class="text-ink">${esc(sc.scenario_id)}</code></span>
+                  ${tables}
+                </div>
                 <div><strong class="text-ink">What happened:</strong> <span class="text-gray-700">${esc(sc.true_root_cause)}</span></div>
                 ${specHtml}
                 ${testNote ? `<div><strong class="text-accent">How this tests the agent:</strong> <span class="text-gray-700">${esc(testNote)}</span></div>` : ""}
@@ -5010,11 +5111,13 @@
               <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-accent">About This Demo</span>
-                  <span class="text-[13px] font-semibold text-ink">Ambiguous Prompt &amp; Multi-Dimension Triage</span>
+                  <span class="text-[13.5px] font-semibold text-ink">Unhappy Customers</span>
+                  <span class="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-canvas border border-line text-muted">Ambiguous Prompt</span>
                 </div>
                 ${chevronHtml}
               </summary>
               <div class="mt-3.5 pt-3.5 border-t border-forest-200/70 space-y-2.5 text-[12.5px] leading-relaxed text-gray-700">
+                <p class="text-ink font-medium">${esc(DEMO_META.unhappy_customers.description)}</p>
                 <div><strong class="text-ink">How this tests the agent:</strong> Instead of guessing one definition of <em>"unhappy"</em>, <strong class="text-ink">verdict</strong> checks <code class="font-mono text-[11px] bg-canvas border border-line px-1 rounded">config/metrics.yaml</code>, pauses to ask a clarifying question, and once the user replies <em>"All of the Above"</em>, investigates delivery delays, review scores, and support tickets together.</div>
                 <div>
                   <button type="button" onclick="switchView('traps')" class="text-[11.5px] font-medium text-accent hover:underline">
@@ -5707,14 +5810,14 @@
       };
 
       const TRAP_ROW_META = {
-        exp_checkout_srm: { category: "SRM", signal: "47.3% / 52.7% split" },
-        exp_novelty_decay: { category: "Novelty Decay", signal: "+8.8pp → -1.9pp" },
-        exp_simpsons_paradox: { category: "Simpson's Paradox", signal: "+7.1pp → -1.5pp" },
-        exp_guardrail_regression: { category: "Guardrail", signal: "refund 3.4% → 11.1%" },
-        exp_null_result: { category: "Null Result", signal: "p = 0.7842" },
-        ios_checkout_bug: { category: "Client Bug", signal: "68.1% → 22.4%" },
-        carrier_sla_collapse: { category: "Ops Outage", signal: "1,510 RJ tkts" },
-        bot_outlier_spike: { category: "Bot Traffic", signal: "6,000 sessions" },
+        exp_checkout_srm: { category: SCENARIO_LABELS.exp_checkout_srm.tag, signal: "47.3% / 52.7% split" },
+        exp_novelty_decay: { category: SCENARIO_LABELS.exp_novelty_decay.tag, signal: "+8.8 → -1.9 pts" },
+        exp_simpsons_paradox: { category: SCENARIO_LABELS.exp_simpsons_paradox.tag, signal: "+7.1 → -1.5 pts" },
+        exp_guardrail_regression: { category: SCENARIO_LABELS.exp_guardrail_regression.tag, signal: "refund 3.4% → 11.1%" },
+        exp_null_result: { category: SCENARIO_LABELS.exp_null_result.tag, signal: "p = 0.7842" },
+        ios_checkout_bug: { category: SCENARIO_LABELS.ios_checkout_bug.tag, signal: "68.1% → 22.4%" },
+        carrier_sla_collapse: { category: SCENARIO_LABELS.carrier_sla_collapse.tag, signal: "1,510 RJ tkts" },
+        bot_outlier_spike: { category: SCENARIO_LABELS.bot_outlier_spike.tag, signal: "6,000 sessions" },
       };
 
       // Traps (compact editorial accordion ledger)
@@ -5726,23 +5829,25 @@
           .map((sc, i) => {
             const num = String(i + 1).padStart(2, "0");
             const range = (sc.injected_date_range || []).join(" → ");
-            const meta = TRAP_ROW_META[sc.scenario_id] || { category: "Scenario", signal: "" };
+            const labelInfo = SCENARIO_LABELS[sc.scenario_id] || { title: sc.scenario_id, tag: "Scenario" };
+            const meta = TRAP_ROW_META[sc.scenario_id] || { category: labelInfo.tag || "Scenario", signal: "" };
             const specHtml = renderTrapSpecHtml(sc.scenario_id);
             const tables = (sc.tables || []).join(", ");
             return `
               <details class="trap-row group" ${i === 0 ? "open" : ""}>
-                <summary class="ed-ledger-row cursor-pointer list-none px-2 py-3.5 grid grid-cols-[36px_1fr_24px] sm:grid-cols-[44px_1fr_140px_170px_28px] gap-4 items-center select-none">
+                <summary class="ed-ledger-row cursor-pointer list-none px-2 py-3.5 grid grid-cols-[36px_1fr_24px] sm:grid-cols-[44px_1fr_155px_170px_28px] gap-4 items-center select-none">
                   <span class="font-mono text-[12px] text-muted tabular-nums">${num}</span>
                   <div class="min-w-0 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <code class="text-[13.5px] font-mono font-semibold text-ink">${esc(sc.scenario_id)}</code>
+                    <span class="text-[14px] font-semibold text-ink">${esc(labelInfo.title)}</span>
                     <span class="text-[11px] font-mono text-muted hidden lg:inline">${esc(range)}</span>
                   </div>
-                  <span class="hidden sm:inline text-[12px] text-muted truncate">${esc(meta.category)}</span>
+                  <span class="hidden sm:inline text-[12px] text-muted whitespace-nowrap">${esc(meta.category)}</span>
                   <span class="hidden sm:inline text-right font-mono text-[12px] font-medium text-ink tabular-nums">${esc(meta.signal)}</span>
                   <span class="trap-chevron text-muted text-[13px] text-right transition-transform" aria-hidden="true">▸</span>
                 </summary>
                 <div class="pl-11 sm:pl-[60px] pr-4 pb-6 pt-1 space-y-3 text-[13px] leading-relaxed">
-                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] font-mono text-muted">
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-muted">
+                    <span>DB ID: <span class="text-ink">${esc(sc.scenario_id)}</span></span>
                     <span>table: <span class="text-ink">${esc(tables)}</span></span>
                     ${range ? `<span>window: <span class="text-ink">${esc(range)}</span></span>` : ""}
                   </div>
@@ -5760,14 +5865,7 @@
       }
 
       function formatEvalScenarioName(sid) {
-        const niceNames = {
-          exp_simpsons_paradox: "Simpson's paradox",
-          exp_guardrail_regression: "guardrail regression",
-          exp_null_result: "null result",
-          exp_novelty_decay: "novelty decay",
-          exp_checkout_srm: "checkout SRM",
-        };
-        return niceNames[sid] || sid;
+        return SCENARIO_LABELS[sid]?.title || sid;
       }
 
       function buildAblationTakeaway(ablation) {
@@ -5799,7 +5897,7 @@
 
         const gDetails = gHighlights.length
           ? `, including ${gHighlights
-              .map((h, idx) => `${idx === gHighlights.length - 1 && gHighlights.length > 1 ? "and " : ""}+${Math.round(h.delta)}pp on ${formatEvalScenarioName(h.sid)}`)
+              .map((h, idx) => `${idx === gHighlights.length - 1 && gHighlights.length > 1 ? "and " : ""}+${Math.round(h.delta)} pts on ${formatEvalScenarioName(h.sid)}`)
               .join(", ")}`
           : "";
 
@@ -5807,14 +5905,14 @@
           .filter((r) => r.passed && offMap[r.scenario_id] && !offMap[r.scenario_id].passed)
           .map((r) => {
             const o = offMap[r.scenario_id];
-            const gr = typeof r.grounding_rate === "number" ? `${Math.round(r.grounding_rate * 100)}%-grounded ` : "";
-            return `It also stopped <code class="font-mono text-xs">${esc(r.scenario_id)}</code> from quitting early at ${esc(o.step_count)} steps (turning a fail into an ${esc(r.step_count)}-step, ${gr}pass) at nearly identical step cost.`;
+            const gr = typeof r.grounding_rate === "number" ? `${Math.round(r.grounding_rate * 100)}% verified numbers` : "verified numbers";
+            return `It also kept <strong class="text-ink">${esc(formatEvalScenarioName(r.scenario_id))}</strong> from quitting early at ${esc(o.step_count)} steps, turning a fail into an ${esc(r.step_count)}-step pass (${gr}) at nearly the same step count.`;
           });
 
         const gDirection = gDelta >= 0 ? "rose" : "shifted";
         const gSign = gDelta >= 0 ? "+" : "";
         const flipSentence = flips.length ? ` ${flips[0]}` : "";
-        return `<strong class="text-ink">Key Takeaway:</strong> ${esc(passPhrase)}, but with the Critic on, average grounding ${gDirection} ${gSign}${gDelta.toFixed(1)}pp (${off.avg_grounding.toFixed(1)}% to ${on.avg_grounding.toFixed(1)}%${esc(gDetails)}).${flipSentence}`;
+        return `<strong class="text-ink">Key Takeaway:</strong> ${esc(passPhrase)}, but with the Critic on, average grounding ${gDirection} ${gSign}${gDelta.toFixed(1)} pts (${off.avg_grounding.toFixed(1)}% to ${on.avg_grounding.toFixed(1)}%${esc(gDetails)}).${flipSentence}`;
       }
 
       // Evals & Ablation
@@ -5999,7 +6097,10 @@
                 const gr = typeof r.grounding_rate === "number" ? `${(r.grounding_rate * 100).toFixed(1)}%` : "-";
                 return `
                   <tr class="ed-ledger-row align-top">
-                    <td class="py-2.5 pr-4 font-mono text-ink">${esc(r.scenario_id)}</td>
+                    <td class="py-2.5 pr-4">
+                      <div class="text-[12.5px] font-medium text-ink">${esc(formatEvalScenarioName(r.scenario_id))}</div>
+                      <div class="text-[10.5px] font-mono text-muted mt-0.5">DB ID: ${esc(r.scenario_id)}</div>
+                    </td>
                     <td class="px-3 py-2.5">${badge}${failDetails}</td>
                     <td class="px-3 py-2.5 font-mono ${r.tools_ok ? "text-emerald-700" : "text-rust-600"}">${r.tools_ok ? "OK" : "MISS"}</td>
                     <td class="px-3 py-2.5 font-mono ${r.findings_ok ? "text-emerald-700" : "text-rust-600"}">${r.findings_ok ? "OK" : "MISS"}</td>
