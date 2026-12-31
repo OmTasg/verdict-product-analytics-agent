@@ -1866,22 +1866,27 @@
                   >verdict</span>
                 </div>
 
-                <h1
-                  class="font-bold text-ink leading-[1.06]"
-                  style="font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.035em; max-width: 17ch;"
-                >
-                  Product analytics that checks its own work.
-                </h1>
+                <div class="space-y-3">
+                  <div class="text-[11px] font-mono font-semibold uppercase tracking-[0.1em] text-muted">
+                    INTERACTIVE DEMO · OLIST E-COMMERCE DATA
+                  </div>
+                  <h1
+                    class="font-bold text-ink leading-[1.06]"
+                    style="font-size: clamp(2rem, 3.6vw, 3rem); letter-spacing: -0.035em; max-width: 17ch;"
+                  >
+                    Product analytics that checks its own work.
+                  </h1>
+                </div>
 
-                <p class="hero-subtitle text-[15.5px] leading-relaxed max-w-[46ch]">
-                  Ask open-ended questions over real e-commerce data and synthetic
+                <p class="hero-subtitle text-[15.5px] leading-relaxed max-w-[48ch]">
+                  A working demo of how an audited AI product analyst investigates messy data, using
+                  real Olist orders and
                   <button
                     type="button"
                     onclick="switchView('traps')"
                     class="text-accent hover:underline font-medium"
-                  >A/B experiment traps</button>.
-                  The agent gets no hints about the traps and checks every claim with read-only SQL,
-                  SciPy tests, and an adversarial Critic.
+                  >synthetic A/B traps</button>.
+                  Every claim is backed by read-only SQL, SciPy tests, and an adversarial Critic.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -2006,6 +2011,71 @@
                     Graded across 12 scenarios with a real Critic ON vs. OFF ablation study.
                   </p>
                 </div>
+              </div>
+            </div>
+
+            <!-- 2.5 Why Teams Need This: The Friction It Solves -->
+            <div>
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <div>
+                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-1">
+                    Why Teams Need This
+                  </div>
+                  <h2 class="text-[22px] font-semibold tracking-[-0.025em] text-ink">
+                    The Friction It Solves
+                  </h2>
+                </div>
+                <span class="text-[12px] font-mono text-muted">
+                  PM launch decision · exp_guardrail_regression
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-line divide-y md:divide-y-0 md:divide-x divide-gray-100">
+                <div class="py-5 md:pr-6">
+                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-2">
+                    The Situation
+                  </div>
+                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
+                    Monday morning before a launch review. A PM sees the new recommendation widget's
+                    headline conversion rate up <code class="font-mono text-[12px] text-ink">+2.75pp</code>
+                    and needs to decide whether to roll it out to 100% of shoppers.
+                  </p>
+                </div>
+                <div class="py-5 md:px-6">
+                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-rose-700 mb-2">
+                    Without verdict
+                  </div>
+                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
+                    Ping a data analyst and wait days for ad-hoc SQL, or trust the dashboard headline
+                    and accidentally ship a feature that triples refunds
+                    (<code class="font-mono text-[12px] text-rose-600">3.42% to 11.11%</code>) and
+                    tanks reviews (<code class="font-mono text-[12px] text-rose-600">4.42 to 3.16</code>).
+                  </p>
+                </div>
+                <div class="py-5 md:pl-6">
+                  <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-accent mb-2">
+                    With verdict (30 sec)
+                  </div>
+                  <p class="hero-body-copy text-[13.5px] leading-relaxed">
+                    Ask one plain-English question. verdict queries the table safely, checks SRM and
+                    guardrails with SciPy, catches the <code class="font-mono text-[12px] text-ink">refund_rate</code>
+                    denominator trap, and returns a grounded <code class="font-mono text-[11.5px] font-semibold text-rose-700">DO NOT SHIP</code> memo.
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button
+                  type="button"
+                  data-try-demo="guardrail_regression"
+                  class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-accent hover:underline self-start"
+                >
+                  Walk through this exact demo →
+                </button>
+                <p class="text-[12.5px] text-muted leading-relaxed">
+                  Also built for <strong class="text-ink font-medium">Product Analysts</strong> (automating repetitive root-cause slicing) and
+                  <strong class="text-ink font-medium">Ops Leads</strong> (spotting regional SLA spikes and client-version regressions fast).
+                </p>
               </div>
             </div>
 
