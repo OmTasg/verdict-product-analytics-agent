@@ -22,22 +22,11 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from analytics_agent.agent import build_graph, run_investigation
-from analytics_agent.agent.graph import DEFAULT_TRACES_DIR, make_trace_title
-from analytics_agent.agent.session_store import (
-    DEFAULT_SESSIONS_DB,
-    delete_thread,
-    get_thread_meta,
-    list_threads,
-    load_thread_context,
-    rename_thread,
-    save_turn,
-    set_thread_pinned,
-)
-from analytics_agent.llm import get_chat_model
-from analytics_agent.tools import DEFAULT_DB_PATH, DEFAULT_METRICS_PATH, get_schema, run_sql
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "marketplace.duckdb"
+DEFAULT_METRICS_PATH = PROJECT_ROOT / "config" / "metrics.yaml"
+DEFAULT_TRACES_DIR = PROJECT_ROOT / "outputs" / "traces"
+DEFAULT_SESSIONS_DB = PROJECT_ROOT / "outputs" / "sessions.db"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_HTML = STATIC_DIR / "index.html"
 CHARTS_DIR = PROJECT_ROOT / "outputs" / "charts"
@@ -185,6 +174,8 @@ def _short_title(question: str, memo_summary: str = "", max_chars: int = 28) -> 
         and not re.match(r"^\d+([.,]\d+)?%?$", w)
     ]
     if not tokens:
+        from analytics_agent.agent.graph import make_trace_title
+
         return make_trace_title(q_clean or question, max_chars=max_chars)
 
     words = tokens[:4]
@@ -243,6 +234,8 @@ def _generate_chat_title(
     if not api_key or (not question.strip() and not final_memo.strip()):
         return fallback
     try:
+        from analytics_agent.llm import get_chat_model
+
         model = get_chat_model(api_key=api_key)
         memo_section = (
             f"\n\nExecutive summary: {final_memo.strip()[:500]}"
@@ -280,6 +273,8 @@ def _persist_auto_title(
     api_key: str | None,
 ) -> str:
     """Return a clean title and save it on the thread unless the user already renamed it."""
+    from analytics_agent.agent.session_store import get_thread_meta, rename_thread
+
     if thread_id:
         meta = get_thread_meta(thread_id, db_path=DEFAULT_SESSIONS_DB)
         if meta.get("custom_title"):
@@ -525,6 +520,12 @@ def _match_trace_for_turn(
     return best
 
 
+@app.get("/healthz")
+def healthz() -> dict[str, bool]:
+    """Lightweight readiness/liveness probe for Render port & health checks."""
+    return {"ok": True}
+
+
 @app.get("/")
 def serve_index() -> FileResponse:
     """Serve the frontend SPA entry point without stale browser caching."""
@@ -697,6 +698,8 @@ def get_semantic_layer() -> dict[str, Any]:
     schema_preview = SCHEMA_FALLBACK_PREVIEW
     if DEFAULT_DB_PATH.exists():
         try:
+            from analytics_agent.tools import get_schema
+
             live = get_schema(db_path=DEFAULT_DB_PATH)
             if live.strip():
                 schema_preview = live
@@ -749,6 +752,8 @@ def preview_table(
         )
 
     if DEFAULT_DB_PATH.exists():
+        from analytics_agent.tools import run_sql
+
         result = run_sql(
             f"SELECT * FROM {table_name} LIMIT {limit}",
             max_rows=limit,
@@ -813,6 +818,8 @@ def preview_table(
 def get_threads() -> dict[str, Any]:
     """Return saved multi-turn session threads with title, turn_count, and updated_at."""
     try:
+        from analytics_agent.agent.session_store import list_threads
+
         threads = list_threads(db_path=DEFAULT_SESSIONS_DB)
         thread_items = _thread_items(db_path=DEFAULT_SESSIONS_DB)
     except Exception:  # noqa: BLE001
@@ -875,7 +882,7 @@ def get_thread(thread_id: str) -> dict[str, Any]:
             {
                 "timestamp": str(created_at),
                 "thread_id": thread_id,
-                "title": make_trace_title(str(question)),
+                "title": _short_title(str(question)),
                 "question": str(question),
                 "assumptions": [],
                 "needs_clarification": False,
@@ -895,6 +902,8 @@ def get_thread(thread_id: str) -> dict[str, Any]:
                 "from_fallback": True,
             }
         )
+
+    from analytics_agent.agent.session_store import get_thread_meta
 
     meta = get_thread_meta(thread_id, db_path=DEFAULT_SESSIONS_DB)
     display_title = meta["custom_title"] or _short_title(str(rows[0][1]), str(rows[0][2] or ""))
@@ -920,6 +929,12 @@ def update_thread(thread_id: str, payload: ThreadUpdateRequest) -> dict[str, Any
     if not row:
         raise HTTPException(status_code=404, detail=f"Thread '{thread_id}' not found.")
 
+    from analytics_agent.agent.session_store import (
+        get_thread_meta,
+        rename_thread,
+        set_thread_pinned,
+    )
+
     if "title" in payload.model_fields_set:
         rename_thread(thread_id, payload.title, db_path=DEFAULT_SESSIONS_DB)
     if payload.pinned is not None:
@@ -944,6 +959,8 @@ def update_thread(thread_id: str, payload: ThreadUpdateRequest) -> dict[str, Any
 @app.delete("/api/threads/{thread_id}")
 def remove_thread(thread_id: str) -> dict[str, Any]:
     """Delete a saved thread and all of its turns."""
+    from analytics_agent.agent.session_store import delete_thread
+
     removed = delete_thread(thread_id, db_path=DEFAULT_SESSIONS_DB)
     if not removed:
         raise HTTPException(status_code=404, detail=f"Thread '{thread_id}' not found.")
@@ -995,6 +1012,8 @@ def investigate(
     """Run a live investigation via the LangGraph agent."""
     api_key = _check_live_prereqs(x_gemini_api_key)
     try:
+        from analytics_agent.agent import run_investigation
+
         result = run_investigation(
             payload.question.strip(),
             max_steps=payload.max_steps,
@@ -1028,6 +1047,15 @@ def investigate_stream(
 
     def event_generator() -> Iterator[str]:
         try:
+            from analytics_agent.agent import build_graph
+            from analytics_agent.agent.graph import make_trace_title
+            from analytics_agent.agent.session_store import (
+                get_thread_meta,
+                load_thread_context,
+                rename_thread,
+                save_turn,
+            )
+
             prior_context = (
                 load_thread_context(thread_id, db_path=DEFAULT_SESSIONS_DB)
                 if thread_id
