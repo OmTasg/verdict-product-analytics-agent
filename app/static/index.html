@@ -1278,6 +1278,89 @@
         border-radius: 10px;
         color: #57534e;
       }
+      /* Before vs. After asymmetric Economist / Bloomberg data graphic */
+      .ba-frame {
+        border: 1px solid #e2ddd3;
+        border-radius: 8px;
+        background: #ffffff;
+        overflow: hidden;
+      }
+      .ba-left {
+        background: #faf8f4;
+      }
+      .ba-right {
+        background: #ffffff;
+        border-top: 2px solid #14532d;
+      }
+      .ba-ruler {
+        background: rgba(246, 244, 239, 0.7);
+        border-top: 1px solid #e2ddd3;
+      }
+      .ba-track-dashed {
+        border-left: 1px dashed #d6d3cd;
+      }
+      .ba-dot-hollow {
+        background: #faf8f4;
+        border: 1.5px solid #a8a29e;
+      }
+      .ba-dot-hollow-rust {
+        background: #faf8f4;
+        border: 1.5px solid #9a3412;
+      }
+      .ba-hatch-rust {
+        background-color: #fdf2ee;
+        border: 1px solid #f0cbbd;
+        background-image: repeating-linear-gradient(
+          -45deg,
+          rgba(154, 52, 18, 0.24) 0px,
+          rgba(154, 52, 18, 0.24) 2px,
+          transparent 2px,
+          transparent 7px
+        );
+      }
+      .ba-tick-forest {
+        background: #14532d;
+      }
+      html.dark .ba-frame {
+        border-color: #2e2d28;
+        background: #1e1e1b;
+      }
+      html.dark .ba-left {
+        background: #1a1a17;
+      }
+      html.dark .ba-right {
+        background: #1e1e1b;
+        border-top-color: #22c55e;
+      }
+      html.dark .ba-ruler {
+        background: #161613;
+        border-top-color: #2e2d28;
+      }
+      html.dark .ba-track-dashed {
+        border-left-color: #4a4840;
+      }
+      html.dark .ba-dot-hollow {
+        background: #1a1a17;
+        border-color: #78716c;
+      }
+      html.dark .ba-dot-hollow-rust {
+        background: #1a1a17;
+        border-color: #f4a285;
+      }
+      html.dark .ba-hatch-rust {
+        background-color: rgba(154, 52, 18, 0.18);
+        border-color: rgba(200, 109, 72, 0.4);
+        background-image: repeating-linear-gradient(
+          -45deg,
+          rgba(244, 162, 133, 0.3) 0px,
+          rgba(244, 162, 133, 0.3) 2px,
+          transparent 2px,
+          transparent 7px
+        );
+      }
+      html.dark .ba-tick-forest {
+        background: #22c55e;
+      }
       .ed-ledger-row {
         transition: background-color 120ms ease;
       }
@@ -2040,13 +2123,13 @@
               </div>
             </div>
 
-            <!-- 1. Before vs. After: A Real Launch Decision (Visual Timeline Graphic) -->
+            <!-- 1. Before vs. After: A Real Launch Decision (Asymmetric Editorial Graphic) -->
             <div class="mt-20 pt-14 border-t border-line">
-              <div class="mb-8">
-                <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted mb-2">
+              <div class="mb-7">
+                <div class="text-[11px] font-mono font-semibold uppercase tracking-[0.1em] text-muted mb-2">
                   Before vs. After · A Real Launch Decision
                 </div>
-                <h2 class="text-[24px] md:text-[28px] font-semibold tracking-[-0.03em] leading-[1.15] text-ink mb-2">
+                <h2 class="text-[26px] md:text-[30px] font-medium tracking-[-0.025em] leading-[1.12] text-ink mb-2">
                   From a 3-day Slack thread to a 30-second verdict.
                 </h2>
                 <p class="hero-subtitle text-[14.5px] leading-relaxed max-w-2xl">
@@ -2054,123 +2137,151 @@
                 </p>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-                <!-- Left panel: Without verdict -->
-                <div class="ed-ablation-panel-off p-6 flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-line">
-                      <span class="text-[14px] font-semibold text-ink">Without verdict</span>
-                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap">
-                        ~2–3 days
-                      </span>
+              <!-- Single stitched outer frame (zero nested floating shadows) -->
+              <div class="ba-frame">
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                  <!-- Left column (md:col-span-5): WITHOUT VERDICT -->
+                  <div class="ba-left md:col-span-5 p-6 flex flex-col justify-between border-b md:border-b-0 md:border-r border-line">
+                    <div>
+                      <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-line">
+                        <span class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+                          Without verdict
+                        </span>
+                        <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap tabular-nums">
+                          ~72 hrs
+                        </span>
+                      </div>
+
+                      <ol class="relative ml-1.5 ba-track-dashed pl-6 space-y-5">
+                        <li class="relative">
+                          <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
+                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 09:00</div>
+                          <div class="text-[13px] hero-body-copy leading-snug">
+                            Dashboard shows <strong class="text-ink font-semibold">+2.75pp</strong> conversion lift
+                          </div>
+                        </li>
+                        <li class="relative">
+                          <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
+                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 09:20</div>
+                          <div class="text-[13px] hero-body-copy leading-snug">
+                            Slack DM an analyst to pull refunds &amp; reviews
+                          </div>
+                        </li>
+                        <li class="relative">
+                          <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
+                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5">TUE – WED</div>
+                          <div class="text-[13px] hero-body-copy leading-snug">
+                            Waiting on ad-hoc SQL &amp; follow-up threads
+                          </div>
+                        </li>
+                        <li class="relative">
+                          <span class="ba-dot-hollow-rust absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
+                          <div class="font-mono text-[10.5px] tracking-wide text-rust-700 font-medium mb-0.5 tabular-nums">THU 14:00</div>
+                          <div class="text-[13px] hero-body-copy leading-snug">
+                            Ship late, or ship blind (<code class="font-mono text-[11.5px] font-semibold text-rust-700">3×</code> refunds)
+                          </div>
+                        </li>
+                      </ol>
                     </div>
-                    <ol class="relative ml-2 border-l-2 border-line pl-6 space-y-5">
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-                        <div class="font-mono text-[11px] text-muted mb-0.5">Mon 9:00 AM</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Dashboard shows <strong class="text-ink font-semibold">+2.75pp</strong> conversion lift
+
+                    <p class="mt-6 pt-3.5 border-t border-line text-[11.5px] font-mono text-muted">
+                      Most time spent waiting, not analyzing.
+                    </p>
+                  </div>
+
+                  <!-- Right column (md:col-span-7): WITH VERDICT -->
+                  <div class="ba-right md:col-span-7 p-6 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-3 pb-4 mb-2">
+                        <span class="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-accent">
+                          With verdict
+                        </span>
+                        <span class="font-mono text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-forest-50 border border-forest-200 text-accent whitespace-nowrap tabular-nums">
+                          ~30 sec
+                        </span>
+                      </div>
+
+                      <div class="divide-y divide-gray-100 border-t border-b border-line">
+                        <div class="py-3.5 flex items-center justify-between gap-3">
+                          <div class="flex items-start gap-3 min-w-0">
+                            <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
+                            <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:00</span>
+                            <span class="text-[13px] hero-body-copy leading-snug">
+                              <em>"Should we launch <code class="font-mono text-[11.5px] text-ink">exp_guardrail_regression</code>?"</em>
+                            </span>
+                          </div>
+                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded border border-line bg-sidebar text-muted whitespace-nowrap shrink-0">
+                            PROMPT
+                          </span>
                         </div>
-                      </li>
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-                        <div class="font-mono text-[11px] text-muted mb-0.5">Mon 9:20 AM</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Slack DM an analyst to pull refunds &amp; reviews
+
+                        <div class="py-3.5 flex items-center justify-between gap-3">
+                          <div class="flex items-start gap-3 min-w-0">
+                            <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
+                            <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:08</span>
+                            <span class="text-[13px] hero-body-copy leading-snug">
+                              Read-only SQL + <code class="font-mono text-[11.5px] text-ink">check_srm</code> + z-test
+                            </span>
+                          </div>
+                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0">
+                            OK
+                          </span>
                         </div>
-                      </li>
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-                        <div class="font-mono text-[11px] text-muted mb-0.5">Tue–Wed</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Ad-hoc SQL queries, follow-ups, and waiting
+
+                        <div class="py-3.5 flex items-center justify-between gap-3">
+                          <div class="flex items-start gap-3 min-w-0">
+                            <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
+                            <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:21</span>
+                            <span class="text-[13px] hero-body-copy leading-snug">
+                              Critic catches wrong <code class="font-mono text-[11.5px] text-ink">refund_rate</code> denominator
+                            </span>
+                          </div>
+                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-forest-50 border border-forest-200 text-accent whitespace-nowrap shrink-0">
+                            FIXED
+                          </span>
                         </div>
-                      </li>
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-rust-500"></span>
-                        <div class="font-mono text-[11px] text-rust-600 font-medium mb-0.5">Thu</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Decision delayed, or shipped blind (<strong class="text-rust-600 font-semibold">3× refunds</strong>)
+
+                        <div class="py-3.5 flex items-center justify-between gap-3">
+                          <div class="flex items-start gap-3 min-w-0">
+                            <span class="w-1.5 h-1.5 mt-[7px] shrink-0 bg-rust-600" aria-hidden="true"></span>
+                            <span class="font-mono text-[11px] text-ink font-medium tabular-nums mt-[2px] shrink-0 w-11">00:30</span>
+                            <span class="text-[13px] text-ink font-medium leading-snug">
+                              Verified executive memo ready
+                            </span>
+                          </div>
+                          <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap shrink-0">
+                            DO NOT SHIP
+                          </span>
                         </div>
-                      </li>
-                    </ol>
+                      </div>
+                    </div>
+
+                    <p class="mt-6 pt-3.5 text-[11.5px] font-mono text-muted">
+                      Every claim linked to real SQL &amp; SciPy output.
+                    </p>
                   </div>
                 </div>
 
-                <!-- Right panel: With verdict -->
-                <div class="ed-ablation-panel-on p-6 flex flex-col justify-between">
-                  <div>
-                    <div class="flex items-center justify-between gap-3 pb-4 mb-6 border-b border-line">
-                      <span class="text-[14px] font-semibold text-ink">With verdict</span>
-                      <span class="font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-forest-50 border border-forest-200 text-accent whitespace-nowrap">
-                        ~30 sec
-                      </span>
+                <!-- Attached bottom elapsed-time ruler strip -->
+                <div class="ba-ruler px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div class="flex-1 min-w-0 space-y-2">
+                    <div class="grid grid-cols-[92px_1fr_66px] gap-3 items-center text-[11px] font-mono">
+                      <span class="text-muted truncate">Manual cycle</span>
+                      <div class="ba-hatch-rust h-2.5 w-full rounded-[2px]" aria-hidden="true"></div>
+                      <span class="text-right text-muted tabular-nums whitespace-nowrap">~2–3 days</span>
                     </div>
-                    <ol class="relative ml-2 border-l-2 border-forest-200 pl-6 space-y-5">
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
-                        <div class="font-mono text-[11px] text-accent font-medium mb-0.5">0:00</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Ask: <em>"Should we launch <code class="font-mono text-[11.5px] text-ink">exp_guardrail_regression</code>?"</em>
-                        </div>
-                      </li>
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
-                        <div class="font-mono text-[11px] text-accent font-medium mb-0.5">0:08</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Runs read-only SQL, SRM check, and two-proportion z-test
-                        </div>
-                      </li>
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-accent"></span>
-                        <div class="font-mono text-[11px] text-accent font-medium mb-0.5">0:21</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Critic flags the wrong <code class="font-mono text-[11.5px] text-ink">refund_rate</code> denominator
-                        </div>
-                      </li>
-                      <li class="relative">
-                        <span class="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        <div class="font-mono text-[11px] text-emerald-700 font-semibold mb-0.5">0:30</div>
-                        <div class="text-[13.5px] hero-body-copy leading-snug">
-                          Returns a grounded <strong class="font-mono text-[11.5px] text-rust-700">DO NOT SHIP</strong> memo with exact numbers
-                        </div>
-                      </li>
-                    </ol>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Visual proportion bar + CTA footer bar -->
-              <div class="mt-6 rounded-xl border border-line bg-canvas p-5 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-[11px] font-mono text-muted">
-                      <span>Manual analyst cycle</span>
-                      <span>~2–3 days</span>
-                    </div>
-                    <div class="h-2 w-full rounded-full bg-rust-100 overflow-hidden">
-                      <div class="h-full w-full rounded-full bg-rust-500"></div>
+                    <div class="grid grid-cols-[92px_1fr_66px] gap-3 items-center text-[11px] font-mono">
+                      <span class="text-accent font-medium truncate">verdict run</span>
+                      <div class="h-2.5 w-full rounded-[2px] bg-sidebar/70 flex items-center" aria-hidden="true">
+                        <div class="ba-tick-forest h-full w-[5px] rounded-[1px]"></div>
+                      </div>
+                      <span class="text-right text-accent font-semibold tabular-nums whitespace-nowrap">~30 sec</span>
                     </div>
                   </div>
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-[11px] font-mono text-ink font-medium">
-                      <span class="text-accent">verdict workflow</span>
-                      <span>~30 sec</span>
-                    </div>
-                    <div class="h-2 w-full rounded-full bg-sidebar overflow-hidden">
-                      <div class="h-full rounded-full bg-accent" style="width: 1.5%; min-width: 10px;"></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-                  <p class="text-[12.5px] text-muted leading-relaxed">
-                    Also useful for Product Analysts and Ops Leads digging into drops and regional spikes.
-                  </p>
                   <button
                     type="button"
                     data-try-demo="guardrail_regression"
-                    class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-accent hover:bg-forest-700 text-white text-[13px] font-semibold whitespace-nowrap shrink-0 transition shadow-sm self-start sm:self-auto"
+                    class="inline-flex items-center justify-center bg-[#14532D] hover:bg-[#0F3F22] text-white rounded-md px-4 py-2 text-[13px] font-semibold whitespace-nowrap shrink-0 transition self-start sm:self-center"
                   >
                     Open this demo →
                   </button>
