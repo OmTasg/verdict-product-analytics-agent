@@ -2083,32 +2083,35 @@
                   class="preview-verdict-card group w-full rounded-[10px] p-6 text-left block"
                 >
                   <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
-                    <code class="text-[12px] font-mono font-semibold text-ink truncate">
-                      exp_guardrail_regression
-                    </code>
-                    <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold tracking-wide bg-rust-50 border border-rust-200 text-rust-700">
-                      DO NOT SHIP
+                    <div class="min-w-0">
+                      <div class="text-[13.5px] font-semibold text-ink truncate">
+                        New Recommendation Widget
+                      </div>
+                      <div class="text-[11px] font-mono text-muted mt-0.5">demo test</div>
+                    </div>
+                    <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold tracking-wide bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap">
+                      DON'T LAUNCH
                     </span>
                   </div>
 
                   <div class="divide-y divide-gray-100 py-1">
                     <div class="py-3.5 flex items-center justify-between gap-3">
-                      <span class="text-[13px] hero-body-copy">Conversion rate</span>
-                      <span class="text-[12.5px] font-mono text-ink text-right whitespace-nowrap">
-                        10.98% → 13.73%
-                        <span class="text-emerald-700 font-semibold ml-1">+2.75pp</span>
+                      <span class="text-[13px] hero-body-copy">Shoppers who bought</span>
+                      <span class="text-[12.5px] font-mono text-ink text-right whitespace-nowrap tabular-nums">
+                        11.0% → 13.7%
+                        <span class="text-emerald-700 font-semibold ml-1">(+2.7 pts)</span>
                       </span>
                     </div>
                     <div class="py-3.5 flex items-center justify-between gap-3">
-                      <span class="text-[13px] hero-body-copy">Refund rate (converted)</span>
-                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap">
-                        3.42% → 11.11%
+                      <span class="text-[13px] hero-body-copy">Orders refunded</span>
+                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap tabular-nums">
+                        3.4% → 11.1%
                       </span>
                     </div>
                     <div class="py-3.5 flex items-center justify-between gap-3">
-                      <span class="text-[13px] hero-body-copy">Avg review score</span>
-                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap">
-                        4.42 → 3.16 ★
+                      <span class="text-[13px] hero-body-copy">Average star rating</span>
+                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap tabular-nums">
+                        4.4 → 3.2 ★
                       </span>
                     </div>
                   </div>
@@ -2123,19 +2126,19 @@
               </div>
             </div>
 
-            <!-- 1. Before vs. After: A Real Launch Decision (Asymmetric Editorial Graphic) -->
+            <!-- 1. Before vs. After: Real Example (Plain English) -->
             <div class="mt-20 pt-14 border-t border-line">
               <div class="mb-7">
                 <div class="text-[11px] font-mono font-semibold uppercase tracking-[0.1em] text-muted mb-2">
-                  Before vs. After · A Real Launch Decision
+                  REAL EXAMPLE · LAUNCH REVIEW
                 </div>
                 <h2 class="text-[26px] md:text-[30px] font-medium tracking-[-0.025em] leading-[1.12] text-ink mb-2">
-                  From a 3-day Slack thread to a 30-second verdict.
+                  From a 3-day Slack thread to a 30-second answer.
                 </h2>
                 <p class="hero-subtitle text-[14.5px] leading-relaxed max-w-2xl">
-                  A PM's new recommendation widget looks like a win (+2.75pp conversion), and launch
-                  review is tomorrow. The problem: headline dashboards hide whether a feature broke
-                  something else, and waiting on manual ad-hoc SQL takes days.
+                  Your team tested a new recommendation widget. The dashboard says sales went up, so
+                  leadership wants to turn it on tomorrow. verdict checks the whole picture before
+                  you make a costly mistake.
                 </p>
               </div>
 
@@ -2150,44 +2153,44 @@
                           Without verdict
                         </span>
                         <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap tabular-nums">
-                          ~72 hrs
+                          ~2–3 days
                         </span>
                       </div>
 
                       <ol class="relative ml-1.5 ba-track-dashed pl-6 space-y-5">
                         <li class="relative">
                           <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
-                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 09:00</div>
+                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 9:00 AM</div>
                           <div class="text-[13px] hero-body-copy leading-snug">
-                            Dashboard shows <strong class="text-ink font-semibold">+2.75pp</strong> conversion lift
+                            <strong class="text-ink font-semibold">Dashboard shows sales are up</strong> (11.0% to 13.7% of visitors bought something).
                           </div>
                         </li>
                         <li class="relative">
                           <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
-                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 09:20</div>
+                          <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5 tabular-nums">MON 9:20 AM</div>
                           <div class="text-[13px] hero-body-copy leading-snug">
-                            Slack DM an analyst to pull refunds &amp; reviews
+                            <strong class="text-ink font-semibold">You Slack an analyst</strong> to double-check refunds and customer reviews.
                           </div>
                         </li>
                         <li class="relative">
                           <span class="ba-dot-hollow absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
                           <div class="font-mono text-[10.5px] tracking-wide text-muted mb-0.5">TUE – WED</div>
                           <div class="text-[13px] hero-body-copy leading-snug">
-                            Waiting on ad-hoc SQL &amp; follow-up threads
+                            <strong class="text-ink font-semibold">Waiting on follow-ups</strong> across spreadsheets, queries, and chat threads.
                           </div>
                         </li>
                         <li class="relative">
                           <span class="ba-dot-hollow-rust absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full"></span>
-                          <div class="font-mono text-[10.5px] tracking-wide text-rust-700 font-medium mb-0.5 tabular-nums">THU 14:00</div>
+                          <div class="font-mono text-[10.5px] tracking-wide text-rust-700 font-medium mb-0.5 tabular-nums">THU 2:00 PM</div>
                           <div class="text-[13px] hero-body-copy leading-snug">
-                            Ship late, or ship blind (<code class="font-mono text-[11.5px] font-semibold text-rust-700">3×</code> refunds)
+                            <strong class="text-ink font-semibold">Launch delayed, or you ship a bad feature</strong> that secretly triples refunds.
                           </div>
                         </li>
                       </ol>
                     </div>
 
                     <p class="mt-6 pt-3.5 border-t border-line text-[11.5px] font-mono text-muted">
-                      Most time spent waiting, not analyzing.
+                      Slow, back-and-forth, and easy to miss the catch.
                     </p>
                   </div>
 
@@ -2209,11 +2212,11 @@
                             <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
                             <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:00</span>
                             <span class="text-[13px] hero-body-copy leading-snug">
-                              <em>"Should we launch <code class="font-mono text-[11.5px] text-ink">exp_guardrail_regression</code>?"</em>
+                              <em>"Should we launch the new recommendation widget?"</em>
                             </span>
                           </div>
                           <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded border border-line bg-sidebar text-muted whitespace-nowrap shrink-0">
-                            PROMPT
+                            ASK
                           </span>
                         </div>
 
@@ -2222,11 +2225,11 @@
                             <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
                             <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:08</span>
                             <div class="min-w-0">
-                              <div class="text-[13px] hero-body-copy leading-snug">
-                                Read-only SQL + <code class="font-mono text-[11.5px] text-ink">check_srm</code> + z-test
+                              <div class="text-[13px] text-ink font-medium leading-snug">
+                                Checks if the test was actually fair
                               </div>
                               <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
-                                Confirms the 50/50 split is fair (p = 1.0) and the lift is real (p = 0.0002).
+                                Makes sure both groups were split evenly and the sales jump is real.
                               </div>
                             </div>
                           </div>
@@ -2240,11 +2243,11 @@
                             <span class="ba-tick-forest w-1.5 h-1.5 mt-[7px] shrink-0" aria-hidden="true"></span>
                             <span class="font-mono text-[11px] text-muted tabular-nums mt-[2px] shrink-0 w-11">00:21</span>
                             <div class="min-w-0">
-                              <div class="text-[13px] hero-body-copy leading-snug">
-                                Critic catches wrong <code class="font-mono text-[11.5px] text-ink">refund_rate</code> denominator
+                              <div class="text-[13px] text-ink font-medium leading-snug">
+                                Catches its own math mistake
                               </div>
                               <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
-                                Filters refunds to actual buyers (3.42% to 11.11%) instead of all visitors.
+                                Re-checks refunds out of real buyers instead of everyone who just browsed.
                               </div>
                             </div>
                           </div>
@@ -2259,22 +2262,22 @@
                             <span class="font-mono text-[11px] text-ink font-medium tabular-nums mt-[2px] shrink-0 w-11">00:30</span>
                             <div class="min-w-0">
                               <div class="text-[13px] text-ink font-medium leading-snug">
-                                Verified executive memo ready
+                                Clear recommendation ready
                               </div>
                               <div class="text-[11.5px] text-muted mt-0.5 leading-snug">
-                                Flags tripled refunds and a 4.42 to 3.16 star drop before launch.
+                                Refunds tripled and reviews fell from 4.4 to 3.2 stars. Wait and fix it first.
                               </div>
                             </div>
                           </div>
                           <span class="font-mono text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap shrink-0 mt-0.5">
-                            DO NOT SHIP
+                            DON'T LAUNCH
                           </span>
                         </div>
                       </div>
                     </div>
 
                     <p class="mt-6 pt-3.5 text-[11.5px] font-mono text-muted">
-                      Every claim linked to real SQL &amp; SciPy output.
+                      Every number is backed by real database queries you can inspect.
                     </p>
                   </div>
                 </div>
@@ -2300,7 +2303,7 @@
                     data-try-demo="guardrail_regression"
                     class="inline-flex items-center justify-center bg-[#14532D] hover:bg-[#0F3F22] text-white rounded-md px-4 py-2 text-[13px] font-semibold whitespace-nowrap shrink-0 transition self-start sm:self-center"
                   >
-                    Open this demo →
+                    See the full walkthrough →
                   </button>
                 </div>
               </div>
