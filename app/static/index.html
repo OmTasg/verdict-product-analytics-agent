@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>verdict — Autonomous Product Analytics</title>
     <link
+      id="verdict-favicon"
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%2318181B%22%2F%3E%3Cpath%20d%3D%22M7.5%2010.5H12L15.6%2019.4L13.6%2023.2L7.5%2010.5Z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M13.6%2023.2L20.9%209.5H25.2L15.9%2023.2H13.6Z%22%20fill%3D%22%2316A34A%22%2F%3E%3C%2Fsvg%3E"
+      href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%2318181B%22%2F%3E%3Cpath%20d%3D%22M7.5%2010.5H12L15.6%2019.4L13.6%2023.2L7.5%2010.5Z%22%20fill%3D%22%23FAF8F4%22%2F%3E%3Cpath%20d%3D%22M13.6%2023.2L20.9%209.5H25.2L15.9%2023.2H13.6Z%22%20fill%3D%22%232D7A4F%22%2F%3E%3C%2Fsvg%3E"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -974,7 +975,26 @@
         border-color: rgba(201, 123, 99, 0.45) !important;
         color: #eceae4 !important;
       }
-      html.dark svg[aria-label="verdict logo"] path[fill="#16A34A"] {
+      /* Dedicated light & dark verdict logo marks */
+      svg[aria-label="verdict logo"] .verdict-logo-bg {
+        fill: #18181b;
+        stroke: none;
+      }
+      svg[aria-label="verdict logo"] .verdict-logo-left {
+        fill: #faf8f4;
+      }
+      svg[aria-label="verdict logo"] .verdict-logo-right {
+        fill: #2d7a4f;
+      }
+      html.dark svg[aria-label="verdict logo"] .verdict-logo-bg {
+        fill: #2a2925;
+        stroke: #3f3d37;
+        stroke-width: 1;
+      }
+      html.dark svg[aria-label="verdict logo"] .verdict-logo-left {
+        fill: #eceae4;
+      }
+      html.dark svg[aria-label="verdict logo"] .verdict-logo-right {
         fill: #7ca88e;
       }
       html.dark .explore-item,
@@ -1124,9 +1144,233 @@
         background-color: #1f1e1c !important;
         border-color: #2e2c28 !important;
       }
-      html.dark svg[aria-label="verdict logo"] rect {
-        stroke: rgba(255, 255, 255, 0.12);
-        stroke-width: 1;
+      /* Interactive Schema / ER Diagram Explorer */
+      .er-canvas-shell {
+        position: relative;
+        overflow-x: auto;
+        border: 1px solid #e2ddd3;
+        border-radius: 10px;
+        background-color: #faf8f4;
+        background-image: radial-gradient(rgba(24, 24, 27, 0.065) 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      html.dark .er-canvas-shell {
+        border-color: #2e2c28;
+        background-color: #181715;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+      }
+      .er-stage {
+        position: relative;
+        width: 944px;
+        height: 416px;
+        margin: 0 auto;
+      }
+      .er-cluster {
+        position: absolute;
+        border: 1px dashed #d6d0c4;
+        border-radius: 10px;
+        background: rgba(246, 244, 239, 0.55);
+        pointer-events: none;
+      }
+      html.dark .er-cluster {
+        border-color: #302e29;
+        background: rgba(31, 30, 28, 0.42);
+      }
+      .er-cluster-label {
+        position: absolute;
+        top: 10px;
+        left: 14px;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #78716c;
+      }
+      html.dark .er-cluster-label {
+        color: #8b867d;
+      }
+      .er-svg {
+        position: absolute;
+        inset: 0;
+        width: 944px;
+        height: 416px;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .er-edge {
+        fill: none;
+        stroke: #b8b1a4;
+        stroke-width: 1.45;
+        transition: stroke 160ms ease, stroke-width 160ms ease, opacity 160ms ease;
+      }
+      .er-edge.dashed {
+        stroke-dasharray: 4 3.5;
+        stroke: #c4bdb1;
+      }
+      html.dark .er-edge {
+        stroke: #4c4942;
+      }
+      html.dark .er-edge.dashed {
+        stroke: #44413a;
+      }
+      .er-edge.er-dim {
+        opacity: 0.22;
+      }
+      .er-edge.er-highlight {
+        stroke: #14532d;
+        stroke-width: 2.1;
+        opacity: 1;
+      }
+      html.dark .er-edge.er-highlight {
+        stroke: #7ca88e;
+      }
+      .er-pill {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        z-index: 3;
+        pointer-events: none;
+        padding: 1.5px 6px;
+        border-radius: 999px;
+        background: #faf8f4;
+        border: 1px solid #dfd9cd;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 9.5px;
+        line-height: 1.25;
+        color: #57534e;
+        white-space: nowrap;
+        transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+      }
+      html.dark .er-pill {
+        background: #1a1917;
+        border-color: #34322d;
+        color: #a8a49b;
+      }
+      .er-pill.er-dim {
+        opacity: 0.25;
+      }
+      .er-pill.er-highlight {
+        background: #ecf3ee;
+        border-color: #86b397;
+        color: #14532d;
+        font-weight: 600;
+        opacity: 1;
+      }
+      html.dark .er-pill.er-highlight {
+        background: rgba(124, 168, 142, 0.16);
+        border-color: rgba(124, 168, 142, 0.45);
+        color: #d6e6dc;
+      }
+      .er-node {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: left;
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #dcd6ca;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+        cursor: pointer;
+        transition: border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 140ms ease, background-color 160ms ease;
+      }
+      .er-node:hover {
+        border-color: #86b397;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px -10px rgba(20, 83, 45, 0.24);
+      }
+      .er-node:focus-visible {
+        outline: 2px solid #14532d;
+        outline-offset: 2px;
+      }
+      .er-node-hub {
+        border-color: #86b397;
+        background: #f9fcfa;
+        box-shadow: inset 0 2px 0 #14532d, 0 2px 6px -2px rgba(20, 83, 45, 0.12);
+      }
+      .er-node.er-active {
+        border-color: #14532d;
+        background: #f3f8f4;
+        box-shadow: 0 0 0 2px rgba(20, 83, 45, 0.16), 0 6px 16px -10px rgba(20, 83, 45, 0.28);
+      }
+      .er-node.er-dim {
+        opacity: 0.42;
+      }
+      html.dark .er-node {
+        background: #1f1e1c;
+        border-color: #312f2b;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+      html.dark .er-node:hover {
+        border-color: rgba(124, 168, 142, 0.55);
+        box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.55);
+      }
+      html.dark .er-node:focus-visible {
+        outline-color: #7ca88e;
+      }
+      html.dark .er-node-hub {
+        border-color: rgba(124, 168, 142, 0.45);
+        background: #212420;
+        box-shadow: inset 0 2px 0 #7ca88e, 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+      }
+      html.dark .er-node.er-active {
+        border-color: #7ca88e;
+        background: #242823;
+        box-shadow: 0 0 0 2px rgba(124, 168, 142, 0.2), 0 6px 18px -10px rgba(0, 0, 0, 0.6);
+      }
+      .er-node-title {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #18181b;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html.dark .er-node-title {
+        color: #eceae4;
+      }
+      .er-node-meta {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 10px;
+        color: #57534e;
+        margin-top: 3px;
+        line-height: 1.3;
+      }
+      html.dark .er-node-meta {
+        color: #a8a49b;
+      }
+      .er-node-note {
+        font-family: "DM Sans", sans-serif;
+        font-size: 10px;
+        color: #78716c;
+        margin-top: 3px;
+        line-height: 1.25;
+      }
+      html.dark .er-node-note {
+        color: #8c877d;
+      }
+      .er-hub-badge {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 0.5px 4.5px;
+        border-radius: 3px;
+        background: #ecf3ee;
+        border: 1px solid #c6ddd0;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 8.5px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: #14532d;
+        vertical-align: middle;
+      }
+      html.dark .er-hub-badge {
+        background: rgba(124, 168, 142, 0.14);
+        border-color: rgba(124, 168, 142, 0.3);
+        color: #a8c7b5;
       }
       html.dark ::-webkit-scrollbar-thumb {
         background: #36342f;
@@ -1845,9 +2089,9 @@
                     xmlns="http://www.w3.org/2000/svg"
                     aria-label="verdict logo"
                   >
-                    <rect width="32" height="32" rx="6" fill="#18181B" />
-                    <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
-                    <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#16A34A" />
+                    <rect class="verdict-logo-bg" width="32" height="32" rx="6" fill="#18181B" />
+                    <path class="verdict-logo-left" d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FAF8F4" />
+                    <path class="verdict-logo-right" d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#2D7A4F" />
                   </svg>
                   <h1 class="text-[26px] font-bold tracking-tight text-ink mb-2">
                     Start a live investigation
@@ -2052,9 +2296,9 @@
                     xmlns="http://www.w3.org/2000/svg"
                     aria-label="verdict logo"
                   >
-                    <rect width="32" height="32" rx="6" fill="#18181B" />
-                    <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
-                    <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#16A34A" />
+                    <rect class="verdict-logo-bg" width="32" height="32" rx="6" fill="#18181B" />
+                    <path class="verdict-logo-left" d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FAF8F4" />
+                    <path class="verdict-logo-right" d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#2D7A4F" />
                   </svg>
                   <span
                     class="text-[19px] font-semibold text-ink leading-none"
@@ -3184,8 +3428,125 @@
             </div>
           </div>
 
-          <!-- Interactive Table Explorer (aligned notebook toolbar + table preview) -->
+          <!-- Interactive Schema / ER Diagram Explorer -->
           <div class="ed-band">
+            <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-9">
+              <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-[18px] font-semibold tracking-[-0.02em] text-ink">Schema &amp; Join Map</h2>
+                  <p class="text-[13px] text-muted mt-0.5">Hover a table to trace its joins, or click any node to inspect live rows directly below.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-muted">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="currentColor" stroke-width="1.6"/></svg>
+                    Verified FK join
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg width="22" height="8" aria-hidden="true"><line x1="0" y1="4" x2="22" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+                    Shared analysis key
+                  </span>
+                  <span class="text-accent font-medium">Click any table to inspect rows</span>
+                </div>
+              </div>
+
+              <div class="er-canvas-shell py-3 px-2">
+                <div id="er-diagram-stage" class="er-stage">
+                  <!-- Cluster frames -->
+                  <div class="er-cluster" style="left: 4px; top: 8px; width: 634px; height: 400px;">
+                    <span class="er-cluster-label">analytics.* · Star Schema (Real Olist Data)</span>
+                  </div>
+                  <div class="er-cluster" style="left: 656px; top: 8px; width: 284px; height: 400px;">
+                    <span class="er-cluster-label">experiments.* · Synthetic (seed=42)</span>
+                  </div>
+
+                  <!-- Crisp SVG join connectors -->
+                  <svg class="er-svg" viewBox="0 0 944 416" aria-hidden="true">
+                    <!-- analytics.* verified FK joins (solid) -->
+                    <path class="er-edge" data-er-edge="cust-orders" data-nodes="analytics.dim_customers,analytics.fct_orders" d="M 168 103 L 252 103" />
+                    <path class="er-edge" data-er-edge="orders-items" data-nodes="analytics.fct_orders,analytics.fct_order_items" d="M 332 146 L 332 266" />
+                    <path class="er-edge" data-er-edge="items-products" data-nodes="analytics.fct_order_items,analytics.dim_products" d="M 412 292 L 432 292 L 432 225 L 486 225" />
+                    <path class="er-edge" data-er-edge="items-sellers" data-nodes="analytics.fct_order_items,analytics.dim_sellers" d="M 412 326 L 432 326 L 432 339 L 486 339" />
+                    <path class="er-edge" data-er-edge="cust-geo" data-nodes="analytics.dim_customers,analytics.dim_geolocation" d="M 91 146 L 91 266" />
+                    <path class="er-edge" data-er-edge="sellers-geo" data-nodes="analytics.dim_sellers,analytics.dim_geolocation" d="M 556 376 L 556 392 L 91 392 L 91 352" />
+
+                    <!-- experiments.* shared analysis keys (dashed) -->
+                    <path class="er-edge dashed" data-er-edge="exp-events" data-nodes="experiments.exp_assignments,experiments.app_events" d="M 795 130 L 795 176" />
+                    <path class="er-edge dashed" data-er-edge="events-tickets" data-nodes="experiments.app_events,experiments.support_tickets" d="M 795 254 L 795 300" />
+                    <path class="er-edge dashed" data-er-edge="exp-tickets" data-nodes="experiments.exp_assignments,experiments.support_tickets" d="M 912 91 L 928 91 L 928 339 L 912 339" />
+                  </svg>
+
+                  <!-- Join-key badge pills -->
+                  <span class="er-pill" data-er-edge="cust-orders" data-nodes="analytics.dim_customers,analytics.fct_orders" style="left: 210px; top: 103px;">customer_id</span>
+                  <span class="er-pill" data-er-edge="orders-items" data-nodes="analytics.fct_orders,analytics.fct_order_items" style="left: 332px; top: 206px;">order_id</span>
+                  <span class="er-pill" data-er-edge="items-products" data-nodes="analytics.fct_order_items,analytics.dim_products" style="left: 452px; top: 225px;">product_id</span>
+                  <span class="er-pill" data-er-edge="items-sellers" data-nodes="analytics.fct_order_items,analytics.dim_sellers" style="left: 452px; top: 339px;">seller_id</span>
+                  <span class="er-pill" data-er-edge="cust-geo" data-nodes="analytics.dim_customers,analytics.dim_geolocation" style="left: 91px; top: 206px;">zip_prefix</span>
+                  <span class="er-pill" data-er-edge="sellers-geo" data-nodes="analytics.dim_sellers,analytics.dim_geolocation" style="left: 332px; top: 392px;">zip_prefix</span>
+                  <span class="er-pill" data-er-edge="exp-events" data-nodes="experiments.exp_assignments,experiments.app_events" style="left: 795px; top: 153px;">user_id</span>
+                  <span class="er-pill" data-er-edge="events-tickets" data-nodes="experiments.app_events,experiments.support_tickets" style="left: 795px; top: 277px;">platform + version</span>
+
+                  <!-- analytics.* nodes -->
+                  <button type="button" class="er-node" data-er-node="analytics.dim_customers" style="left: 14px; top: 60px; width: 154px; height: 86px;">
+                    <div class="er-node-title">dim_customers</div>
+                    <div class="er-node-meta">PK customer_id · 99,441</div>
+                    <div class="er-node-note">Use customer_unique_id for repeats</div>
+                  </button>
+
+                  <button type="button" class="er-node er-node-hub" data-er-node="analytics.fct_orders" style="left: 252px; top: 60px; width: 160px; height: 86px;">
+                    <div class="er-node-title">fct_orders<span class="er-hub-badge">HUB</span></div>
+                    <div class="er-node-meta">PK order_id · 99,441</div>
+                    <div class="er-node-note">1 row per order (zero fan-out)</div>
+                  </button>
+
+                  <button type="button" class="er-node" data-er-node="analytics.dim_geolocation" style="left: 14px; top: 266px; width: 154px; height: 86px;">
+                    <div class="er-node-title">dim_geolocation</div>
+                    <div class="er-node-meta">PK zip_prefix · 19,015</div>
+                    <div class="er-node-note">Collapsed from 1M raw pings</div>
+                  </button>
+
+                  <button type="button" class="er-node" data-er-node="analytics.fct_order_items" style="left: 252px; top: 266px; width: 160px; height: 86px;">
+                    <div class="er-node-title">fct_order_items</div>
+                    <div class="er-node-meta">PK order_id, item_id · 112,650</div>
+                    <div class="er-node-note">Line-item price &amp; freight</div>
+                  </button>
+
+                  <button type="button" class="er-node" data-er-node="analytics.dim_products" style="left: 486px; top: 188px; width: 140px; height: 74px;">
+                    <div class="er-node-title">dim_products</div>
+                    <div class="er-node-meta">PK product_id · 32,951</div>
+                    <div class="er-node-note">English category &amp; size</div>
+                  </button>
+
+                  <button type="button" class="er-node" data-er-node="analytics.dim_sellers" style="left: 486px; top: 302px; width: 140px; height: 74px;">
+                    <div class="er-node-title">dim_sellers</div>
+                    <div class="er-node-meta">PK seller_id · 3,095</div>
+                    <div class="er-node-note">Merchant zip &amp; state</div>
+                  </button>
+
+                  <!-- experiments.* nodes -->
+                  <button type="button" class="er-node" data-er-node="experiments.exp_assignments" style="left: 678px; top: 52px; width: 234px; height: 78px;">
+                    <div class="er-node-title">exp_assignments</div>
+                    <div class="er-node-meta">35,000 rows · 5 A/B tests</div>
+                    <div class="er-node-note">SRM, novelty, Simpson's, guardrail, null</div>
+                  </button>
+
+                  <button type="button" class="er-node" data-er-node="experiments.app_events" style="left: 678px; top: 176px; width: 234px; height: 78px;">
+                    <div class="er-node-title">app_events</div>
+                    <div class="er-node-meta">27,420 rows · funnel &amp; versions</div>
+                    <div class="er-node-note">iOS 4.2.0 drop &amp; promo_scraper bots</div>
+                  </button>
+
+                  <button type="button" class="er-node" data-er-node="experiments.support_tickets" style="left: 678px; top: 300px; width: 234px; height: 78px;">
+                    <div class="er-node-title">support_tickets</div>
+                    <div class="er-node-meta">15,970 rows · delays &amp; errors</div>
+                    <div class="er-node-note">RJ carrier spike &amp; checkout errors</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Table Explorer (aligned notebook toolbar + table preview) -->
+          <div id="interactive-table-explorer" class="ed-band">
             <div class="max-w-[1040px] mx-auto px-8 lg:px-12 py-10">
               <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
                 <div class="min-w-0">
@@ -4026,10 +4387,21 @@
         syncComposerForActiveChat();
       }
 
+      function setVerdictFavicon(isDark) {
+        const link = document.getElementById("verdict-favicon");
+        if (!link) return;
+        const bg = isDark ? "%232A2925" : "%2318181B";
+        const stroke = isDark ? "%20stroke%3D%22%233F3D37%22%20stroke-width%3D%221%22" : "";
+        const left = isDark ? "%23ECEAE4" : "%23FAF8F4";
+        const right = isDark ? "%237CA88E" : "%232D7A4F";
+        link.href = `data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22${bg}%22${stroke}%2F%3E%3Cpath%20d%3D%22M7.5%2010.5H12L15.6%2019.4L13.6%2023.2L7.5%2010.5Z%22%20fill%3D%22${left}%22%2F%3E%3Cpath%20d%3D%22M13.6%2023.2L20.9%209.5H25.2L15.9%2023.2H13.6Z%22%20fill%3D%22${right}%22%2F%3E%3C%2Fsvg%3E`;
+      }
+
       function syncThemeIcons() {
         const isDark = document.documentElement.classList.contains("dark");
         document.getElementById("icon-theme-moon").classList.toggle("hidden", isDark);
         document.getElementById("icon-theme-sun").classList.toggle("hidden", !isDark);
+        setVerdictFavicon(isDark);
       }
 
       function toggleTheme() {
@@ -5308,9 +5680,9 @@
             xmlns="http://www.w3.org/2000/svg"
             aria-label="verdict logo"
           >
-            <rect width="32" height="32" rx="6" fill="#18181B" />
-            <path d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FFFFFF" />
-            <path d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#16A34A" />
+            <rect class="verdict-logo-bg" width="32" height="32" rx="6" fill="#18181B" />
+            <path class="verdict-logo-left" d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FAF8F4" />
+            <path class="verdict-logo-right" d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#2D7A4F" />
           </svg>
         `;
 
@@ -6060,11 +6432,58 @@
         }
       }
 
+      // Interactive Schema / ER Diagram wiring
+      function syncErActiveNode(tableName) {
+        document.querySelectorAll("[data-er-node]").forEach((btn) => {
+          btn.classList.toggle("er-active", btn.dataset.erNode === tableName);
+        });
+      }
+
+      function wireErDiagram() {
+        const stage = document.getElementById("er-diagram-stage");
+        if (!stage || stage.dataset.wired) return;
+        stage.dataset.wired = "true";
+
+        const nodes = Array.from(stage.querySelectorAll("[data-er-node]"));
+        const edges = Array.from(stage.querySelectorAll("[data-er-edge]"));
+
+        const clearHover = () => {
+          nodes.forEach((n) => n.classList.remove("er-dim"));
+          edges.forEach((el) => el.classList.remove("er-dim", "er-highlight"));
+        };
+
+        nodes.forEach((node) => {
+          const tableName = node.dataset.erNode;
+          node.addEventListener("mouseenter", () => {
+            const connected = new Set([tableName]);
+            edges.forEach((el) => {
+              const pair = (el.dataset.nodes || "").split(",");
+              const hit = pair.includes(tableName);
+              el.classList.toggle("er-highlight", hit);
+              el.classList.toggle("er-dim", !hit);
+              if (hit) pair.forEach((id) => connected.add(id));
+            });
+            nodes.forEach((n) => {
+              n.classList.toggle("er-dim", !connected.has(n.dataset.erNode));
+            });
+          });
+          node.addEventListener("mouseleave", clearHover);
+          node.addEventListener("click", () => {
+            previewTable(tableName);
+            const explorer = document.getElementById("interactive-table-explorer");
+            if (explorer) {
+              explorer.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        });
+      }
+
       // Dataset
       async function loadTables() {
         const res = await fetch("/api/tables");
         const data = await res.json();
         state.tables = data.tables || [];
+        wireErDiagram();
         const limitSel = document.getElementById("table-limit-select");
         if (limitSel) {
           limitSel.addEventListener("change", () => {
@@ -6138,6 +6557,7 @@
       async function previewTable(name) {
         state.activeTableName = name;
         renderTableSwitcher();
+        syncErActiveNode(name);
 
         const info = state.tables.find((t) => t.name === name);
         const limitSel = document.getElementById("table-limit-select");
