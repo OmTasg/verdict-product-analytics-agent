@@ -310,6 +310,7 @@
       .preview-verdict-card {
         background: #ffffff;
         border: 1px solid #e2ddd3;
+        overflow: hidden;
         box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 12px 30px -16px rgba(15, 23, 42, 0.12);
         transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
       }
@@ -317,6 +318,14 @@
         border-color: #86b397;
         transform: translateY(-2px);
         box-shadow: 0 2px 4px rgba(24, 24, 27, 0.05), 0 18px 36px -16px rgba(20, 83, 45, 0.15);
+      }
+      .preview-card-band {
+        background: #f6f4ef;
+        border-bottom: 1px solid #e2ddd3;
+      }
+      .preview-card-footer {
+        background: rgba(246, 244, 239, 0.65);
+        border-top: 1px solid #e2ddd3;
       }
       html.dark .preview-verdict-card {
         background: #1f1e1c;
@@ -326,6 +335,14 @@
       html.dark .preview-verdict-card:hover {
         border-color: rgba(124, 168, 142, 0.42);
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 20px 42px -14px rgba(0, 0, 0, 0.65);
+      }
+      html.dark .preview-card-band {
+        background: #1a1917;
+        border-bottom-color: #2e2c28;
+      }
+      html.dark .preview-card-footer {
+        background: #1a1917;
+        border-top-color: #2e2c28;
       }
       .prompt-chip {
         background: #efece6;
@@ -2356,7 +2373,7 @@
                   <span aria-hidden="true">·</span>
                   <span><strong class="text-ink font-semibold">8</strong> planted traps</span>
                   <span aria-hidden="true">·</span>
-                  <span><strong class="text-ink font-semibold">58</strong> tests passing</span>
+                  <span><strong class="text-ink font-semibold">60</strong> tests passing</span>
                 </div>
 
                 <div>
@@ -2381,44 +2398,81 @@
                 <button
                   type="button"
                   data-try-demo="guardrail_regression"
-                  class="preview-verdict-card group w-full rounded-[10px] p-6 text-left block"
+                  class="preview-verdict-card group w-full rounded-[10px] text-left block"
                 >
-                  <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
-                    <div class="min-w-0">
-                      <div class="text-[13.5px] font-semibold text-ink truncate">
-                        New Recommendation Widget
-                      </div>
-                      <div class="text-[11px] font-mono text-muted mt-0.5">demo test</div>
+                  <!-- 1. Mini "YOU ASKED" question strip -->
+                  <div class="preview-card-band px-5 py-3.5">
+                    <div class="text-[10px] font-mono font-semibold uppercase tracking-[0.1em] text-muted">
+                      You asked
                     </div>
-                    <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold tracking-wide bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap">
-                      DON'T LAUNCH
-                    </span>
+                    <div class="text-[13.5px] font-medium text-ink leading-snug mt-1">
+                      "Should we launch the new recommendation widget?"
+                    </div>
                   </div>
 
-                  <div class="divide-y divide-gray-100 py-1">
-                    <div class="py-3.5 flex items-center justify-between gap-3">
-                      <span class="text-[13px] hero-body-copy">Shoppers who bought</span>
-                      <span class="text-[12.5px] font-mono text-ink text-right whitespace-nowrap tabular-nums">
-                        11.0% → 13.7%
-                        <span class="text-emerald-700 font-semibold ml-1">(+2.7 pts)</span>
+                  <!-- 2. VERDICT header row + plain-English takeaway -->
+                  <div class="px-5 pt-4 pb-3.5">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="inline-flex items-center gap-2 min-w-0">
+                        <svg
+                          class="w-4 h-4 shrink-0"
+                          viewBox="0 0 32 32"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          aria-label="verdict logo"
+                        >
+                          <rect class="verdict-logo-bg" width="32" height="32" rx="6" fill="#18181B" />
+                          <path class="verdict-logo-left" d="M7.5 10.5H12L15.6 19.4L13.6 23.2L7.5 10.5Z" fill="#FAF8F4" />
+                          <path class="verdict-logo-right" d="M13.6 23.2L20.9 9.5H25.2L15.9 23.2H13.6Z" fill="#2D7A4F" />
+                        </svg>
+                        <span class="text-[10.5px] font-mono font-semibold uppercase tracking-[0.1em] text-muted">
+                          Verdict
+                        </span>
+                      </div>
+                      <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold tracking-wide bg-rust-50 border border-rust-200 text-rust-700 whitespace-nowrap">
+                        DON'T LAUNCH
                       </span>
                     </div>
-                    <div class="py-3.5 flex items-center justify-between gap-3">
-                      <span class="text-[13px] hero-body-copy">Orders refunded</span>
-                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap tabular-nums">
+                    <p class="text-[12.5px] text-muted leading-relaxed mt-2.5 italic">
+                      Sales rose, but hidden side effects made customers ask for 3× more refunds.
+                    </p>
+                  </div>
+
+                  <!-- 3. Monospace comparison rows with good/bad dot indicators -->
+                  <div class="px-5 divide-y divide-gray-100 border-t border-line">
+                    <div class="py-3 flex items-center justify-between gap-3">
+                      <span class="inline-flex items-center gap-2 text-[13px] hero-body-copy min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
+                        <span class="truncate">Shoppers who bought</span>
+                      </span>
+                      <span class="text-[12px] font-mono text-ink text-right whitespace-nowrap tabular-nums shrink-0">
+                        11.0% → 13.7%
+                        <span class="text-accent font-semibold ml-1">(+2.7 pts)</span>
+                      </span>
+                    </div>
+                    <div class="py-3 flex items-center justify-between gap-3">
+                      <span class="inline-flex items-center gap-2 text-[13px] hero-body-copy min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rust-600 shrink-0" aria-hidden="true"></span>
+                        <span class="truncate">Orders refunded</span>
+                      </span>
+                      <span class="text-[12px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap tabular-nums shrink-0">
                         3.4% → 11.1%
                       </span>
                     </div>
-                    <div class="py-3.5 flex items-center justify-between gap-3">
-                      <span class="text-[13px] hero-body-copy">Average star rating</span>
-                      <span class="text-[12.5px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap tabular-nums">
+                    <div class="py-3 flex items-center justify-between gap-3">
+                      <span class="inline-flex items-center gap-2 text-[13px] hero-body-copy min-w-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rust-600 shrink-0" aria-hidden="true"></span>
+                        <span class="truncate">Average star rating</span>
+                      </span>
+                      <span class="text-[12px] font-mono text-rust-600 font-semibold text-right whitespace-nowrap tabular-nums shrink-0">
                         4.4 → 3.2 ★
                       </span>
                     </div>
                   </div>
 
-                  <div class="pt-4 mt-1 border-t border-line flex items-center justify-between gap-3 text-[11px] font-mono text-muted">
-                    <span class="whitespace-nowrap">11 steps · Critic · 100% grounded</span>
+                  <!-- 4. Quiet footer strip -->
+                  <div class="preview-card-footer px-5 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] font-mono text-muted tracking-[-0.01em]">
+                    <span class="whitespace-nowrap">Checked split · Fixed refund math · 100% grounded</span>
                     <span class="text-accent font-semibold shrink-0 whitespace-nowrap group-hover:translate-x-0.5 transition-transform">
                       View trace →
                     </span>
